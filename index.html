@@ -12,11 +12,20 @@
 
 <style>
 :root{
- --pink:#e91e63;--purple:#8e24aa;--dark:#20202b;
- --bg:#f5f4f8;--white:#fff;--muted:#777;
+ --pink:#e91e63;
+ --purple:#8e24aa;
+ --dark:#20202b;
+ --bg:#f5f4f8;
+ --white:#fff;
+ --muted:#777;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--dark)}
+body{
+ margin:0;
+ background:var(--bg);
+ font-family:Arial,sans-serif;
+ color:var(--dark)
+}
 button,input,textarea,select{font:inherit}
 button{cursor:pointer;border:0}
 header{
@@ -29,12 +38,12 @@ header h2{margin:0;font-size:20px}
 header small{opacity:.9}
 .container{max-width:750px;margin:auto;padding:12px}
 .card{
- background:white;border-radius:17px;padding:16px;margin-bottom:14px;
- box-shadow:0 2px 12px #0000000b
+ background:white;border-radius:17px;padding:16px;
+ margin-bottom:14px;box-shadow:0 2px 12px #0000000b
 }
 input,textarea,select{
- width:100%;padding:13px;border:1px solid #ddd;border-radius:11px;
- margin:7px 0;background:white;outline:none
+ width:100%;padding:13px;border:1px solid #ddd;
+ border-radius:11px;margin:7px 0;background:white;outline:none
 }
 textarea{resize:vertical;min-height:80px}
 .primary{
@@ -54,15 +63,22 @@ textarea{resize:vertical;min-height:80px}
 .avatar.big{width:100px;height:100px}
 .tabs{
  position:fixed;bottom:0;left:0;right:0;background:white;
- display:flex;justify-content:space-around;padding:9px 2px;
- box-shadow:0 -2px 12px #0001;z-index:20
+ display:flex;justify-content:space-around;padding:8px 2px;
+ box-shadow:0 -2px 12px #0001;z-index:20;
+ overflow-x:auto
 }
-.tabs button{background:none;color:#777;font-size:11px;padding:5px}
+.tabs button{
+ background:none;color:#777;font-size:10px;
+ padding:5px;min-width:55px;position:relative
+}
 .tabs button.active{color:var(--pink);font-weight:bold}
-.tabs span{display:block;font-size:20px;margin-bottom:3px}
-.page{display:none;padding-bottom:85px}
+.tabs span{display:block;font-size:19px;margin-bottom:3px}
+.page{display:none;padding-bottom:90px}
 .page.active{display:block}
-.post-image{width:100%;max-height:420px;object-fit:contain;border-radius:12px;background:#f3f3f3}
+.post-image{
+ width:100%;max-height:420px;object-fit:contain;
+ border-radius:12px;background:#f3f3f3
+}
 .post-actions{display:flex;gap:15px;margin-top:12px;flex-wrap:wrap}
 .post-actions button{background:#f7f2f5;padding:9px 12px;border-radius:9px}
 .badge{background:#ffca28;color:#553800;padding:4px 8px;border-radius:20px;font-size:11px}
@@ -70,18 +86,54 @@ textarea{resize:vertical;min-height:80px}
 .profile-grid img{width:100%;height:115px;object-fit:cover;border-radius:8px}
 .stat{text-align:center;flex:1}
 .stat strong{display:block;font-size:19px;color:var(--pink)}
-.bottom-space{height:75px}
 #authScreen{max-width:450px;margin:30px auto;padding:15px}
 #authScreen h1{text-align:center;color:var(--pink)}
-.chat-bubble{padding:10px 13px;border-radius:14px;margin:7px 0;max-width:85%;overflow-wrap:anywhere}
+.chat-bubble{
+ padding:10px 13px;border-radius:14px;margin:7px 0;
+ max-width:85%;overflow-wrap:anywhere;word-break:break-word
+}
 .mine{background:#fce4ec;margin-left:auto}
 .theirs{background:#eee;margin-right:auto}
-#toast{
- position:fixed;bottom:85px;left:50%;transform:translateX(-50%);
- background:#222;color:white;padding:12px 18px;border-radius:10px;
- display:none;z-index:50;max-width:90%;text-align:center
+.chat-person{
+ display:flex;align-items:center;gap:10px;padding:12px;
+ border-bottom:1px solid #eee;cursor:pointer
 }
-@media(min-width:700px){.container{padding:20px}}
+.chat-person:hover{background:#fff4f8}
+.chat-person-info{flex:1;min-width:0}
+.chat-person-info strong{display:block}
+.chat-preview{
+ font-size:12px;color:#777;white-space:nowrap;
+ overflow:hidden;text-overflow:ellipsis;margin-top:5px
+}
+.chat-time{font-size:10px;color:#888}
+.unread-badge{
+ background:var(--pink);color:white;border-radius:20px;
+ padding:4px 7px;font-size:11px;min-width:20px;text-align:center
+}
+.chat-header{
+ display:flex;align-items:center;gap:10px;
+ padding-bottom:10px;border-bottom:1px solid #eee
+}
+.chat-header-info{flex:1}
+.message-time{font-size:10px;color:#888;margin-top:5px}
+.notification-item{
+ padding:13px;border-bottom:1px solid #eee;
+ display:flex;gap:10px;align-items:flex-start
+}
+.notification-icon{font-size:23px}
+.notification-item.unread{background:#fff3f7}
+#toast{
+ position:fixed;bottom:85px;left:50%;
+ transform:translateX(-50%);
+ background:#222;color:white;padding:12px 18px;
+ border-radius:10px;display:none;z-index:50;
+ max-width:90%;text-align:center
+}
+.support-user{background:#fce4ec;margin-left:auto}
+.support-agent{background:#eee;margin-right:auto}
+@media(min-width:700px){
+ .container{padding:20px}
+}
 </style>
 </head>
 
@@ -98,14 +150,21 @@ textarea{resize:vertical;min-height:80px}
 <section id="authScreen">
  <div class="card">
   <h1>Welcome to StoryVerse Love 💕</h1>
-  <p class="muted" style="text-align:center">Meet new people, connect and build meaningful relationships.</p>
+  <p class="muted" style="text-align:center">
+   Meet new people, connect and build meaningful relationships.
+  </p>
+
   <div id="loginForm">
    <h3>Login</h3>
    <input id="loginEmail" type="email" placeholder="Email address">
    <input id="loginPassword" type="password" placeholder="Password">
    <button class="primary" style="width:100%" onclick="login()">Login</button>
-   <p class="muted">Don't have an account? <a href="#" onclick="showRegister()">Create account</a></p>
+   <p class="muted">
+    Don't have an account?
+    <a href="#" onclick="showRegister()">Create account</a>
+   </p>
   </div>
+
   <div id="registerForm" class="hidden">
    <h3>Create your account</h3>
    <input id="regName" placeholder="Full name">
@@ -114,40 +173,68 @@ textarea{resize:vertical;min-height:80px}
    <input id="regEmail" type="email" placeholder="Email address">
    <input id="regPassword" type="password" placeholder="Create password">
    <button class="primary" style="width:100%" onclick="register()">Register</button>
-   <p class="muted">Already registered? <a href="#" onclick="showLogin()">Login</a></p>
+   <p class="muted">
+    Already registered?
+    <a href="#" onclick="showLogin()">Login</a>
+   </p>
   </div>
  </div>
 </section>
 
 <main id="app" class="hidden">
-
 <div class="container">
 
+<!-- HOME -->
 <section id="home" class="page active">
  <div class="card">
   <h2>Welcome to StoryVerse Love 💗</h2>
   <p>Discover people, make friends and connect with others.</p>
   <button class="primary" onclick="openPage('discover')">Discover People</button>
  </div>
+
+ <div class="card">
+  <h3>💬 Your Messages</h3>
+  <p class="muted">See your conversations and reply to people.</p>
+  <button class="primary" onclick="openPage('messages')">Open Messages</button>
+ </div>
+
+ <div class="card">
+  <h3>🔔 Notifications</h3>
+  <p id="homeNotificationCount" class="muted">You have no new notifications.</p>
+  <button class="secondary" onclick="openPage('notifications')">View Notifications</button>
+ </div>
+
+ <div class="card">
+  <h3>🎧 Customer Support</h3>
+  <p class="muted">Need assistance? Contact our support team.</p>
+  <button class="secondary" onclick="openPage('support')">Contact Support</button>
+ </div>
+
  <div class="card">
   <h3>Community updates</h3>
   <p class="muted">See what's happening in the StoryVerse community.</p>
   <button class="secondary" onclick="openPage('community')">Visit Community</button>
  </div>
+
  <div class="card">
   <h3>Your account</h3>
   <div class="row">
    <img id="homeAvatar" class="avatar" src="https://via.placeholder.com/100">
-   <div><strong id="homeName">Member</strong><p class="muted">Welcome back!</p></div>
+   <div>
+    <strong id="homeName">Member</strong>
+    <p class="muted">Welcome back!</p>
+   </div>
   </div>
  </div>
 </section>
 
+<!-- DISCOVER -->
 <section id="discover" class="page">
  <h2>Discover People ❤️</h2>
  <div id="discoverList"></div>
 </section>
 
+<!-- COMMUNITY -->
 <section id="community" class="page">
  <h2>Community</h2>
  <div class="card">
@@ -159,6 +246,7 @@ textarea{resize:vertical;min-height:80px}
  <div id="communityPosts"></div>
 </section>
 
+<!-- PROFILE -->
 <section id="profile" class="page">
  <h2>My Profile</h2>
  <div class="card" style="text-align:center">
@@ -166,6 +254,7 @@ textarea{resize:vertical;min-height:80px}
   <h2 id="profileName">Your Name</h2>
   <span id="vipBadge" class="badge hidden">⭐ VIP MEMBER</span>
   <p id="profileAbout" class="muted">Tell people about yourself.</p>
+
   <div class="row" style="margin-top:20px">
    <div class="stat"><strong id="followerCount">0</strong><small>Followers</small></div>
    <div class="stat"><strong id="followingCount">0</strong><small>Following</small></div>
@@ -193,24 +282,38 @@ textarea{resize:vertical;min-height:80px}
  </div>
 </section>
 
+<!-- MESSAGES -->
 <section id="messages" class="page">
  <h2>Messages 💬</h2>
- <div class="card">
-  <p class="muted">Your conversations</p>
-  <div id="chatList">Select a conversation to start chatting.</div>
- </div>
- <div class="card hidden" id="chatWindow">
+
+ <div class="card" id="conversationCard">
   <div class="row space">
-   <strong id="chatTitle">Conversation</strong>
+   <h3>My Conversations</h3>
+   <button class="secondary" onclick="loadChatList()">↻ Refresh</button>
+  </div>
+  <p class="muted">Tap a person to open the conversation and reply.</p>
+  <div id="chatList">Loading conversations...</div>
+ </div>
+
+ <div class="card hidden" id="chatWindow">
+  <div class="chat-header">
+   <img id="chatAvatar" class="avatar" src="https://via.placeholder.com/100">
+   <div class="chat-header-info">
+    <strong id="chatTitle">Conversation</strong>
+    <div class="muted">StoryVerse Love member</div>
+   </div>
    <button class="secondary" onclick="closeChat()">Close</button>
   </div>
-  <div id="chatMessages" style="height:300px;overflow:auto;margin:12px 0"></div>
+
+  <div id="chatMessages" style="height:330px;overflow:auto;margin:12px 0"></div>
+
   <div class="row">
-   <input id="chatInput" placeholder="Write a message...">
+   <input id="chatInput" placeholder="Write a message..." onkeydown="if(event.key==='Enter')sendMessage()">
    <button class="primary" onclick="sendMessage()">Send</button>
   </div>
-  <div class="row" style="margin-top:8px">
-   <button class="secondary" onclick="document.getElementById('chatFile').click()">📷 Photo</button>
+
+  <div class="row" style="margin-top:8px;flex-wrap:wrap">
+   <button class="secondary" onclick="$('chatFile').click()">📷 Photo</button>
    <input type="file" id="chatFile" accept="image/*,video/*" hidden onchange="sendChatFile()">
    <button class="secondary" onclick="startCall('audio')">📞 Voice</button>
    <button class="secondary" onclick="startCall('video')">🎥 Video</button>
@@ -218,8 +321,10 @@ textarea{resize:vertical;min-height:80px}
  </div>
 </section>
 
+<!-- VIP -->
 <section id="wallet" class="page">
  <h2>Wallet & VIP ⭐</h2>
+
  <div class="card">
   <h3>VIP Membership</h3>
   <p>Choose a membership plan.</p>
@@ -247,58 +352,99 @@ textarea{resize:vertical;min-height:80px}
   <button class="primary" onclick="submitPaymentProof()">Submit Payment Proof</button>
   <p class="muted">Payment approval is subject to administrator verification.</p>
  </div>
+
  <div class="card">
   <h3>Membership status</h3>
   <p id="membershipStatus">No active VIP membership.</p>
  </div>
 </section>
 
+<!-- CALLS -->
 <section id="calls" class="page">
  <h2>Calls 📞</h2>
  <div class="card">
-  <p>Voice and video calling are available as interface options. A working call requires the original WebRTC signalling setup, database rules and relay configuration.</p>
+  <p>Voice and video calling require a WebRTC signalling setup and relay configuration.</p>
   <button class="primary" onclick="toast('Open a conversation to start a call.')">Start a Call</button>
  </div>
 </section>
 
+<!-- LIVE -->
 <section id="live" class="page">
  <h2>Live Streams 🔴</h2>
  <div class="card">
-  <p>Live streaming interface</p>
+  <p>Live streaming interface.</p>
   <button class="primary" onclick="toast('Live streaming requires WebRTC signalling and streaming configuration.')">Start Live</button>
  </div>
 </section>
 
+<!-- NOTIFICATIONS -->
 <section id="notifications" class="page">
  <h2>Notifications 🔔</h2>
- <div class="card" id="notificationList">No notifications yet.</div>
+ <div class="card">
+  <div class="row space">
+   <p class="muted">Your latest account activities and messages.</p>
+   <button class="secondary" onclick="markAllNotificationsRead()">Mark all read</button>
+  </div>
+  <div id="notificationList">Loading notifications...</div>
+ </div>
 </section>
 
+<!-- SUPPORT -->
 <section id="support" class="page">
- <h2>Customer Support</h2>
+ <h2>Customer Service Support 🎧</h2>
+
  <div class="card">
-  <textarea id="supportMessage" placeholder="How can we help you?"></textarea>
-  <button class="primary" onclick="sendSupport()">Send Message</button>
-  <div id="supportHistory"></div>
+  <h3>StoryVerse Support Team</h3>
+  <p class="muted">Send your questions and our support team can reply here.</p>
+
+  <div id="supportHistory" style="max-height:400px;overflow:auto;margin:12px 0">
+   Loading support conversation...
+  </div>
+
+  <textarea id="supportMessage" placeholder="Write your message to customer support..."></textarea>
+  <button class="primary" style="width:100%" onclick="sendSupport()">Send Message</button>
  </div>
 </section>
 
 </div>
 </main>
 
+<!-- BOTTOM NAVIGATION -->
 <nav class="tabs hidden" id="bottomNav">
- <button class="active" onclick="openPage('home',this)"><span>🏠</span>Home</button>
- <button onclick="openPage('discover',this)"><span>❤️</span>Discover</button>
- <button onclick="openPage('community',this)"><span>🌍</span>Community</button>
- <button onclick="openPage('messages',this)"><span>💬</span>Messages</button>
- <button onclick="openPage('profile',this)"><span>👤</span>Profile</button>
- <button onclick="openPage('wallet',this)"><span>⭐</span>VIP</button>
+ <button class="active" onclick="openPage('home',this)">
+  <span>🏠</span>Home
+ </button>
+ <button onclick="openPage('discover',this)">
+  <span>❤️</span>Discover
+ </button>
+ <button onclick="openPage('community',this)">
+  <span>🌍</span>Community
+ </button>
+ <button onclick="openPage('messages',this)">
+  <span>💬</span>Messages
+  <span id="messageBadge" class="unread-badge hidden"></span>
+ </button>
+ <button onclick="openPage('notifications',this)">
+  <span>🔔</span>Alerts
+  <span id="notificationBadge" class="unread-badge hidden"></span>
+ </button>
+ <button onclick="openPage('support',this)">
+  <span>🎧</span>Support
+ </button>
+ <button onclick="openPage('profile',this)">
+  <span>👤</span>Profile
+ </button>
+ <button onclick="openPage('wallet',this)">
+  <span>⭐</span>VIP
+ </button>
 </nav>
 
 <div id="toast"></div>
 
 <script>
+
 /* FIREBASE CONFIGURATION */
+
 const firebaseConfig = {
  apiKey: "AIzaSyDNmnq1vHMm8C44dQ6ymu0Ock7iRM6uMLY",
  authDomain: "stroyverse-dating-website.firebaseapp.com",
@@ -310,19 +456,24 @@ const firebaseConfig = {
 };
 
 firebase.initializeApp(firebaseConfig);
+
 const auth=firebase.auth();
 const db=firebase.database();
-const RTDB_URL="https://stroyverse-dating-website-default-rtdb.firebaseio.com";
 
 let currentUser=null;
 let currentProfile={};
 let currentChat=null;
 let chatListener=null;
 let postListener=null;
+let chatListListener=null;
+let notificationListener=null;
+let supportListener=null;
+let unreadTotal=0;
 let gallery=[];
 let currentPlan=0;
 
 const $=id=>document.getElementById(id);
+
 const fallbackPhoto="https://via.placeholder.com/150?text=Profile";
 
 function toast(message){
@@ -331,10 +482,32 @@ function toast(message){
  setTimeout(()=>$("toast").style.display="none",3000);
 }
 
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ }[c]));
+}
+
+function formatTime(time){
+ if(!time)return "";
+ return new Date(time).toLocaleString();
+}
+
+function chatIdFor(uid){
+ return [currentUser.uid,uid].sort().join("_");
+}
+
+/* AUTHENTICATION */
+
 function showRegister(){
  $("loginForm").classList.add("hidden");
  $("registerForm").classList.remove("hidden");
 }
+
 function showLogin(){
  $("registerForm").classList.add("hidden");
  $("loginForm").classList.remove("hidden");
@@ -343,7 +516,9 @@ function showLogin(){
 function login(){
  const email=$("loginEmail").value.trim();
  const password=$("loginPassword").value;
+
  if(!email||!password)return toast("Enter your email and password.");
+
  auth.signInWithEmailAndPassword(email,password)
  .catch(e=>toast(e.message));
 }
@@ -357,19 +532,29 @@ function register(){
 
  if(!name||!age||!country||!email||!password)
  return toast("Complete all registration fields.");
+
  if(age<18)return toast("You must be 18 or older to register.");
  if(password.length<6)return toast("Password must be at least 6 characters.");
 
  auth.createUserWithEmailAndPassword(email,password)
  .then(async credential=>{
   const user=credential.user;
+
   await db.ref("users/"+user.uid).set({
-   uid:user.uid,name,age,country,email,
+   uid:user.uid,
+   name,
+   age,
+   country,
+   email,
    about:"Hello! I am new to StoryVerse Love.",
-   interests:"",photo:fallbackPhoto,
-   followers:0,following:0,vip:false,
+   interests:"",
+   photo:fallbackPhoto,
+   followers:0,
+   following:0,
+   vip:false,
    createdAt:Date.now()
   });
+
   toast("Account created successfully!");
  })
  .catch(e=>toast(e.message));
@@ -379,45 +564,87 @@ function logout(){
  auth.signOut();
 }
 
+/* LOGIN STATE */
+
 auth.onAuthStateChanged(async user=>{
  currentUser=user;
+
  if(user){
   $("authScreen").classList.add("hidden");
   $("app").classList.remove("hidden");
   $("bottomNav").classList.remove("hidden");
   $("logoutBtn").style.display="block";
-  await loadProfile();
-  listenPosts();
-  loadDiscover();
-  loadSupport();
+
+  try{
+   await loadProfile();
+   listenPosts();
+   loadDiscover();
+   listenChatList();
+   listenNotifications();
+   listenSupport();
+  }catch(e){
+   toast("Error loading your account: "+e.message);
+  }
+
  }else{
+  stopAllListeners();
+
   $("authScreen").classList.remove("hidden");
   $("app").classList.add("hidden");
   $("bottomNav").classList.add("hidden");
   $("logoutBtn").style.display="none";
-  if(postListener)db.ref("posts").off("value",postListener);
  }
 });
+
+function stopAllListeners(){
+ if(postListener)db.ref("posts").off("value",postListener);
+ if(chatListListener)db.ref("chats").off("value",chatListListener);
+ if(notificationListener)db.ref("notifications/"+currentUser?.uid).off("value",notificationListener);
+ if(supportListener)db.ref("supportChats/"+currentUser?.uid+"/messages").off("value",supportListener);
+ if(chatListener&&currentChat){
+  db.ref("chats/"+chatIdFor(currentChat)+"/messages").off("value",chatListener);
+ }
+
+ postListener=null;
+ chatListListener=null;
+ notificationListener=null;
+ supportListener=null;
+ chatListener=null;
+ currentChat=null;
+}
+
+/* PROFILE */
 
 async function loadProfile(){
  const snap=await db.ref("users/"+currentUser.uid).once("value");
  currentProfile=snap.val()||{};
+
  const p=currentProfile;
+
  $("homeName").textContent=p.name||"Member";
  $("profileName").textContent=p.name||"Member";
+
  $("homeAvatar").src=p.photo||fallbackPhoto;
  $("profileAvatar").src=p.photo||fallbackPhoto;
+
  $("profileAbout").textContent=p.about||"Tell people about yourself.";
+
  $("editName").value=p.name||"";
  $("editAge").value=p.age||"";
  $("editLocation").value=p.location||p.country||"";
  $("editBio").value=p.about||"";
  $("editInterests").value=p.interests||"";
+
  $("followerCount").textContent=p.followers||0;
  $("followingCount").textContent=p.following||0;
+
  $("vipBadge").classList.toggle("hidden",!p.vip);
- $("membershipStatus").textContent=p.vip?"VIP membership active":"No active VIP membership.";
- loadGallery();
+
+ $("membershipStatus").textContent=p.vip
+  ?"VIP membership active"
+  :"No active VIP membership.";
+
+ await loadGallery();
 }
 
 function readFile(file){
@@ -431,7 +658,9 @@ function readFile(file){
 
 async function saveProfile(){
  const name=$("editName").value.trim();
+
  if(!name)return toast("Enter your name.");
+
  const update={
   name,
   age:Number($("editAge").value)||"",
@@ -439,108 +668,158 @@ async function saveProfile(){
   about:$("editBio").value.trim(),
   interests:$("editInterests").value.trim()
  };
+
  const file=$("editPhoto").files[0];
+
  if(file){
-  if(file.size>4*1024*1024)return toast("Profile image must be below 4MB.");
+  if(file.size>4*1024*1024)
+   return toast("Profile image must be below 4MB.");
+
   update.photo=await readFile(file);
  }
+
  try{
   await db.ref("users/"+currentUser.uid).update(update);
   await loadProfile();
   toast("Profile updated successfully.");
- }catch(e){toast(e.message);}
+ }catch(e){
+  toast(e.message);
+ }
 }
+
+/* NAVIGATION */
 
 function openPage(page,button){
  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+
  $(page).classList.add("active");
+
  document.querySelectorAll(".tabs button").forEach(b=>b.classList.remove("active"));
- if(button)button.classList.add("active");
- else{
-  const btn=[...document.querySelectorAll(".tabs button")].find(b=>b.getAttribute("onclick")?.includes("'"+page+"'"));
+
+ if(button){
+  button.classList.add("active");
+ }else{
+  const btn=[...document.querySelectorAll(".tabs button")]
+   .find(b=>b.getAttribute("onclick")?.includes("'"+page+"'"));
+
   if(btn)btn.classList.add("active");
  }
+
+ if(page==="messages")loadChatList();
+ if(page==="notifications")renderNotificationsReadState();
 }
+
+/* COMMUNITY POSTS */
 
 async function publishPost(){
  const text=$("postText").value.trim();
  const file=$("postImage").files[0];
+
  if(!text&&!file)return toast("Write something or select a photo.");
+
  let media="";
  let mediaType="";
+
  if(file){
   if(file.size>4*1024*1024)return toast("Media file must be below 4MB.");
+
   media=await readFile(file);
   mediaType=file.type.startsWith("video")?"video":"image";
  }
+
  const post={
   uid:currentUser.uid,
   name:currentProfile.name||"Member",
   photo:currentProfile.photo||fallbackPhoto,
-  text,media,mediaType,
+  text,
+  media,
+  mediaType,
   createdAt:Date.now(),
   likes:{},
   comments:{}
  };
+
  try{
   await db.ref("posts").push(post);
+
   $("postText").value="";
   $("postImage").value="";
+
   toast("Your post has been published.");
- }catch(e){toast(e.message);}
+ }catch(e){
+  toast(e.message);
+ }
 }
 
 function listenPosts(){
  postListener=snap=>{
   const posts=[];
-  snap.forEach(child=>posts.push({id:child.key,...child.val()}));
+
+  snap.forEach(child=>{
+   posts.push({id:child.key,...child.val()});
+  });
+
   posts.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+
   $("communityPosts").innerHTML=posts.map(post=>{
    const liked=post.likes&&post.likes[currentUser.uid];
    const likes=post.likes?Object.keys(post.likes).length:0;
    const comments=post.comments?Object.entries(post.comments):[];
+
    let media="";
+
    if(post.media){
     media=post.mediaType==="video"
-     ?`<video class="post-image" controls src="${post.media}"></video>`
-     :`<img class="post-image" src="${post.media}">`;
+     ?`<video class="post-image" controls src="${escapeHTML(post.media)}"></video>`
+     :`<img class="post-image" src="${escapeHTML(post.media)}">`;
    }
+
    return `<div class="card">
     <div class="row">
      <img class="avatar" src="${escapeHTML(post.photo||fallbackPhoto)}">
-     <div><strong>${escapeHTML(post.name||"Member")}</strong>
-     <div class="muted">${new Date(post.createdAt||Date.now()).toLocaleString()}</div></div>
+     <div>
+      <strong>${escapeHTML(post.name||"Member")}</strong>
+      <div class="muted">${formatTime(post.createdAt)}</div>
+     </div>
     </div>
-    <p>${escapeHTML(post.text||"")}</p>${media}
+
+    <p>${escapeHTML(post.text||"")}</p>
+    ${media}
+
     <div class="post-actions">
      <button onclick="toggleLike('${post.id}')">${liked?"❤️":"🤍"} ${likes} Likes</button>
      <button onclick="commentPost('${post.id}')">💬 Comment</button>
      <button onclick="sharePost('${post.id}')">↗ Share</button>
     </div>
-    <div>${comments.map(([id,c])=>`<p class="muted"><strong>${escapeHTML(c.name||"Member")}:</strong> ${escapeHTML(c.text||"")}</p>`).join("")}</div>
-    ${post.uid===currentUser.uid?`<button class="danger" onclick="deletePost('${post.id}')">Delete post</button>`:""}
+
+    <div>
+     ${comments.map(([id,c])=>
+      `<p class="muted"><strong>${escapeHTML(c.name||"Member")}:</strong> ${escapeHTML(c.text||"")}</p>`
+     ).join("")}
+    </div>
+
+    ${post.uid===currentUser.uid?
+     `<button class="danger" onclick="deletePost('${post.id}')">Delete post</button>`:""}
    </div>`;
   }).join("")||'<div class="card">No community posts yet. Be the first to post!</div>';
  };
- db.ref("posts").on("value",postListener);
-}
 
-function escapeHTML(value){
- return String(value).replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
+ db.ref("posts").on("value",postListener);
 }
 
 async function toggleLike(id){
  const ref=db.ref("posts/"+id+"/likes/"+currentUser.uid);
  const snap=await ref.once("value");
+
  if(snap.exists())await ref.remove();
  else await ref.set(true);
 }
 
 async function commentPost(id){
  const text=prompt("Write your comment:");
+
  if(!text||!text.trim())return;
+
  await db.ref("posts/"+id+"/comments").push({
   uid:currentUser.uid,
   name:currentProfile.name||"Member",
@@ -556,19 +835,30 @@ async function deletePost(id){
 
 function sharePost(id){
  const url=location.href+"#community";
+
  if(navigator.share){
-  navigator.share({title:"StoryVerse Love",text:"Check out this community post!",url});
+  navigator.share({
+   title:"StoryVerse Love",
+   text:"Check out this community post!",
+   url
+  });
  }else{
-  navigator.clipboard.writeText(url).then(()=>toast("Link copied."));
+  navigator.clipboard.writeText(url)
+   .then(()=>toast("Link copied."));
  }
 }
+
+/* DISCOVER PEOPLE */
 
 async function loadDiscover(){
  const snap=await db.ref("users").once("value");
  let html="";
+
  snap.forEach(child=>{
   const p=child.val();
+
   if(child.key===currentUser.uid)return;
+
   html+=`<div class="card">
    <div class="row">
     <img class="avatar" src="${escapeHTML(p.photo||fallbackPhoto)}">
@@ -578,117 +868,516 @@ async function loadDiscover(){
      <p>${escapeHTML(p.about||"")}</p>
     </div>
    </div>
-   <button class="primary" onclick="startChat('${child.key}','${escapeHTML(p.name||"Member")}')">Message</button>
+   <button class="primary" onclick="startChat('${child.key}')">💬 Message</button>
   </div>`;
  });
+
  $("discoverList").innerHTML=html||'<div class="card">No other members found yet.</div>';
 }
 
-async function startChat(uid,name){
+/* CHAT SYSTEM */
+
+async function startChat(uid){
+ if(!uid||uid===currentUser.uid)return;
+
  currentChat=uid;
- $("chatTitle").textContent=name;
+
+ const chatId=chatIdFor(uid);
+
+ const userSnap=await db.ref("users/"+uid).once("value");
+ const person=userSnap.val()||{};
+
+ $("chatTitle").textContent=person.name||"Member";
+ $("chatAvatar").src=person.photo||fallbackPhoto;
+
  $("chatWindow").classList.remove("hidden");
+
  openPage("messages");
- const chatId=[currentUser.uid,uid].sort().join("_");
+
  $("chatWindow").dataset.chatid=chatId;
- if(chatListener)db.ref("chats/"+chatId+"/messages").off("value",chatListener);
+
+ await db.ref("chats/"+chatId+"/members").update({
+  [currentUser.uid]:true,
+  [uid]:true
+ });
+
+ await db.ref("chats/"+chatId+"/lastRead/"+currentUser.uid)
+  .set(Date.now());
+
+ if(chatListener){
+  db.ref("chats/"+chatIdFor(currentChat)+"/messages").off("value",chatListener);
+ }
+
  chatListener=snap=>{
   let html="";
+
   snap.forEach(child=>{
    const m=child.val();
-   html+=`<div class="chat-bubble ${m.uid===currentUser.uid?"mine":"theirs"}">${escapeHTML(m.text||"")}${m.media?`<br><a href="${m.media}" target="_blank">View attachment</a>`:""}</div>`;
+   const mine=m.uid===currentUser.uid;
+
+   html+=`<div class="chat-bubble ${mine?"mine":"theirs"}">
+    ${escapeHTML(m.text||"")}
+    ${m.media?`<br><a href="${escapeHTML(m.media)}" target="_blank" rel="noopener">View attachment</a>`:""}
+    <div class="message-time">${formatTime(m.createdAt)}</div>
+   </div>`;
   });
-  $("chatMessages").innerHTML=html||'<p class="muted">Start the conversation.</p>';
+
+  $("chatMessages").innerHTML=html||'<p class="muted">Start the conversation. Say hello! 👋</p>';
+
   $("chatMessages").scrollTop=$("chatMessages").scrollHeight;
  };
+
  db.ref("chats/"+chatId+"/messages").on("value",chatListener);
+
+ await db.ref("chats/"+chatId+"/lastRead/"+currentUser.uid).set(Date.now());
+
+ loadChatList();
 }
 
 function closeChat(){
- if(chatListener&&$("chatWindow").dataset.chatid){
-  db.ref("chats/"+$("chatWindow").dataset.chatid+"/messages").off("value",chatListener);
+ const chatId=$("chatWindow").dataset.chatid;
+
+ if(chatListener&&chatId){
+  db.ref("chats/"+chatId+"/messages").off("value",chatListener);
  }
- $("chatWindow").classList.add("hidden");
+
+ chatListener=null;
  currentChat=null;
+
+ $("chatWindow").classList.add("hidden");
+ $("chatWindow").dataset.chatid="";
 }
 
 async function sendMessage(){
  const text=$("chatInput").value.trim();
  const chatId=$("chatWindow").dataset.chatid;
- if(!text||!chatId)return;
- await db.ref("chats/"+chatId+"/messages").push({
-  uid:currentUser.uid,text,createdAt:Date.now()
- });
- $("chatInput").value="";
+
+ if(!text||!chatId||!currentChat)return;
+
+ const now=Date.now();
+
+ try{
+  const message={
+   uid:currentUser.uid,
+   text,
+   createdAt:now
+  };
+
+  await db.ref("chats/"+chatId+"/messages").push(message);
+
+  await db.ref("chats/"+chatId+"/lastMessage").set(message);
+
+  await db.ref("chats/"+chatId+"/members").update({
+   [currentUser.uid]:true,
+   [currentChat]:true
+  });
+
+  await db.ref("chats/"+chatId+"/lastRead/"+currentUser.uid).set(now);
+
+  await createNotification(
+   currentChat,
+   "message",
+   "New message",
+   (currentProfile.name||"Someone")+" sent you a message."
+  );
+
+  $("chatInput").value="";
+
+  loadChatList();
+
+ }catch(e){
+  toast("Message could not be sent: "+e.message);
+ }
 }
 
 async function sendChatFile(){
  const file=$("chatFile").files[0];
+
  if(!file)return;
- if(file.size>4*1024*1024)return toast("Attachment must be below 4MB.");
+
+ if(file.size>4*1024*1024)
+  return toast("Attachment must be below 4MB.");
+
  const data=await readFile(file);
  const chatId=$("chatWindow").dataset.chatid;
- await db.ref("chats/"+chatId+"/messages").push({
+
+ if(!chatId||!currentChat)return;
+
+ const now=Date.now();
+
+ const message={
   uid:currentUser.uid,
   text:file.name,
   media:data,
-  createdAt:Date.now()
- });
- $("chatFile").value="";
+  createdAt:now
+ };
+
+ try{
+  await db.ref("chats/"+chatId+"/messages").push(message);
+
+  await db.ref("chats/"+chatId+"/lastMessage").set(message);
+
+  await db.ref("chats/"+chatId+"/members").update({
+   [currentUser.uid]:true,
+   [currentChat]:true
+  });
+
+  await db.ref("chats/"+chatId+"/lastRead/"+currentUser.uid).set(now);
+
+  await createNotification(
+   currentChat,
+   "message",
+   "New attachment",
+   (currentProfile.name||"Someone")+" sent you an attachment."
+  );
+
+  $("chatFile").value="";
+
+  loadChatList();
+
+ }catch(e){
+  toast(e.message);
+ }
 }
 
-function startCall(type){
- toast(type==="video"?"Video calling requires WebRTC signalling configuration.":"Voice calling requires WebRTC signalling configuration.");
+/* REAL-TIME CONVERSATION LIST */
+
+function listenChatList(){
+ chatListListener=()=>{
+  loadChatList();
+ };
+
+ db.ref("chats").on("value",chatListListener);
+}
+
+async function loadChatList(){
+ if(!currentUser)return;
+
+ const snap=await db.ref("chats").once("value");
+ const conversations=[];
+
+ snap.forEach(child=>{
+  const chatId=child.key;
+  const chat=child.val()||{};
+
+  let members=chat.members||{};
+  let otherUid="";
+
+  if(members[currentUser.uid]){
+   otherUid=Object.keys(members).find(uid=>uid!==currentUser.uid)||"";
+  }
+
+  // Also discover older conversations created before this update.
+  if(!otherUid){
+   const ids=chatId.split("_");
+   if(ids.includes(currentUser.uid)){
+    otherUid=ids.find(uid=>uid!==currentUser.uid)||"";
+   }
+  }
+
+  if(!otherUid)return;
+
+  conversations.push({
+   chatId,
+   otherUid,
+   lastMessage:chat.lastMessage||null,
+   lastRead:chat.lastRead||{}
+  });
+ });
+
+ const results=await Promise.all(conversations.map(async item=>{
+  const userSnap=await db.ref("users/"+item.otherUid).once("value");
+  const person=userSnap.val()||{};
+
+  let last=item.lastMessage;
+
+  if(!last){
+   const messageSnap=await db.ref("chats/"+item.chatId+"/messages")
+    .limitToLast(1).once("value");
+
+   messageSnap.forEach(c=>{
+    last=c.val();
+   });
+  }
+
+  const lastRead=item.lastRead[currentUser.uid]||0;
+
+  const unread=!!(
+   last&&
+   last.uid!==currentUser.uid&&
+   Number(last.createdAt||0)>Number(lastRead)
+  );
+
+  return {
+   ...item,
+   person,
+   last,
+   unread
+  };
+ }));
+
+ results.sort((a,b)=>
+  Number(b.last?.createdAt||0)-Number(a.last?.createdAt||0)
+ );
+
+ let unreadCount=0;
+
+ $("chatList").innerHTML=results.map(item=>{
+  if(item.unread)unreadCount++;
+
+  const preview=item.last
+   ?(item.last.media?"📎 Attachment":item.last.text||"New message")
+   :"Start a conversation";
+
+  return `<div class="chat-person" onclick="startChat('${item.otherUid}')">
+   <img class="avatar" src="${escapeHTML(item.person.photo||fallbackPhoto)}">
+
+   <div class="chat-person-info">
+    <div class="row space">
+     <strong>${escapeHTML(item.person.name||"Member")}</strong>
+     <span class="chat-time">${formatTime(item.last?.createdAt)}</span>
+    </div>
+
+    <div class="chat-preview">
+     ${item.last?.uid===currentUser.uid?"You: ":""}
+     ${escapeHTML(preview)}
+    </div>
+   </div>
+
+   ${item.unread?'<span class="unread-badge">New</span>':""}
+  </div>`;
+ }).join("")||'<p class="muted">You have no conversations yet. Visit Discover to meet someone.</p>';
+
+ $("messageBadge").textContent=unreadCount;
+ $("messageBadge").classList.toggle("hidden",unreadCount===0);
+}
+
+/* NOTIFICATIONS */
+
+async function createNotification(uid,type,title,message){
+ if(!uid||uid===currentUser.uid)return;
+
+ await db.ref("notifications/"+uid).push({
+  type,
+  title,
+  message,
+  read:false,
+  createdAt:Date.now()
+ });
+}
+
+function listenNotifications(){
+ const ref=db.ref("notifications/"+currentUser.uid);
+
+ notificationListener=snap=>{
+  const items=[];
+
+  snap.forEach(child=>{
+   items.push({id:child.key,...child.val()});
+  });
+
+  items.sort((a,b)=>
+   Number(b.createdAt||0)-Number(a.createdAt||0)
+  );
+
+  const unread=items.filter(n=>!n.read).length;
+
+  unreadTotal=unread;
+
+  $("notificationBadge").textContent=unread;
+  $("notificationBadge").classList.toggle("hidden",unread===0);
+
+  $("homeNotificationCount").textContent=unread
+   ?"You have "+unread+" unread notifications."
+   :"You have no new notifications.";
+
+  $("notificationList").innerHTML=items.map(n=>{
+   const icon=n.type==="message"?"💬":
+    n.type==="support"?"🎧":
+    n.type==="like"?"❤️":"🔔";
+
+   return `<div class="notification-item ${n.read?"":"unread"}">
+    <div class="notification-icon">${icon}</div>
+    <div style="flex:1">
+     <strong>${escapeHTML(n.title||"Notification")}</strong>
+     <p>${escapeHTML(n.message||"")}</p>
+     <small class="muted">${formatTime(n.createdAt)}</small>
+     ${!n.read?
+      `<button class="secondary" onclick="markNotificationRead('${n.id}')">Mark as read</button>`:""}
+    </div>
+   </div>`;
+  }).join("")||'<p class="muted">No notifications yet.</p>';
+ };
+
+ ref.on("value",notificationListener);
+}
+
+async function markNotificationRead(id){
+ await db.ref("notifications/"+currentUser.uid+"/"+id+"/read").set(true);
+}
+
+async function markAllNotificationsRead(){
+ const snap=await db.ref("notifications/"+currentUser.uid).once("value");
+ const updates={};
+
+ snap.forEach(child=>{
+  updates[child.key+"/read"]=true;
+ });
+
+ if(Object.keys(updates).length){
+  await db.ref("notifications/"+currentUser.uid).update(updates);
+ }
+
+ toast("Notifications marked as read.");
+}
+
+function renderNotificationsReadState(){
+ // The notification listener automatically refreshes this page.
+}
+
+/* CUSTOMER SUPPORT CHAT */
+
+function listenSupport(){
+ const ref=db.ref("supportChats/"+currentUser.uid+"/messages");
+
+ supportListener=snap=>{
+  let html="";
+
+  snap.forEach(child=>{
+   const m=child.val()||{};
+   const isUser=m.sender==="user";
+
+   html+=`<div class="chat-bubble ${isUser?"support-user":"support-agent"}">
+    <strong>${isUser?"You":"StoryVerse Support"}</strong>
+    <p>${escapeHTML(m.text||"")}</p>
+    <div class="message-time">${formatTime(m.createdAt)}</div>
+   </div>`;
+  });
+
+  $("supportHistory").innerHTML=html||
+   '<p class="muted">Welcome to StoryVerse Love Support. Send us a message and our team can respond here.</p>';
+
+  $("supportHistory").scrollTop=$("supportHistory").scrollHeight;
+ };
+
+ ref.on("value",supportListener);
+}
+
+async function sendSupport(){
+ const message=$("supportMessage").value.trim();
+
+ if(!message)return toast("Enter your message.");
+
+ const now=Date.now();
+
+ try{
+  await db.ref("supportChats/"+currentUser.uid+"/messages").push({
+   sender:"user",
+   uid:currentUser.uid,
+   name:currentProfile.name||"Member",
+   text:message,
+   createdAt:now
+  });
+
+  await db.ref("supportChats/"+currentUser.uid+"/lastMessage").set({
+   sender:"user",
+   text:message,
+   createdAt:now
+  });
+
+  // This also alerts the support team through the admin inbox
+  await db.ref("supportInbox/"+currentUser.uid).update({
+   uid:currentUser.uid,
+   name:currentProfile.name||"Member",
+   email:currentUser.email||"",
+   lastMessage:message,
+   updatedAt:now,
+   status:"open"
+  });
+
+  $("supportMessage").value="";
+  toast("Your message has been sent to customer support.");
+
+ }catch(e){
+  toast("Unable to send message: "+e.message);
+ }
 }
 
 /* GALLERY */
+
 async function loadGallery(){
  const snap=await db.ref("users/"+currentUser.uid+"/gallery").once("value");
+
  gallery=[];
- snap.forEach(c=>gallery.push({id:c.key,...c.val()}));
+
+ snap.forEach(c=>{
+  gallery.push({id:c.key,...c.val()});
+ });
+
  $("galleryCount").textContent=gallery.length;
+
  $("myGallery").innerHTML=gallery.map(item=>
-  `<img src="${item.image}" alt="Gallery photo">`
+  `<img src="${escapeHTML(item.image)}" alt="Gallery photo">`
  ).join("");
 }
 
 async function addGalleryPhoto(){
  const file=$("galleryPhoto").files[0];
+
  if(!file)return toast("Choose a photo first.");
- if(file.size>4*1024*1024)return toast("Photo must be below 4MB.");
+
+ if(file.size>4*1024*1024)
+  return toast("Photo must be below 4MB.");
+
  const image=await readFile(file);
+
  await db.ref("users/"+currentUser.uid+"/gallery").push({
-  image,createdAt:Date.now()
+  image,
+  createdAt:Date.now()
  });
+
  $("galleryPhoto").value="";
+
  loadGallery();
+
  toast("Photo added to your gallery.");
 }
 
 /* PAYMENT METHODS — ORIGINAL DETAILS */
+
 function switchPaymentMethod(){
  const method=$("paymentMethod").value;
  let html="";
+
  if(method==="opay"){
-  html=`<div class="card"><h3>OPay Nigeria</h3>
-  <p>Account Number: <strong>6587578800</strong></p>
-  <p>Currency: NGN</p></div>`;
+  html=`<div class="card">
+   <h3>OPay Nigeria</h3>
+   <p>Account Number: <strong>6587578800</strong></p>
+   <p>Currency: NGN</p>
+  </div>`;
  }else if(method==="momo"){
-  html=`<div class="card"><h3>MoMo PSB Nigeria</h3>
-  <p>Account Number: <strong>7035349951</strong></p>
-  <p>Currency: NGN</p></div>`;
+  html=`<div class="card">
+   <h3>MoMo PSB Nigeria</h3>
+   <p>Account Number: <strong>7035349951</strong></p>
+   <p>Currency: NGN</p>
+  </div>`;
  }else if(method==="raenest"){
-  html=`<div class="card"><h3>Raenest USD — Lead Bank</h3>
-  <p>Account Name: <strong>Anselem Agbom</strong></p>
-  <p>Account Number: <strong>215635880410</strong></p>
-  <p>Account Type: Checking</p>
-  <p>Routing Number: <strong>101019644</strong></p>
-  <p>Bank Address: 1801 Main St, Kansas City, MO 64108, USA</p></div>`;
+  html=`<div class="card">
+   <h3>Raenest USD — Lead Bank</h3>
+   <p>Account Name: <strong>Anselem Agbom</strong></p>
+   <p>Account Number: <strong>215635880410</strong></p>
+   <p>Account Type: Checking</p>
+   <p>Routing Number: <strong>101019644</strong></p>
+   <p>Bank Address: 1801 Main St, Kansas City, MO 64108, USA</p>
+  </div>`;
  }else{
-  html=`<div class="card"><h3>Gift Card</h3>
-  <p>Submit your gift card details and proof to the administrator for verification.</p>
-  <textarea id="giftCardDetails" placeholder="Enter gift card information"></textarea></div>`;
+  html=`<div class="card">
+   <h3>Gift Card</h3>
+   <p>Submit your gift card details and proof to the administrator for verification.</p>
+   <textarea id="giftCardDetails" placeholder="Enter gift card information"></textarea>
+  </div>`;
  }
+
  $("paymentDetails").innerHTML=html;
 }
 
@@ -701,11 +1390,16 @@ function selectPlan(){
 
 async function submitPaymentProof(){
  const file=$("paymentProof").files[0];
+
  if(!file)return toast("Please select your payment proof.");
- if(file.size>4*1024*1024)return toast("Proof image must be below 4MB.");
+
+ if(file.size>4*1024*1024)
+  return toast("Proof image must be below 4MB.");
+
  const method=$("paymentMethod").value;
  const proof=await readFile(file);
  const giftDetails=$("giftCardDetails")?.value||"";
+
  try{
   await db.ref("paymentSubmissions").push({
    uid:currentUser.uid,
@@ -717,35 +1411,25 @@ async function submitPaymentProof(){
    status:"pending",
    createdAt:Date.now()
   });
+
   $("paymentProof").value="";
+
   toast("Payment proof submitted for administrator review.");
- }catch(e){toast(e.message);}
+
+ }catch(e){
+  toast(e.message);
+ }
 }
 
-/* SUPPORT */
-async function sendSupport(){
- const message=$("supportMessage").value.trim();
- if(!message)return toast("Enter your message.");
- await db.ref("supportMessages").push({
-  uid:currentUser.uid,
-  name:currentProfile.name||"Member",
-  message,
-  createdAt:Date.now()
- });
- $("supportMessage").value="";
- toast("Support message submitted.");
- loadSupport();
+/* CALLS */
+
+function startCall(type){
+ toast(type==="video"
+  ?"Video calling requires WebRTC signalling configuration."
+  :"Voice calling requires WebRTC signalling configuration."
+ );
 }
 
-async function loadSupport(){
- const snap=await db.ref("supportMessages").orderByChild("uid").equalTo(currentUser.uid).once("value");
- let html="";
- snap.forEach(child=>{
-  const m=child.val();
-  html+=`<div class="card"><p>${escapeHTML(m.message)}</p><small class="muted">${new Date(m.createdAt).toLocaleString()}</small></div>`;
- });
- $("supportHistory").innerHTML=html;
-}
 </script>
 </body>
 </html>
