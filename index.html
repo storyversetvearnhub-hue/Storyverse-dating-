@@ -18,7 +18,7 @@ button{border:0;cursor:pointer;font-weight:700;font-size:14px;border-radius:12px
 .sidebar{padding:14px;height:max-content;position:sticky;top:94px}.navbtn{display:flex;gap:12px;align-items:center;width:100%;background:transparent;color:#5d5869;text-align:left;padding:13px;margin:3px 0}.navbtn.active,.navbtn:hover{background:#fff0f5;color:var(--deep)}.navicon{width:22px;text-align:center;font-size:18px}
 main{min-width:0}.hero{padding:25px;background:linear-gradient(115deg,#fff,#ffeaf1);margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;gap:15px}.hero h1{font-size:27px;margin:0 0 8px}.hero p{color:var(--muted);margin:0;line-height:1.5}.hero-badge{font-size:45px}
 .section-head{display:flex;align-items:center;justify-content:space-between;margin:20px 2px 13px;gap:10px}.section-head h2{font-size:19px;margin:0}.muted{color:var(--muted);font-size:13px}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.profile{overflow:hidden}.avatar{height:175px;display:flex;align-items:center;justify-content:center;font-size:65px;background:linear-gradient(135deg,#ffe0eb,#f7c4d8)}.profile:nth-child(2) .avatar{background:linear-gradient(135deg,#d9f0e9,#a8d9c9)}.profile:nth-child(3) .avatar{background:linear-gradient(135deg,#e5e2ff,#c8c2f1)}.profile-body{padding:13px}.profile h3{font-size:16px;margin:0 0 5px}.profile p{font-size:12px;color:var(--muted);margin:0 0 12px}.actions{display:flex;gap:7px}.actions button{flex:1;padding:9px 5px;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.profile{overflow:hidden}.avatar{height:175px;display:flex;align-items:center;justify-content:center;font-size:65px;background:linear-gradient(135deg,#ffe0eb,#f7c4d8)}.profile:nth-child(2) .avatar{background:linear-gradient(135deg,#d9f0e9,#a8d9c9)}.profile:nth-child(3) .avatar{background:linear-gradient(135deg,#e5e2ff,#c8c2f1)}.profile-body{padding:13px}.profile h3{font-size:16px;margin:0 0 5px}.country-badge{display:inline-flex;align-items:center;gap:5px;background:#fff0f5;color:#a91e50;border:1px solid #f1dce5;border-radius:20px;padding:4px 9px;font-size:11px;font-weight:700;margin:0 0 9px}.account-country-badge{display:inline-flex;align-items:center;gap:7px;background:#fff0f5;color:#a91e50;border:1px solid #f1dce5;border-radius:20px;padding:7px 12px;font-size:13px;font-weight:700;margin-top:10px}.profile p{font-size:12px;color:var(--muted);margin:0 0 12px}.actions{display:flex;gap:7px}.actions button{flex:1;padding:9px 5px;font-size:12px}
 .panel{padding:20px;margin-bottom:18px}.hidden{display:none!important}.panel h2{margin:0 0 8px}.field{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;margin:7px 0 12px;font-size:14px;background:#fff}.chatbox{height:280px;overflow:auto;background:#fff8fb;border:1px solid var(--line);border-radius:13px;padding:13px;margin:14px 0}.bubble{max-width:78%;padding:10px 12px;border-radius:14px;margin:8px 0;font-size:13px;line-height:1.4;background:#f4e9ee}.bubble.me{margin-left:auto;background:#fbd6e3}.chat-send{display:flex;gap:8px}.chat-send input{flex:1;min-width:0}.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:15px 0}.stat{padding:15px;border-radius:13px;background:#fff4f7;border:1px solid var(--line)}.stat strong{display:block;font-size:22px;color:var(--deep);margin-bottom:5px}.stat span{font-size:12px;color:var(--muted)}
 .stream-card{padding:18px;border-radius:15px;background:#292333;color:white;margin-top:12px}.live-dot{display:inline-block;width:8px;height:8px;background:#ff4e69;border-radius:50%;margin-right:6px}.notice{padding:12px;border-radius:12px;background:#fff6df;color:#76531a;font-size:13px;line-height:1.5;margin:13px 0}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:25px 15px 35px}.modal{position:fixed;inset:0;background:#21101dbb;display:flex;align-items:center;justify-content:center;padding:18px;z-index:10}.modal-box{background:#fff;border-radius:18px;padding:23px;max-width:420px;width:100%}.modal-box h2{margin-top:0}.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:15px}
@@ -32,23 +32,27 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px 15px 35p
  <div style="background:#fff;max-width:470px;width:100%;padding:25px;border-radius:20px;box-shadow:0 12px 40px #8e244322">
   <div style="font-size:30px;text-align:center">❤️</div>
   <h1 style="text-align:center;margin:8px 0;color:#a91e50">Join StoryVerse Love</h1>
-  <p style="text-align:center;color:#777487;font-size:14px;line-height:1.5">Register with your real mobile number. We will send a one-time SMS code to verify that you can receive messages on that number.</p>
-  <label for="regName" style="font-size:13px;font-weight:bold">Your display name</label>
-  <input id="regName" class="field" placeholder="Enter your name">
-  <label for="regAge" style="font-size:13px;font-weight:bold">Your age (18+ only)</label>
-  <input id="regAge" class="field" type="number" min="18" placeholder="Enter your age">
-  <label for="phone" style="font-size:13px;font-weight:bold">Mobile phone number</label>
-  <input id="phone" class="field" type="tel" autocomplete="tel" placeholder="Choose country and enter number">
-  <div id="phoneHelp" style="font-size:12px;color:#777487;margin:-5px 0 12px">Select your country code. Include a number that can receive SMS.</div>
-  <button id="sendOtpBtn" class="primary" style="width:100%" onclick="sendPhoneCode()">Send verification code</button>
-  <div id="otpArea" class="hidden" style="margin-top:15px">
-   <label for="otpCode" style="font-size:13px;font-weight:bold">SMS verification code</label>
-   <input id="otpCode" class="field" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Enter the 6-digit code">
-   <button class="primary" style="width:100%" onclick="verifyPhoneCode()">Verify number & continue</button>
+  <p style="text-align:center;color:#777487;font-size:14px;line-height:1.5">Create your account with your email address. Choose your country so its flag can appear on your profile.</p>
+  <div style="display:flex;gap:8px;margin:15px 0">
+   <button id="registerTab" class="primary" style="flex:1" onclick="setAuthMode('register')">Create account</button>
+   <button id="loginTab" class="outline" style="flex:1" onclick="setAuthMode('login')">Log in</button>
   </div>
-  <div id="recaptcha-container" style="margin-top:12px;display:flex;justify-content:center"></div>
+  <div id="registerFields">
+   <label for="regName" style="font-size:13px;font-weight:bold">Your display name</label>
+   <input id="regName" class="field" autocomplete="name" placeholder="Enter your name">
+   <label for="regAge" style="font-size:13px;font-weight:bold">Your age (18+ only)</label>
+   <input id="regAge" class="field" type="number" min="18" max="120" placeholder="Enter your age">
+   <label for="regCountry" style="font-size:13px;font-weight:bold">Your country</label>
+   <select id="regCountry" class="field"></select>
+  </div>
+  <label for="regEmail" style="font-size:13px;font-weight:bold">Email address</label>
+  <input id="regEmail" class="field" type="email" autocomplete="email" placeholder="you@example.com">
+  <label for="regPassword" style="font-size:13px;font-weight:bold">Password</label>
+  <input id="regPassword" class="field" type="password" autocomplete="new-password" placeholder="At least 6 characters">
+  <button id="emailAuthBtn" class="primary" style="width:100%" onclick="submitEmailAuth()">Create account</button>
+  <button id="forgotPasswordBtn" class="outline hidden" style="width:100%;margin-top:9px" onclick="resetPassword()">Forgot password?</button>
   <div id="regStatus" role="status" style="font-size:13px;line-height:1.5;margin-top:12px;color:#a91e50"></div>
-  <p style="font-size:11px;color:#888;text-align:center;line-height:1.5;margin:15px 0 0">18+ only. Your number is used for account verification and should not be displayed publicly. By continuing, you agree to follow our safety and privacy rules.</p>
+  <p style="font-size:11px;color:#888;text-align:center;line-height:1.5;margin:15px 0 0">18+ only. Use an email address you can access. Your email is for account access and will not be shown publicly. Country is displayed on your profile.</p>
  </div>
 </div>
 
@@ -71,9 +75,9 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px 15px 35p
   <div class="hero"><div><h1>Meet someone special. 💕</h1><p>Discover people, make meaningful connections and start a conversation.</p></div><div class="hero-badge">💞</div></div>
   <div class="section-head"><h2>People you may like</h2><span class="muted">Sample profiles</span></div>
   <div class="grid" id="profiles">
-    <article class="profile"><div class="avatar">👩🏽</div><div class="profile-body"><h3>Amara, 25</h3><p>📍 Abuja · Loves music and travel</p><div class="actions"><button class="primary" onclick="likeProfile('Amara')">❤️ Like</button><button class="outline" onclick="startChat('Amara')">Chat</button></div></div></article>
-    <article class="profile"><div class="avatar">👨🏾</div><div class="profile-body"><h3>Daniel, 28</h3><p>📍 Lagos · Movies and football</p><div class="actions"><button class="primary" onclick="likeProfile('Daniel')">❤️ Like</button><button class="outline" onclick="startChat('Daniel')">Chat</button></div></div></article>
-    <article class="profile"><div class="avatar">👩🏾</div><div class="profile-body"><h3>Chidinma, 24</h3><p>📍 Enugu · Food and adventures</p><div class="actions"><button class="primary" onclick="likeProfile('Chidinma')">❤️ Like</button><button class="outline" onclick="startChat('Chidinma')">Chat</button></div></div></article>
+    <article class="profile"><div class="avatar">👩🏽</div><div class="profile-body"><h3>Amara, 25</h3><span class="country-badge">🇳🇬 Nigeria</span><p>📍 Abuja · Loves music and travel</p><div class="actions"><button class="primary" onclick="likeProfile('Amara')">❤️ Like</button><button class="outline" onclick="startChat('Amara')">Chat</button></div></div></article>
+    <article class="profile"><div class="avatar">👨🏾</div><div class="profile-body"><h3>Daniel, 28</h3><span class="country-badge">🇳🇬 Nigeria</span><p>📍 Lagos · Movies and football</p><div class="actions"><button class="primary" onclick="likeProfile('Daniel')">❤️ Like</button><button class="outline" onclick="startChat('Daniel')">Chat</button></div></div></article>
+    <article class="profile"><div class="avatar">👩🏾</div><div class="profile-body"><h3>Chidinma, 24</h3><span class="country-badge">🇳🇬 Nigeria</span><p>📍 Enugu · Food and adventures</p><div class="actions"><button class="primary" onclick="likeProfile('Chidinma')">❤️ Like</button><button class="outline" onclick="startChat('Chidinma')">Chat</button></div></div></article>
   </div>
 </section>
 <section id="matches" class="page hidden"><div class="panel"><h2>❤️ Likes & Matches</h2><p class="muted">Profiles you like will appear here in this demo.</p><div id="likesList">You haven't liked anyone yet.</div></div></section>
@@ -85,28 +89,19 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px 15px 35p
   <div class="stat"><strong>250 coins</strong><span>Suggested: ₦1,000</span><p><button class="primary small" onclick="demoPurchase(250)">Select</button></p></div>
   <div class="stat"><strong>500 coins</strong><span>Suggested: ₦2,000</span><p><button class="primary small" onclick="demoPurchase(500)">Select</button></p></div>
 </div><h3>VIP membership</h3><p class="muted">Example offer: 30 days VIP — ₦3,000. Payment is not enabled in this demo.</p><button class="outline" onclick="alert('Payment gateway is not connected. Do not send money to this demo.')">View VIP plan</button><div class="notice">All balances and prices here are examples. No real payment, coin purchase or withdrawal takes place.</div></div></section>
-<section id="account" class="page hidden"><div class="panel"><h2>👤 Create your profile</h2><p class="muted">This form is a front-end preview. Your information is not saved to a server.</p><label>Display name</label><input class="field" id="displayName" placeholder="Enter your name"><label>Age (18+ only)</label><input class="field" id="age" type="number" min="18" placeholder="Your age"><label>Country</label><select class="field"><option>Nigeria</option><option>Ghana</option><option>Kenya</option><option>Other</option></select><label>About me</label><textarea class="field" rows="3" placeholder="Tell people a little about yourself"></textarea><button class="primary" onclick="saveProfile()">Preview profile</button><div id="profilePreview" class="muted" style="margin-top:12px"></div></div></section>
+<section id="account" class="page hidden"><div class="panel"><h2>👤 My Profile</h2><p class="muted">Your selected country and flag will be shown on your public profile.</p><label>Display name</label><input class="field" id="displayName" placeholder="Enter your name"><label>Age (18+ only)</label><input class="field" id="age" type="number" min="18" max="120" placeholder="Your age"><label>Country</label><select class="field" id="profileCountry"></select><label>About me</label><textarea class="field" id="aboutMe" rows="3" placeholder="Tell people a little about yourself"></textarea><button class="primary" onclick="saveProfile()">Preview profile</button><div id="profilePreview" class="muted" style="margin-top:12px"></div></div></section>
 </main>
 </div>
 <footer>© 2026 StoryVerse Love · 18+ only · Be respectful, protect your privacy and report suspicious accounts.<br>This is a front-end prototype, not a live dating service.</footer>
 <div id="modal" class="modal hidden"><div class="modal-box"><h2 id="modalTitle">Welcome</h2><p id="modalText" class="muted"></p><div class="modal-actions"><button class="primary" onclick="closeModal()">Continue</button></div></div></div>
 
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/css/intlTelInput.css">
-<style>
-#registrationGate .iti{width:100%;margin:7px 0 12px}
-#registrationGate .iti input{width:100%;padding:12px;border:1px solid #f1dce5;border-radius:10px;font-size:14px}
-#registrationGate .iti__country-list{max-width:min(340px,85vw);color:#252334}
-</style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/intlTelInput.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/utils.js"></script>
 
 <script>
 
-// PHONE AUTHENTICATION SETUP:
-// Replace every placeholder below with your Firebase project's Web App configuration.
-// In Firebase Console, enable Authentication > Sign-in method > Phone.
+// EMAIL/PASSWORD AUTHENTICATION
+// Firebase Console: Authentication > Sign-in method > enable Email/Password.
 const firebaseConfig = {
   apiKey: "AIzaSyDNmnq1vHMm8C44dQ6ymu0Ock7iRM6uMLY",
   authDomain: "stroyverse-dating-website.firebaseapp.com",
@@ -116,77 +111,121 @@ const firebaseConfig = {
   appId: "1:296312351082:web:0c873eb7941d35f3be5d13",
   measurementId: "G-VDFK7RSPGY"
 };
-let phoneAuthReady = false, phoneConfirmation = null, recaptchaVerifier = null, phoneInput = null;
+
+let firebaseReady = false;
+let authMode = 'register';
+const countries = [
+  ['NG','Nigeria'],['GH','Ghana'],['KE','Kenya'],['ZA','South Africa'],['US','United States'],['GB','United Kingdom'],
+  ['CA','Canada'],['AU','Australia'],['IN','India'],['PK','Pakistan'],['BD','Bangladesh'],['PH','Philippines'],
+  ['UG','Uganda'],['TZ','Tanzania'],['RW','Rwanda'],['CM','Cameroon'],['ET','Ethiopia'],['EG','Egypt'],
+  ['AE','United Arab Emirates'],['SA','Saudi Arabia'],['FR','France'],['DE','Germany'],['IT','Italy'],['ES','Spain'],
+  ['NL','Netherlands'],['BE','Belgium'],['SE','Sweden'],['NO','Norway'],['DK','Denmark'],['BR','Brazil'],
+  ['MX','Mexico'],['AR','Argentina'],['JP','Japan'],['KR','South Korea'],['CN','China'],['ID','Indonesia'],
+  ['MY','Malaysia'],['SG','Singapore'],['NZ','New Zealand'],['IE','Ireland'],['TR','Türkiye'],['UA','Ukraine'],
+  ['RU','Russia'],['SN','Senegal'],['CI',"Côte d’Ivoire"],['ZM','Zambia'],['ZW','Zimbabwe'],['OTHER','Other / Not listed']
+];
+function flagFor(code) {
+  if (!code || code === 'OTHER') return '🌍';
+  return String.fromCodePoint(...code.toUpperCase().split('').map(c => 127397 + c.charCodeAt(0)));
+}
+function fillCountrySelect(id, selected='NG') {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.innerHTML = countries.map(([code,name]) => `<option value="${code}" ${code===selected?'selected':''}>${flagFor(code)} ${name}</option>`).join('');
+}
+fillCountrySelect('regCountry');
+fillCountrySelect('profileCountry');
+
 try {
-  if (firebaseConfig.apiKey.startsWith("PASTE_")) {
-    document.getElementById('regStatus').textContent =
-      'Setup required: connect your Firebase project to activate real SMS verification.';
+  if (!firebaseConfig.apiKey || firebaseConfig.apiKey.startsWith('PASTE_')) {
+    document.getElementById('regStatus').textContent = 'Firebase setup required. Add your web app configuration.';
   } else {
-    firebase.initializeApp(firebaseConfig);
-    phoneAuthReady = true;
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    firebaseReady = true;
   }
-} catch(e) {
+} catch (e) {
   document.getElementById('regStatus').textContent = 'Firebase setup error: ' + e.message;
 }
-window.addEventListener('load', () => {
-  const phoneEl = document.getElementById('phone');
-  phoneInput = window.intlTelInput(phoneEl, {
-    initialCountry: 'ng',
-    separateDialCode: true,
-    nationalMode: true,
-    allowDropdown: true,
-    autoPlaceholder: 'polite',
-    utilsScript: 'https://cdn.jsdelivr.net/npm/intl-tel-input@25.3.1/build/js/utils.js'
-  });
-});
-async function sendPhoneCode() {
-  const name = document.getElementById('regName').value.trim();
-  const age = Number(document.getElementById('regAge').value);
+
+function setAuthMode(mode) {
+  authMode = mode;
+  const registering = mode === 'register';
+  document.getElementById('registerFields').classList.toggle('hidden', !registering);
+  document.getElementById('emailAuthBtn').textContent = registering ? 'Create account' : 'Log in';
+  document.getElementById('registerTab').className = registering ? 'primary' : 'outline';
+  document.getElementById('loginTab').className = registering ? 'outline' : 'primary';
+  document.getElementById('forgotPasswordBtn').classList.toggle('hidden', registering);
+  document.getElementById('regStatus').textContent = '';
+}
+async function submitEmailAuth() {
   const status = document.getElementById('regStatus');
-  if (!name || age < 18) { status.textContent = 'Enter your name and confirm that you are at least 18.'; return; }
-  if (!phoneInput || !phoneInput.isValidNumber()) {
-    status.textContent = 'Enter a valid phone number for the selected country.'; return;
-  }
-  if (!phoneAuthReady) {
-    status.textContent = 'Firebase is not connected yet. Add your Firebase Web App configuration and enable Phone sign-in.';
-    return;
-  }
-  const fullNumber = phoneInput.getNumber();
-  status.textContent = 'Preparing secure verification…';
+  const email = document.getElementById('regEmail').value.trim();
+  const password = document.getElementById('regPassword').value;
+  if (!firebaseReady) { status.textContent = 'Firebase is not connected. Check your Firebase project configuration.'; return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { status.textContent = 'Enter a valid email address.'; return; }
+  if (password.length < 6) { status.textContent = 'Password must contain at least 6 characters.'; return; }
   try {
-    if (!recaptchaVerifier) {
-      recaptchaVerifier = new firebase.auth.RecaptchaVerifier('recaptcha-container', {
-        size: 'normal',
-        callback: () => {}
-      });
-      await recaptchaVerifier.render();
+    if (authMode === 'register') {
+      const name = document.getElementById('regName').value.trim();
+      const age = Number(document.getElementById('regAge').value);
+      const countryCode = document.getElementById('regCountry').value;
+      if (!name || age < 18 || age > 120) { status.textContent = 'Enter your name and a valid age (18+).'; return; }
+      const credential = await firebase.auth().createUserWithEmailAndPassword(email, password);
+      await credential.user.updateProfile({ displayName: name });
+      const profile = { uid: credential.user.uid, displayName: name, age, email, countryCode, countryName: countries.find(c=>c[0]===countryCode)?.[1] || 'Other / Not listed', countryFlag: flagFor(countryCode), about: '', createdAt: new Date().toISOString() };
+      localStorage.setItem('storyverseLoveProfile', JSON.stringify(profile));
+      showSignedIn(profile);
+      status.textContent = 'Account created successfully.';
+    } else {
+      const credential = await firebase.auth().signInWithEmailAndPassword(email, password);
+      const saved = JSON.parse(localStorage.getItem('storyverseLoveProfile') || 'null');
+      showSignedIn(saved || { displayName: credential.user.displayName || 'Member', email });
     }
-    phoneConfirmation = await firebase.auth().signInWithPhoneNumber(fullNumber, recaptchaVerifier);
-    document.getElementById('otpArea').classList.remove('hidden');
-    status.textContent = 'SMS code sent to ' + fullNumber + '. Enter the code to verify your number.';
-    document.getElementById('sendOtpBtn').textContent = 'Resend verification code';
   } catch (err) {
-    status.textContent = 'Could not send code: ' + (err.message || 'Please check the number and try again.');
-    if (recaptchaVerifier) { try { recaptchaVerifier.clear(); } catch(e) {} recaptchaVerifier = null; }
+    status.textContent = friendlyAuthError(err);
   }
 }
-async function verifyPhoneCode() {
-  const code = document.getElementById('otpCode').value.trim();
+async function resetPassword() {
+  const email = document.getElementById('regEmail').value.trim();
   const status = document.getElementById('regStatus');
-  if (!phoneConfirmation || !/^[0-9]{6}$/.test(code)) {
-    status.textContent = 'Enter the 6-digit SMS code sent to your phone.'; return;
-  }
+  if (!firebaseReady) { status.textContent = 'Firebase is not connected.'; return; }
+  if (!email) { status.textContent = 'Enter your email address first.'; return; }
   try {
-    const result = await phoneConfirmation.confirm(code);
-    // Firebase has verified control of this phone number. Do not expose it on the public profile.
-    const user = result.user;
-    await user.updateProfile({ displayName: document.getElementById('regName').value.trim() });
-    document.getElementById('registrationGate').style.display = 'none';
-    popup('Phone number verified ✓', 'Your phone number has been verified. Welcome to StoryVerse Love!');
-  } catch (err) {
-    status.textContent = 'Verification failed. Check the code or request a new one. ' + (err.code || '');
+    await firebase.auth().sendPasswordResetEmail(email);
+    status.textContent = 'Password reset email sent. Check your inbox.';
+  } catch (err) { status.textContent = friendlyAuthError(err); }
+}
+function friendlyAuthError(err) {
+  const messages = {
+    'auth/email-already-in-use':'This email already has an account. Please log in.',
+    'auth/invalid-email':'The email address is not valid.',
+    'auth/weak-password':'Choose a stronger password (at least 6 characters).',
+    'auth/user-not-found':'No account was found for this email.',
+    'auth/wrong-password':'Incorrect email or password.',
+    'auth/invalid-credential':'Incorrect email or password.',
+    'auth/too-many-requests':'Too many attempts. Please wait and try again.'
+  };
+  return messages[err.code] || ('Could not complete the request: ' + (err.message || 'Please try again.'));
+}
+function showSignedIn(profile) {
+  document.getElementById('registrationGate').style.display = 'none';
+  if (profile) {
+    if (profile.displayName) document.getElementById('displayName').value = profile.displayName;
+    if (profile.age) document.getElementById('age').value = profile.age;
+    if (profile.countryCode) document.getElementById('profileCountry').value = profile.countryCode;
+    if (profile.about) document.getElementById('aboutMe').value = profile.about;
+    if (profile.countryCode) {
+      const badge = `${flagFor(profile.countryCode)} ${profile.countryName || 'Country not set'}`;
+      document.getElementById('profilePreview').innerHTML = `<span class="account-country-badge">${badge}</span>`;
+    }
   }
 }
+firebase.auth().onAuthStateChanged(user => {
+  if (user) {
+    const saved = JSON.parse(localStorage.getItem('storyverseLoveProfile') || 'null');
+    showSignedIn(saved || { displayName: user.displayName || 'Member' });
+  }
+});
 
 let coins=100,likes=[],chatPerson='StoryVerse Love';
 function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===id));window.scrollTo({top:0,behavior:'smooth'});}
@@ -198,7 +237,16 @@ function sendMessage(){let input=document.getElementById('chatInput');let value=
 function updateCoins(){document.getElementById('coinCount').textContent=coins;document.getElementById('walletCoins').textContent=coins}
 function giftStreamer(){if(coins<10){popup('Not enough demo coins','You need 10 coins.');return}coins-=10;updateCoins();popup('Gift sent 🎁','You sent a demo gift. No real streamer receives it.')}
 function demoPurchase(amount){coins+=amount;updateCoins();popup('Demo coins added','This is a simulation only. No payment was made and no real coins were purchased.')}
-function saveProfile(){let n=document.getElementById('displayName').value.trim(),a=Number(document.getElementById('age').value);if(!n||a<18){popup('Check your details','Enter a display name and confirm that you are at least 18.');return}document.getElementById('profilePreview').textContent='Preview: '+n+', '+a+' years old. Your profile has not been uploaded or saved.'}
+function saveProfile(){
+  let n=document.getElementById('displayName').value.trim(),a=Number(document.getElementById('age').value);
+  let code=document.getElementById('profileCountry').value;
+  let about=document.getElementById('aboutMe').value.trim();
+  if(!n||a<18||a>120){popup('Check your details','Enter a display name and confirm that you are at least 18.');return}
+  let country=countries.find(c=>c[0]===code);
+  let profile={...(JSON.parse(localStorage.getItem('storyverseLoveProfile')||'{}')),displayName:n,age:a,countryCode:code,countryName:country?country[1]:'Other / Not listed',countryFlag:flagFor(code),about};
+  localStorage.setItem('storyverseLoveProfile',JSON.stringify(profile));
+  document.getElementById('profilePreview').innerHTML='<strong>Profile preview:</strong> '+n+', '+a+' years old<br><span class="account-country-badge">'+flagFor(code)+' '+profile.countryName+'</span><br>'+about;
+}
 </script>
 </body>
 </html>
