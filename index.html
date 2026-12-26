@@ -58,15 +58,18 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px 15px 35p
 
 <header>
   <div><div class="logo">❤️ StoryVerse <span>Love</span></div><div class="tag">Meet • Connect • Chat • Grow Together</div></div>
-  <div class="header-right"><div class="coin-pill">🪙 <span id="coinCount">100</span> coins</div><button class="light small" onclick="showPage('account')">My Account</button></div>
+  <div class="header-right"><div class="coin-pill">🪙 <span id="coinCount">100</span> coins</div><button class="light small" onclick="showPage('account')">My Account</button><button class="light small" onclick="location.reload()">Refresh</button><button class="light small" onclick="logoutUser()">Log out</button></div>
 </header>
 <div class="layout">
 <aside class="sidebar">
   <button class="navbtn active" data-page="home" onclick="showPage('home')"><span class="navicon">🏠</span>Discover</button>
+  <button class="navbtn" data-page="community" onclick="showPage('community')"><span class="navicon">📝</span>Community Posts</button>
   <button class="navbtn" data-page="matches" onclick="showPage('matches')"><span class="navicon">💗</span>Likes & Matches</button>
   <button class="navbtn" data-page="messages" onclick="showPage('messages')"><span class="navicon">💬</span>Messages</button>
   <button class="navbtn" data-page="calls" onclick="showPage('calls')"><span class="navicon">📹</span>Video Calls</button>
   <button class="navbtn" data-page="live" onclick="showPage('live')"><span class="navicon">🔴</span>Live Streams</button>
+  <button class="navbtn" data-page="notifications" onclick="showPage('notifications')"><span class="navicon">🔔</span>Notifications <span id="notificationBadge" class="small" style="background:#e83e70;color:#fff;border-radius:20px;padding:2px 7px;margin-left:auto">1</span></button>
+  <button class="navbtn" data-page="support" onclick="showPage('support')"><span class="navicon">🎧</span>Customer Support</button>
   <button class="navbtn" data-page="wallet" onclick="showPage('wallet')"><span class="navicon">🪙</span>Wallet & VIP</button>
   <button class="navbtn" data-page="account" onclick="showPage('account')"><span class="navicon">👤</span>My Profile</button>
 </aside>
@@ -80,23 +83,72 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px 15px 35p
     <article class="profile"><div class="avatar">👩🏾</div><div class="profile-body"><h3>Chidinma, 24</h3><span class="country-badge">🇳🇬 Nigeria</span><p>📍 Enugu · Food and adventures</p><div class="actions"><button class="primary" onclick="likeProfile('Chidinma')">❤️ Like</button><button class="outline" onclick="startChat('Chidinma')">Chat</button></div></div></article>
   </div>
 </section>
+<section id="community" class="page hidden">
+ <div class="panel">
+  <h2>📝 Community Posts</h2>
+  <p class="muted">Share updates, thoughts and photos with other StoryVerse Love members.</p>
+  <textarea id="postText" class="field" rows="3" maxlength="600" placeholder="What would you like to share?"></textarea>
+  <label style="font-size:13px;font-weight:bold">Add a photo (optional)</label>
+  <input id="postPhoto" class="field" type="file" accept="image/*" onchange="previewPostPhoto(event)">
+  <div id="postPhotoPreview" class="muted"></div>
+  <button class="primary" onclick="publishPost()">Publish post</button>
+ </div>
+ <div class="section-head"><h2>Latest posts</h2><span class="muted">Community feed</span></div>
+ <div id="communityFeed"></div>
+</section>
 <section id="matches" class="page hidden"><div class="panel"><h2>❤️ Likes & Matches</h2><p class="muted">Profiles you like will appear here in this demo.</p><div id="likesList">You haven't liked anyone yet.</div></div></section>
-<section id="messages" class="page hidden"><div class="panel"><h2>💬 Messages</h2><p class="muted">Demo conversation — messages are not sent to other users.</p><div class="chatbox" id="chatbox"><div class="bubble">Welcome to StoryVerse Love! Say hello. 👋</div></div><div class="chat-send"><input class="field" id="chatInput" placeholder="Write a message..." onkeydown="if(event.key==='Enter')sendMessage()"><button class="primary" onclick="sendMessage()">Send</button></div></div></section>
-<section id="calls" class="page hidden"><div class="panel"><h2>📹 Voice & Video Calls</h2><p>Connect face-to-face with people you match with.</p><div class="notice">Video and voice calling are interface previews only in this HTML demo. Real calls need a secure calling service such as WebRTC with a signaling server and TURN servers.</div><button class="primary" onclick="alert('Real video calling is not connected yet. It will be added when the backend and calling service are configured.')">Start a video call</button></div></section>
-<section id="live" class="page hidden"><div class="panel"><h2>🔴 Live Streaming</h2><p>Watch creators, join conversations and send virtual gifts.</p><div class="stream-card"><span class="live-dot"></span> LIVE PREVIEW <h2>StoryVerse Live Lounge</h2><p style="color:#ddd">A sample live room. Streaming is not connected yet.</p><button class="light" onclick="giftStreamer()">🎁 Send a demo gift · 10 coins</button></div><div class="notice">Real live video requires a streaming provider, moderation tools, age checks and creator payout controls.</div></div></section>
-<section id="wallet" class="page hidden"><div class="panel"><h2>🪙 Wallet & Membership</h2><div class="statgrid"><div class="stat"><strong id="walletCoins">100</strong><span>Demo coin balance</span></div><div class="stat"><strong>Free</strong><span>Membership status</span></div><div class="stat"><strong>₦0</strong><span>Demo spending</span></div></div><h3>Coin packages</h3><div class="grid">
-  <div class="stat"><strong>100 coins</strong><span>Suggested: ₦500</span><p><button class="primary small" onclick="demoPurchase(100)">Select</button></p></div>
-  <div class="stat"><strong>250 coins</strong><span>Suggested: ₦1,000</span><p><button class="primary small" onclick="demoPurchase(250)">Select</button></p></div>
-  <div class="stat"><strong>500 coins</strong><span>Suggested: ₦2,000</span><p><button class="primary small" onclick="demoPurchase(500)">Select</button></p></div>
-</div><h3>VIP membership</h3><p class="muted">Example offer: 30 days VIP — ₦3,000. Payment is not enabled in this demo.</p><button class="outline" onclick="alert('Payment gateway is not connected. Do not send money to this demo.')">View VIP plan</button><div class="notice">All balances and prices here are examples. No real payment, coin purchase or withdrawal takes place.</div></div></section>
-<section id="account" class="page hidden"><div class="panel"><h2>👤 My Profile</h2><p class="muted">Your selected country and flag will be shown on your public profile.</p><label>Display name</label><input class="field" id="displayName" placeholder="Enter your name"><label>Age (18+ only)</label><input class="field" id="age" type="number" min="18" max="120" placeholder="Your age"><label>Country</label><select class="field" id="profileCountry"></select><label>About me</label><textarea class="field" id="aboutMe" rows="3" placeholder="Tell people a little about yourself"></textarea><button class="primary" onclick="saveProfile()">Preview profile</button><div id="profilePreview" class="muted" style="margin-top:12px"></div></div></section>
+<section id="messages" class="page hidden"><div class="panel"><h2>💬 Messages</h2><p class="muted">Free accounts have a limited message allowance. Subscribe to continue after the free limit.</p><div class="chatbox" id="chatbox"><div class="bubble">Welcome to StoryVerse Love! Say hello. 👋</div></div><div class="chat-send"><input class="field" id="chatInput" placeholder="Write a message..." onkeydown="if(event.key==='Enter')sendMessage()"><button class="primary" onclick="sendMessage()">Send</button></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="outline small" onclick="blockCurrent()">Block</button><button class="outline small" onclick="unblockCurrent()">Unblock</button><button class="outline small" onclick="showPage('wallet')">⭐ Subscribe</button></div><div id="chatLimitNotice" class="notice hidden">Your free chat allowance is used up. Subscribe to continue.</div></div></section>
+<section id="calls" class="page hidden"><div class="panel"><h2>📹 Voice & Video Calls</h2><p class="muted">Call another StoryVerse Love member using their Firebase user ID.</p><label>Member Firebase UID</label><input id="callTargetUid" class="field" placeholder="Paste the other member's UID"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" onclick="startRealCall('video')">📹 Start video call</button><button class="outline" onclick="startRealCall('voice')">📞 Start voice call</button><button class="outline" onclick="hangUpCall()">End call</button></div><div id="callStatus" class="notice">Connect your camera and microphone when prompted. Both members must be signed in.</div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><div><p class="muted">Your camera</p><video id="localVideo" autoplay muted playsinline style="width:100%;background:#211d29;border-radius:12px;min-height:140px"></video></div><div><p class="muted">Other member</p><video id="remoteVideo" autoplay playsinline style="width:100%;background:#211d29;border-radius:12px;min-height:140px"></video></div></div><div id="incomingCallBox" class="notice hidden"><strong>Incoming call</strong><span id="incomingCallText"></span><div style="margin-top:8px"><button class="primary" onclick="acceptIncomingCall()">Accept</button> <button class="outline" onclick="rejectIncomingCall()">Reject</button></div></div></div></section>
+<section id="live" class="page hidden"><div class="panel"><h2>🔴 StoryVerse Live</h2><p class="muted">Start a live session or join a host by entering their Firebase UID. This first version uses WebRTC peer connections and Firebase signaling.</p><label>Host Firebase UID (for viewers)</label><input id="liveHostUid" class="field" placeholder="Enter the host's Firebase UID"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" onclick="startLiveSession()">🔴 Go Live</button><button class="outline" onclick="joinLiveSession()">▶ Join Live</button><button class="outline" onclick="endLiveSession()">End Live</button></div><div id="liveStatus" class="notice">Camera and microphone permission will be requested when you start or join.</div><video id="liveVideo" autoplay playsinline controls style="width:100%;max-height:440px;background:#211d29;border-radius:12px"></video></div></section>
+<section id="wallet" class="page hidden"><div class="panel">
+<h2>⭐ Membership & Subscription</h2><p class="muted">Choose a plan to unlock extended messaging and premium member features.</p>
+<div class="grid">
+<div class="stat"><strong>7 Days</strong><span>₦1,000</span><p><button class="primary small" onclick="selectPlan('7 Days','₦1,000')">Choose plan</button></p></div>
+<div class="stat"><strong>14 Days</strong><span>₦1,500</span><p><button class="primary small" onclick="selectPlan('14 Days','₦1,500')">Choose plan</button></p></div>
+<div class="stat"><strong>30 Days</strong><span>₦3,000</span><p><button class="primary small" onclick="selectPlan('30 Days','₦3,000')">Choose plan</button></p></div>
+<div class="stat"><strong>90 Days</strong><span>₦7,000</span><p><button class="primary small" onclick="selectPlan('90 Days','₦7,000')">Choose plan</button></p></div></div>
+<div id="paymentPanel" class="panel hidden" style="margin-top:18px"><h3 id="chosenPlan">Selected subscription</h3>
+<p class="muted">Submit proof for manual review. Membership is not active until payment is verified.</p>
+<label>Payment method</label><select id="paymentMethod" class="field" onchange="switchPaymentMethod()"><option value="opay">Nigeria — OPay (NGN)</option><option value="momo">Nigeria — MoMo PSB (NGN)</option><option value="usd">USD — Raenest / Lead Bank</option><option value="giftcard">Gift card</option></select>
+<div id="bankDetails" class="notice"></div><div id="giftDetails" class="notice hidden">Apple/iTunes and other supported gift cards may be submitted for manual review. Availability depends on card region and verification. Never post a gift card PIN in chat or public messages.</div>
+<div id="giftFields" class="hidden"><label>Gift card brand</label><select id="giftBrand" class="field"><option>Apple / iTunes</option><option>Google Play</option><option>Amazon</option><option>Steam</option><option>Other (subject to approval)</option></select></div>
+<label>Sender name / transaction reference</label><input id="paymentReference" class="field" placeholder="Name on payment or transaction reference">
+<label>Upload payment proof</label><input id="paymentProof" class="field" type="file" accept="image/*">
+<button class="primary" onclick="submitPaymentProof()">Submit for admin review</button><div id="paymentStatus" class="muted" style="margin-top:12px"></div></div>
+<div class="notice">Prototype notice: payment proof is not securely sent to an administrator, bank deposits are not verified, and subscriptions are not activated. Connect Firebase Storage, Firestore and secure admin approval before accepting real payments.</div>
+</div></section>
+<section id="notifications" class="page hidden">
+ <div class="panel">
+  <div class="section-head" style="margin-top:0"><h2>🔔 Notifications</h2><button class="outline small" onclick="markNotificationsRead()">Mark all as read</button></div>
+  <p class="muted">Updates about your account, messages, subscription requests and support conversations.</p>
+  <div id="notificationList"></div>
+ </div>
+</section>
+<section id="support" class="page hidden">
+ <div class="panel">
+  <h2>🎧 Customer Service Support</h2>
+  <p class="muted">Contact the StoryVerse Love support team. Keep your messages respectful and never share your password or private card PIN.</p>
+  <div class="statgrid">
+   <div class="stat"><strong>Support</strong><span>Account and technical help</span></div>
+   <div class="stat"><strong>Replies</strong><span>Appear in this conversation when support is connected</span></div>
+  </div>
+  <div class="chatbox" id="supportChatbox" aria-live="polite"><div class="bubble">Hello! Welcome to StoryVerse Love Support. How can we help you today? 👋</div></div>
+  <label for="supportTopic" style="font-weight:bold;font-size:13px">What do you need help with?</label>
+  <select id="supportTopic" class="field"><option>Account and login</option><option>Subscription and payment</option><option>Chat and calls</option><option>Profile or verification</option><option>Report a member / safety concern</option><option>Other</option></select>
+  <div class="chat-send"><input id="supportInput" class="field" placeholder="Type your message to customer service..." onkeydown="if(event.key==='Enter')sendSupportMessage()"><button class="primary" onclick="sendSupportMessage()">Send</button></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="outline small" onclick="refreshSupportChat()">↻ Check for replies</button><button class="outline small" onclick="showPage('notifications')">🔔 View notifications</button></div>
+  <div id="supportStatus" class="notice">Demo mode: your support message is saved only in this browser. A real support agent cannot receive or reply until Firebase support messaging and an admin inbox are connected.</div>
+ </div>
+</section>
+<section id="account" class="page hidden"><div class="panel"><h2>👤 My Profile</h2><p class="muted">Your selected country and flag will be shown on your public profile.</p><label>Profile photo</label><input class="field" id="profilePhoto" type="file" accept="image/*" onchange="previewProfilePhoto(event)"><div id="profilePhotoPreview" style="margin:8px 0 14px"></div><label>Display name</label><input class="field" id="displayName" placeholder="Enter your name"><label>Age (18+ only)</label><input class="field" id="age" type="number" min="18" max="120" placeholder="Your age"><label>Country</label><select class="field" id="profileCountry"></select><label>About me</label><textarea class="field" id="aboutMe" rows="3" placeholder="Tell people a little about yourself"></textarea><button class="primary" onclick="saveProfile()">Preview profile</button><div id="profilePreview" class="muted" style="margin-top:12px"></div></div></section>
 </main>
 </div>
-<footer>© 2026 StoryVerse Love · 18+ only · Be respectful, protect your privacy and report suspicious accounts.<br>This is a front-end prototype, not a live dating service.</footer>
+<footer>© 2026 StoryVerse Love · 18+ only · Be respectful, protect your privacy and report suspicious accounts.<br>Calls use Firebase signaling and WebRTC in this build. Live broadcasting is a limited host/viewer pilot; a scalable multi-viewer streaming provider and TURN relay are still required.</footer>
 <div id="modal" class="modal hidden"><div class="modal-box"><h2 id="modalTitle">Welcome</h2><p id="modalText" class="muted"></p><div class="modal-actions"><button class="primary" onclick="closeModal()">Continue</button></div></div></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
 <script>
 
@@ -113,17 +165,12 @@ const firebaseConfig = {
 };
 
 let firebaseReady = false;
+let database = null;
 let authMode = 'register';
-const countries = [
-  ['NG','Nigeria'],['GH','Ghana'],['KE','Kenya'],['ZA','South Africa'],['US','United States'],['GB','United Kingdom'],
-  ['CA','Canada'],['AU','Australia'],['IN','India'],['PK','Pakistan'],['BD','Bangladesh'],['PH','Philippines'],
-  ['UG','Uganda'],['TZ','Tanzania'],['RW','Rwanda'],['CM','Cameroon'],['ET','Ethiopia'],['EG','Egypt'],
-  ['AE','United Arab Emirates'],['SA','Saudi Arabia'],['FR','France'],['DE','Germany'],['IT','Italy'],['ES','Spain'],
-  ['NL','Netherlands'],['BE','Belgium'],['SE','Sweden'],['NO','Norway'],['DK','Denmark'],['BR','Brazil'],
-  ['MX','Mexico'],['AR','Argentina'],['JP','Japan'],['KR','South Korea'],['CN','China'],['ID','Indonesia'],
-  ['MY','Malaysia'],['SG','Singapore'],['NZ','New Zealand'],['IE','Ireland'],['TR','Türkiye'],['UA','Ukraine'],
-  ['RU','Russia'],['SN','Senegal'],['CI',"Côte d’Ivoire"],['ZM','Zambia'],['ZW','Zimbabwe'],['OTHER','Other / Not listed']
-];
+const countryCodes = ['AD', 'AE', 'AF', 'AG', 'AI', 'AL', 'AM', 'AO', 'AQ', 'AR', 'AS', 'AT', 'AU', 'AW', 'AX', 'AZ', 'BA', 'BB', 'BD', 'BE', 'BF', 'BG', 'BH', 'BI', 'BJ', 'BL', 'BM', 'BN', 'BO', 'BQ', 'BR', 'BS', 'BT', 'BV', 'BW', 'BY', 'BZ', 'CA', 'CC', 'CD', 'CF', 'CG', 'CH', 'CI', 'CK', 'CL', 'CM', 'CN', 'CO', 'CR', 'CU', 'CV', 'CW', 'CX', 'CY', 'CZ', 'DE', 'DJ', 'DK', 'DM', 'DO', 'DZ', 'EC', 'EE', 'EG', 'EH', 'ER', 'ES', 'ET', 'FI', 'FJ', 'FK', 'FM', 'FO', 'FR', 'GA', 'GB', 'GD', 'GE', 'GF', 'GG', 'GH', 'GI', 'GL', 'GM', 'GN', 'GP', 'GQ', 'GR', 'GS', 'GT', 'GU', 'GW', 'GY', 'HK', 'HM', 'HN', 'HR', 'HT', 'HU', 'ID', 'IE', 'IL', 'IM', 'IN', 'IO', 'IQ', 'IR', 'IS', 'IT', 'JE', 'JM', 'JO', 'JP', 'KE', 'KG', 'KH', 'KI', 'KM', 'KN', 'KP', 'KR', 'KW', 'KY', 'KZ', 'LA', 'LB', 'LC', 'LI', 'LK', 'LR', 'LS', 'LT', 'LU', 'LV', 'LY', 'MA', 'MC', 'MD', 'ME', 'MF', 'MG', 'MH', 'MK', 'ML', 'MM', 'MN', 'MO', 'MP', 'MQ', 'MR', 'MS', 'MT', 'MU', 'MV', 'MW', 'MX', 'MY', 'MZ', 'NA', 'NC', 'NE', 'NF', 'NG', 'NI', 'NL', 'NO', 'NP', 'NR', 'NU', 'NZ', 'OM', 'PA', 'PE', 'PF', 'PG', 'PH', 'PK', 'PL', 'PM', 'PN', 'PR', 'PS', 'PT', 'PW', 'PY', 'QA', 'RE', 'RO', 'RS', 'RU', 'RW', 'SA', 'SB', 'SC', 'SD', 'SE', 'SG', 'SH', 'SI', 'SJ', 'SK', 'SL', 'SM', 'SN', 'SO', 'SR', 'SS', 'ST', 'SV', 'SX', 'SY', 'SZ', 'TC', 'TD', 'TF', 'TG', 'TH', 'TJ', 'TK', 'TL', 'TM', 'TN', 'TO', 'TR', 'TT', 'TV', 'TW', 'TZ', 'UA', 'UG', 'UM', 'US', 'UY', 'UZ', 'VA', 'VC', 'VE', 'VG', 'VI', 'VN', 'VU', 'WF', 'WS', 'YE', 'YT', 'ZA', 'ZM', 'ZW'];
+const regionNames = new Intl.DisplayNames(['en'], {type:'region'});
+const countries = countryCodes.map(code => [code, regionNames.of(code)]).filter(c => c[1] && c[1] !== c[0]).sort((a,b)=>a[1].localeCompare(b[1]));
+countries.unshift(['OTHER','Other / Not listed']);
 function flagFor(code) {
   if (!code || code === 'OTHER') return '🌍';
   return String.fromCodePoint(...code.toUpperCase().split('').map(c => 127397 + c.charCodeAt(0)));
@@ -142,6 +189,7 @@ try {
   } else {
     if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
     firebaseReady = true;
+    database = firebase.database();
   }
 } catch (e) {
   document.getElementById('regStatus').textContent = 'Firebase setup error: ' + e.message;
@@ -213,6 +261,7 @@ function showSignedIn(profile) {
     if (profile.displayName) document.getElementById('displayName').value = profile.displayName;
     if (profile.age) document.getElementById('age').value = profile.age;
     if (profile.countryCode) document.getElementById('profileCountry').value = profile.countryCode;
+    if (profile.photo) { currentProfilePhoto=profile.photo; document.getElementById('profilePhotoPreview').innerHTML=`<img class="profile-photo-round" src="${profile.photo}" alt="Profile photo">`; }
     if (profile.about) document.getElementById('aboutMe').value = profile.about;
     if (profile.countryCode) {
       const badge = `${flagFor(profile.countryCode)} ${profile.countryName || 'Country not set'}`;
@@ -224,16 +273,117 @@ firebase.auth().onAuthStateChanged(user => {
   if (user) {
     const saved = JSON.parse(localStorage.getItem('storyverseLoveProfile') || 'null');
     showSignedIn(saved || { displayName: user.displayName || 'Member' });
+    if(database) listenForIncomingCalls(user);
   }
 });
 
+
+let currentPostPhoto = '', currentProfilePhoto = '';
+function previewProfilePhoto(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  if (!file.type.startsWith('image/')) { popup('Invalid file','Please select an image.'); return; }
+  if (file.size > 4 * 1024 * 1024) { popup('Image too large','Choose a profile image under 4MB.'); event.target.value=''; return; }
+  const reader = new FileReader();
+  reader.onload = () => {
+    currentProfilePhoto = reader.result;
+    document.getElementById('profilePhotoPreview').innerHTML = `<img class="profile-photo-round" src="${currentProfilePhoto}" alt="Profile photo preview">`;
+  };
+  reader.readAsDataURL(file);
+}
+function previewPostPhoto(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) { currentPostPhoto=''; return; }
+  if (!file.type.startsWith('image/')) { popup('Invalid file','Please select an image.'); return; }
+  if (file.size > 4 * 1024 * 1024) { popup('Image too large','Choose a post image under 4MB.'); event.target.value=''; return; }
+  const reader = new FileReader();
+  reader.onload = () => {
+    currentPostPhoto = reader.result;
+    document.getElementById('postPhotoPreview').innerHTML = `<img class="post-photo" src="${currentPostPhoto}" alt="Post image preview">`;
+  };
+  reader.readAsDataURL(file);
+}
+function publishPost() {
+  const textValue = document.getElementById('postText').value.trim();
+  if (!textValue && !currentPostPhoto) { popup('Empty post','Write something or choose a photo before publishing.'); return; }
+  const profile = JSON.parse(localStorage.getItem('storyverseLoveProfile') || '{}');
+  const item = {
+    name: profile.displayName || document.getElementById('displayName').value.trim() || 'StoryVerse Member',
+    countryName: profile.countryName || 'Nigeria',
+    countryFlag: profile.countryFlag || '🇳🇬',
+    photo: profile.photo || currentProfilePhoto || '',
+    text: textValue,
+    image: currentPostPhoto,
+    createdAt: new Date().toLocaleString()
+  };
+  const posts = JSON.parse(localStorage.getItem('storyverseLovePosts') || '[]');
+  posts.unshift(item);
+  localStorage.setItem('storyverseLovePosts', JSON.stringify(posts.slice(0,30)));
+  document.getElementById('postText').value='';
+  document.getElementById('postPhoto').value='';
+  document.getElementById('postPhotoPreview').innerHTML='';
+  currentPostPhoto='';
+  // Local prototype inboxes. Connect Firestore + an authenticated admin inbox for cross-device staff replies.
+function getNotifications(){return JSON.parse(localStorage.getItem('svLoveNotifications')||'[{"title":"Welcome to StoryVerse Love","body":"Your account space is ready. Complete your profile and explore safely.","time":"Just now","read":false}]');}
+function addNotification(title,body){const items=getNotifications();items.unshift({title,body,time:new Date().toLocaleString(),read:false});localStorage.setItem('svLoveNotifications',JSON.stringify(items.slice(0,50)));renderNotifications();}
+function renderNotifications(){const box=document.getElementById('notificationList');if(!box)return;const items=getNotifications();const unread=items.filter(x=>!x.read).length;const badge=document.getElementById('notificationBadge');if(badge){badge.textContent=unread;badge.style.display=unread?'inline-block':'none';}box.innerHTML=items.length?items.map((n,i)=>`<article class="panel" style="padding:13px;margin:10px 0;border-left:4px solid ${n.read?'#eee':'var(--pink)'}"><strong>${escapeHTML(n.title)}</strong><p class="muted" style="margin:6px 0">${escapeHTML(n.body)}</p><small class="muted">${escapeHTML(n.time||'')}</small>${!n.read?` <span class="country-badge">NEW</span>`:''}</article>`).join(''):'<p class="muted">You have no notifications yet.</p>';}
+function markNotificationsRead(){const items=getNotifications().map(n=>({...n,read:true}));localStorage.setItem('svLoveNotifications',JSON.stringify(items));renderNotifications();}
+function getSupportMessages(){return JSON.parse(localStorage.getItem('svLoveSupportMessages')||'[]');}
+function renderSupportMessages(){const box=document.getElementById('supportChatbox');if(!box)return;const msgs=getSupportMessages();box.innerHTML='<div class="bubble">Hello! Welcome to StoryVerse Love Support. How can we help you today? 👋</div>'+msgs.map(m=>`<div class="bubble ${m.from==='you'?'me':''}"><strong>${m.from==='you'?'You':'Support team'}</strong><br>${escapeHTML(m.text)}<br><small class="muted">${escapeHTML(m.time)}</small></div>`).join('');box.scrollTop=box.scrollHeight;}
+function sendSupportMessage(){const input=document.getElementById('supportInput');const text=input.value.trim();if(!text)return;const msgs=getSupportMessages();msgs.push({from:'you',topic:document.getElementById('supportTopic').value,text,time:new Date().toLocaleString(),status:'Waiting for support'});localStorage.setItem('svLoveSupportMessages',JSON.stringify(msgs));input.value='';renderSupportMessages();addNotification('Support message saved','Your message is stored in this browser demo. It has not been delivered to a support agent.');document.getElementById('supportStatus').textContent='Saved locally for this demo only. To receive an actual staff reply, the website owner must connect a secure support inbox and backend.';}
+function refreshSupportChat(){renderSupportMessages();popup('Support inbox refreshed','This demo can display messages saved in this browser. Replies from staff require the live support backend and admin inbox.');}
+renderNotifications();
+renderSupportMessages();
+
+renderCommunityPosts();
+  popup('Post published','Your post has been added to this browser’s demo community feed.');
+}
+function renderCommunityPosts() {
+  const feed = document.getElementById('communityFeed');
+  if (!feed) return;
+  const posts = JSON.parse(localStorage.getItem('storyverseLovePosts') || '[]');
+  feed.innerHTML = posts.length ? posts.map((post,i) => `
+   <article class="post-card">
+    <div class="post-head"><div class="post-avatar">${post.photo ? `<img src="${post.photo}" alt="">` : '❤️'}</div>
+     <div><strong>${escapeHTML(post.name)}</strong><br><span class="country-badge">${escapeHTML(post.countryFlag || '🌍')} ${escapeHTML(post.countryName || 'Country not set')}</span><div class="muted">${escapeHTML(post.createdAt || '')}</div></div>
+    </div>
+    ${post.text ? `<div class="post-body">${escapeHTML(post.text)}</div>` : ''}
+    ${post.image ? `<img class="post-photo" src="${post.image}" alt="Community post image">` : ''}
+    <div class="post-actions"><button onclick="likePost(${i})">❤️ Like</button><button onclick="commentOnPost(${i})">💬 Comment</button></div>
+    <div id="comments-${i}" class="muted"></div>
+   </article>`).join('') : '<div class="panel muted">No posts yet. Be the first to share something!</div>';
+}
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function likePost(index) { popup('Like ❤️','You liked this demo post. Likes will be shared between users after the database is connected.'); }
+function commentOnPost(index) {
+  const value = prompt('Write your comment:');
+  if (!value || !value.trim()) return;
+  const el = document.getElementById('comments-'+index);
+  if (el) el.textContent = 'Your comment: ' + value.trim() + ' · Demo only';
+}
+// Local prototype inboxes. Connect Firestore + an authenticated admin inbox for cross-device staff replies.
+function getNotifications(){return JSON.parse(localStorage.getItem('svLoveNotifications')||'[{"title":"Welcome to StoryVerse Love","body":"Your account space is ready. Complete your profile and explore safely.","time":"Just now","read":false}]');}
+function addNotification(title,body){const items=getNotifications();items.unshift({title,body,time:new Date().toLocaleString(),read:false});localStorage.setItem('svLoveNotifications',JSON.stringify(items.slice(0,50)));renderNotifications();}
+function renderNotifications(){const box=document.getElementById('notificationList');if(!box)return;const items=getNotifications();const unread=items.filter(x=>!x.read).length;const badge=document.getElementById('notificationBadge');if(badge){badge.textContent=unread;badge.style.display=unread?'inline-block':'none';}box.innerHTML=items.length?items.map((n,i)=>`<article class="panel" style="padding:13px;margin:10px 0;border-left:4px solid ${n.read?'#eee':'var(--pink)'}"><strong>${escapeHTML(n.title)}</strong><p class="muted" style="margin:6px 0">${escapeHTML(n.body)}</p><small class="muted">${escapeHTML(n.time||'')}</small>${!n.read?` <span class="country-badge">NEW</span>`:''}</article>`).join(''):'<p class="muted">You have no notifications yet.</p>';}
+function markNotificationsRead(){const items=getNotifications().map(n=>({...n,read:true}));localStorage.setItem('svLoveNotifications',JSON.stringify(items));renderNotifications();}
+function getSupportMessages(){return JSON.parse(localStorage.getItem('svLoveSupportMessages')||'[]');}
+function renderSupportMessages(){const box=document.getElementById('supportChatbox');if(!box)return;const msgs=getSupportMessages();box.innerHTML='<div class="bubble">Hello! Welcome to StoryVerse Love Support. How can we help you today? 👋</div>'+msgs.map(m=>`<div class="bubble ${m.from==='you'?'me':''}"><strong>${m.from==='you'?'You':'Support team'}</strong><br>${escapeHTML(m.text)}<br><small class="muted">${escapeHTML(m.time)}</small></div>`).join('');box.scrollTop=box.scrollHeight;}
+function sendSupportMessage(){const input=document.getElementById('supportInput');const text=input.value.trim();if(!text)return;const msgs=getSupportMessages();msgs.push({from:'you',topic:document.getElementById('supportTopic').value,text,time:new Date().toLocaleString(),status:'Waiting for support'});localStorage.setItem('svLoveSupportMessages',JSON.stringify(msgs));input.value='';renderSupportMessages();addNotification('Support message saved','Your message is stored in this browser demo. It has not been delivered to a support agent.');document.getElementById('supportStatus').textContent='Saved locally for this demo only. To receive an actual staff reply, the website owner must connect a secure support inbox and backend.';}
+function refreshSupportChat(){renderSupportMessages();popup('Support inbox refreshed','This demo can display messages saved in this browser. Replies from staff require the live support backend and admin inbox.');}
+renderNotifications();
+renderSupportMessages();
+
+renderCommunityPosts();
+
 let coins=100,likes=[],chatPerson='StoryVerse Love';
-function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===id));window.scrollTo({top:0,behavior:'smooth'});}
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(id==='notifications')renderNotifications();if(id==='support')renderSupportMessages();window.scrollTo({top:0,behavior:'smooth'});}
 function popup(title,msg){document.getElementById('modalTitle').textContent=title;document.getElementById('modalText').textContent=msg;document.getElementById('modal').classList.remove('hidden')}
 function closeModal(){document.getElementById('modal').classList.add('hidden')}
 function likeProfile(name){if(!likes.includes(name))likes.push(name);document.getElementById('likesList').textContent=likes.length?likes.join(' · '):"You haven't liked anyone yet.";popup('Like sent ❤️','You liked '+name+' in this demo. Matching with real members needs a backend.')}
 function startChat(name){chatPerson=name;showPage('messages');document.getElementById('chatbox').innerHTML='<div class="bubble">You opened a sample chat with '+name+'. Say hello! 👋</div>'}
-function sendMessage(){let input=document.getElementById('chatInput');let value=input.value.trim();if(!value)return;let b=document.createElement('div');b.className='bubble me';b.textContent=value;document.getElementById('chatbox').appendChild(b);input.value='';document.getElementById('chatbox').scrollTop=99999}
+function sendMessage(){let input=document.getElementById('chatInput');let value=input.value.trim();if(!value)return;if(freeMessagesUsed>=FREE_MESSAGE_LIMIT){document.getElementById('chatLimitNotice').classList.remove('hidden');showPage('wallet');popup('Chat limit reached','Subscribe to continue messaging.');return;}if(blockedMembers.includes(chatPerson)){popup('Member blocked','Unblock this member before messaging.');return;}freeMessagesUsed++;let b=document.createElement('div');b.className='bubble me';b.textContent=value;document.getElementById('chatbox').appendChild(b);input.value='';document.getElementById('chatbox').scrollTop=99999}
 function updateCoins(){document.getElementById('coinCount').textContent=coins;document.getElementById('walletCoins').textContent=coins}
 function giftStreamer(){if(coins<10){popup('Not enough demo coins','You need 10 coins.');return}coins-=10;updateCoins();popup('Gift sent 🎁','You sent a demo gift. No real streamer receives it.')}
 function demoPurchase(amount){coins+=amount;updateCoins();popup('Demo coins added','This is a simulation only. No payment was made and no real coins were purchased.')}
@@ -243,10 +393,108 @@ function saveProfile(){
   let about=document.getElementById('aboutMe').value.trim();
   if(!n||a<18||a>120){popup('Check your details','Enter a display name and confirm that you are at least 18.');return}
   let country=countries.find(c=>c[0]===code);
-  let profile={...(JSON.parse(localStorage.getItem('storyverseLoveProfile')||'{}')),displayName:n,age:a,countryCode:code,countryName:country?country[1]:'Other / Not listed',countryFlag:flagFor(code),about};
+  let profile={...(JSON.parse(localStorage.getItem('storyverseLoveProfile')||'{}')),displayName:n,age:a,countryCode:code,countryName:country?country[1]:'Other / Not listed',countryFlag:flagFor(code),about,photo:currentProfilePhoto || (JSON.parse(localStorage.getItem('storyverseLoveProfile')||'{}').photo || '')};
   localStorage.setItem('storyverseLoveProfile',JSON.stringify(profile));
-  document.getElementById('profilePreview').innerHTML='<strong>Profile preview:</strong> '+n+', '+a+' years old<br><span class="account-country-badge">'+flagFor(code)+' '+profile.countryName+'</span><br>'+about;
+  document.getElementById('profilePreview').innerHTML=`<strong>Profile preview:</strong> ${n}, ${a} years old<br>${profile.photo ? `<img class="profile-photo-round" src="${profile.photo}" alt="Profile photo">` : ''}<br><span class="account-country-badge">${flagFor(code)} ${profile.countryName}</span><br>${escapeHTML(about)}`;
 }
+let selectedSubscription=null, freeMessagesUsed=0;
+const FREE_MESSAGE_LIMIT=10;
+let blockedMembers=JSON.parse(localStorage.getItem('svLoveBlocked')||'[]');
+function selectPlan(duration,price){selectedSubscription={duration,price};document.getElementById('chosenPlan').textContent=duration+' membership — '+price;document.getElementById('paymentPanel').classList.remove('hidden');switchPaymentMethod();document.getElementById('paymentPanel').scrollIntoView({behavior:'smooth'});}
+function switchPaymentMethod(){
+ const method=document.getElementById('paymentMethod').value;
+ document.getElementById('giftDetails').classList.toggle('hidden',method!=='giftcard');
+ document.getElementById('giftFields').classList.toggle('hidden',method!=='giftcard');
+ const info={
+ opay:'<b>OPay — Nigeria (NGN)</b><br>Account number: 6587578800<br>Confirm the beneficiary name displayed in your OPay app before transferring.',
+ momo:'<b>MoMo PSB — Nigeria (NGN)</b><br>Account number: 7035349951<br>Confirm the beneficiary name displayed in your MoMo PSB app before transferring.',
+ usd:'<b>Raenest USD account — Lead Bank, USA</b><br>Account name: Anselem Agbom<br>Account number: 215635880410<br>Account type: Checking<br>Routing number: 101019644<br>Bank address: 1801 Main St, Kansas City, MO 64108, USA<br><br>Check transfer fees and eligibility in Raenest before sending.',
+ giftcard:'<b>Gift card submission</b><br>Apple/iTunes and other brands are subject to manual verification and regional availability.'
+ };
+ document.getElementById('bankDetails').innerHTML=info[method];
+}
+function submitPaymentProof(){
+ const file=document.getElementById('paymentProof').files[0],method=document.getElementById('paymentMethod').value;
+ if(!selectedSubscription){popup('Choose a plan','Select a subscription plan first.');return;}
+ if(!file||!file.type.startsWith('image/')){popup('Proof required','Choose a payment proof image.');return;}
+ if(file.size>5*1024*1024){popup('Image too large','Choose an image under 5MB.');return;}
+ const req={plan:selectedSubscription,method,brand:method==='giftcard'?document.getElementById('giftBrand').value:null,reference:document.getElementById('paymentReference').value.trim(),filename:file.name,submittedAt:new Date().toISOString(),status:'Pending admin review'};
+ localStorage.setItem('svLovePaymentDemo',JSON.stringify(req));
+ document.getElementById('paymentStatus').textContent='Demo request saved locally. It has NOT been sent to an administrator and no subscription has been activated.';
+ popup('Demo request created','Do not transfer money based on this prototype. Secure payment review is not connected yet.');
+}
+function logoutUser(){if(firebaseReady)firebase.auth().signOut().catch(()=>{});document.getElementById('registrationGate').style.display='flex';document.getElementById('regStatus').textContent='You have been logged out.';}
+function blockCurrent(){if(!blockedMembers.includes(chatPerson))blockedMembers.push(chatPerson);localStorage.setItem('svLoveBlocked',JSON.stringify(blockedMembers));popup('Member blocked',chatPerson+' is blocked in this browser demo.');}
+function unblockCurrent(){blockedMembers=blockedMembers.filter(x=>x!==chatPerson);localStorage.setItem('svLoveBlocked',JSON.stringify(blockedMembers));popup('Member unblocked',chatPerson+' was removed from the local block list.');}
+function callPreview(kind){popup(kind==='video'?'Video call':'Voice call','Real '+kind+' calling is not connected yet. A calling provider and secure backend are required.');}
+
+
+// REAL-TIME WEBRTC CALLING / LIVE SESSION MVP
+// Firebase Realtime Database is used only for signaling; media travels peer-to-peer.
+const RTDB_URL = 'https://stroyverse-dating-website-default-rtdb.firebaseio.com';
+const rtcConfig = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+let activePeer = null, activeStream = null, activeCallId = null, pendingIncoming = null;
+let callUnsub = null, candidateListeners = [], liveRoomRef = null;
+function callUser(){ return firebase.auth().currentUser; }
+function callStatus(msg){ const el=document.getElementById('callStatus'); if(el)el.textContent=msg; }
+function liveStatus(msg){ const el=document.getElementById('liveStatus'); if(el)el.textContent=msg; }
+async function getMedia(kind){
+  if(!navigator.mediaDevices?.getUserMedia) throw new Error('Camera and microphone require HTTPS and a supported browser.');
+  return navigator.mediaDevices.getUserMedia({audio:true,video:kind==='video'});
+}
+function attachPeerEvents(pc, callId, otherUid){
+  pc.onicecandidate=e=>{ if(e.candidate && database) database.ref('storyverseLoveCandidates/'+callId+'/'+callUser().uid).push(e.candidate.toJSON()); };
+  pc.ontrack=e=>{ const v=document.getElementById('remoteVideo'); if(v) v.srcObject=e.streams[0]; const lv=document.getElementById('liveVideo'); if(lv && document.getElementById('live').classList.contains('hidden')===false)lv.srcObject=e.streams[0]; };
+  pc.onconnectionstatechange=()=>{ if(['failed','disconnected','closed'].includes(pc.connectionState))callStatus('Call connection: '+pc.connectionState+'. Check network/TURN configuration.'); else if(pc.connectionState==='connected')callStatus('Connected. You can now talk.'); };
+  const candRef=database.ref('storyverseLoveCandidates/'+callId+'/'+otherUid);
+  const handler=snap=>{ const c=snap.val(); if(c && activePeer) activePeer.addIceCandidate(new RTCIceCandidate(c)).catch(()=>{}); };
+  candRef.on('child_added',handler); candidateListeners.push(()=>candRef.off('child_added',handler));
+}
+async function startRealCall(kind){
+ try{
+  const me=callUser(), target=document.getElementById('callTargetUid').value.trim();
+  if(!me)throw new Error('Please log in first.'); if(!target || target===me.uid)throw new Error('Enter another member UID.');
+  await hangUpCall(false); activeStream=await getMedia(kind); document.getElementById('localVideo').srcObject=activeStream;
+  activePeer=new RTCPeerConnection(rtcConfig); activeStream.getTracks().forEach(t=>activePeer.addTrack(t,activeStream));
+  activeCallId=database.ref('storyverseLoveCalls').push().key; attachPeerEvents(activePeer,activeCallId,target);
+  const offer=await activePeer.createOffer(); await activePeer.setLocalDescription(offer);
+  await database.ref('storyverseLoveCalls/'+activeCallId).set({callerUid:me.uid,calleeUid:target,kind,status:'ringing',offer:{type:offer.type,sdp:offer.sdp},createdAt:firebase.database.ServerValue.TIMESTAMP});
+  await database.ref('storyverseLoveIncoming/'+target+'/'+activeCallId).set({callerUid:me.uid,callId:activeCallId,kind,status:'ringing',createdAt:firebase.database.ServerValue.TIMESTAMP});
+  const callRef=database.ref('storyverseLoveCalls/'+activeCallId);
+  const answerHandler=snap=>{const data=snap.val(); if(data?.answer && activePeer && !activePeer.currentRemoteDescription)activePeer.setRemoteDescription(new RTCSessionDescription(data.answer)).catch(e=>callStatus(e.message)); if(data?.status==='rejected')callStatus('The other member declined the call.'); if(data?.status==='ended')callStatus('The call has ended.');};
+  callRef.on('value',answerHandler);callUnsub=()=>callRef.off('value',answerHandler);
+  callStatus('Calling member '+target+'… Keep this page open.');
+ }catch(e){callStatus(e.message);}
+}
+function listenForIncomingCalls(user){
+ if(!database||!user)return;
+ const ref=database.ref('storyverseLoveIncoming/'+user.uid);
+ ref.on('child_added',async snap=>{const item=snap.val();if(!item||item.status!=='ringing')return;const callSnap=await database.ref('storyverseLoveCalls/'+item.callId).once('value');const c=callSnap.val();if(c&&c.status==='ringing'&&!c.answer&&!c.handledBy){pendingIncoming={id:item.callId,data:c};document.getElementById('incomingCallText').textContent=' from '+c.callerUid+' ('+c.kind+')';document.getElementById('incomingCallBox').classList.remove('hidden');addNotification('Incoming '+c.kind+' call','A member is trying to call you. Open the Calls page to respond.');}});
+}
+async function acceptIncomingCall(){
+ try{if(!pendingIncoming) return;const me=callUser(),{id,data}=pendingIncoming;await hangUpCall(false);activeCallId=id;activeStream=await getMedia(data.kind);document.getElementById('localVideo').srcObject=activeStream;activePeer=new RTCPeerConnection(rtcConfig);activeStream.getTracks().forEach(t=>activePeer.addTrack(t,activeStream));attachPeerEvents(activePeer,id,data.callerUid);await activePeer.setRemoteDescription(new RTCSessionDescription(data.offer));const answer=await activePeer.createAnswer();await activePeer.setLocalDescription(answer);await database.ref('storyverseLoveCalls/'+id).update({answer:{type:answer.type,sdp:answer.sdp},status:'connected',handledBy:me.uid});document.getElementById('incomingCallBox').classList.add('hidden');callStatus('Call accepted. Connecting…');
+ }catch(e){callStatus(e.message);}
+}
+async function rejectIncomingCall(){if(!pendingIncoming)return;await database.ref('storyverseLoveCalls/'+pendingIncoming.id).update({status:'rejected'});pendingIncoming=null;document.getElementById('incomingCallBox').classList.add('hidden');}
+async function hangUpCall(update=true){
+ if(update&&activeCallId&&database)database.ref('storyverseLoveCalls/'+activeCallId).update({status:'ended'}).catch(()=>{});
+ if(callUnsub){callUnsub();callUnsub=null;}candidateListeners.forEach(f=>f());candidateListeners=[];
+ if(activePeer){activePeer.ontrack=null;activePeer.close();activePeer=null;}if(activeStream){activeStream.getTracks().forEach(t=>t.stop());activeStream=null;}
+ ['localVideo','remoteVideo'].forEach(id=>{const v=document.getElementById(id);if(v)v.srcObject=null;});activeCallId=null;callStatus('Call ended.');
+}
+async function startLiveSession(){
+ try{const me=callUser();if(!me)throw new Error('Please log in first.');await endLiveSession(false);activeStream=await getMedia('video');document.getElementById('liveVideo').srcObject=activeStream;liveRoomRef=database.ref('storyverseLoveLive/'+me.uid);await liveRoomRef.set({hostUid:me.uid,status:'live',startedAt:firebase.database.ServerValue.TIMESTAMP});liveStatus('You are live. Share your Firebase UID with a viewer so they can join. Keep this page open.');
+ }catch(e){liveStatus(e.message);}
+}
+async function joinLiveSession(){
+ try{const host=document.getElementById('liveHostUid').value.trim(),me=callUser();if(!me)throw new Error('Please log in first.');if(!host||host===me.uid)throw new Error('Enter the host UID.');const room=(await database.ref('storyverseLoveLive/'+host).once('value')).val();if(!room||room.status!=='live')throw new Error('That host is not currently live.');
+  // Viewer requests a peer-to-peer live connection; host must accept by starting a video call to this viewer UID.
+  await database.ref('storyverseLoveLive/'+host+'/viewerRequests/'+me.uid).set({uid:me.uid,requestedAt:firebase.database.ServerValue.TIMESTAMP});
+  liveStatus('Join request sent to host. The host must accept by calling your UID with video. Live broadcast to many viewers requires a media server/provider; this prototype supports host-to-viewer peer connections only.');
+ }catch(e){liveStatus(e.message);}
+}
+async function endLiveSession(stopTracks=true){const me=callUser();if(liveRoomRef){await liveRoomRef.update({status:'ended',endedAt:firebase.database.ServerValue.TIMESTAMP}).catch(()=>{});liveRoomRef=null;}if(stopTracks&&activeStream){activeStream.getTracks().forEach(t=>t.stop());activeStream=null;document.getElementById('liveVideo').srcObject=null;}liveStatus('Live session ended.');}
+
 </script>
 </body>
 </html>
