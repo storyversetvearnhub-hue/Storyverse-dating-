@@ -131,6 +131,42 @@ textarea{resize:vertical;min-height:80px}
 }
 .support-user{background:#fce4ec;margin-left:auto}
 .support-agent{background:#eee;margin-right:auto}
+
+/* SUBSCRIPTION STYLES */
+.subscription-banner{
+ background:#fff3f7;
+ border:1px solid #f8bbd0;
+ border-radius:12px;
+ padding:13px;
+ margin:12px 0;
+}
+.subscription-banner.active-sub{
+ background:#e8f5e9;
+ border-color:#a5d6a7;
+}
+.subscription-banner.expired-sub{
+ background:#ffebee;
+ border-color:#ef9a9a;
+}
+.subscription-countdown{
+ font-size:19px;
+ font-weight:bold;
+ color:var(--pink);
+ margin:8px 0;
+}
+.subscription-lock{
+ background:#fff3f7;
+ border:2px solid #f8bbd0;
+ border-radius:15px;
+ padding:20px;
+ text-align:center;
+ margin-top:15px;
+}
+.subscription-lock h3{color:#c2185b}
+.subscription-lock .primary{
+ width:100%;
+ margin-top:10px;
+}
 @media(min-width:700px){
  .container{padding:20px}
 }
@@ -305,18 +341,32 @@ textarea{resize:vertical;min-height:80px}
    <button class="secondary" onclick="closeChat()">Close</button>
   </div>
 
-  <div id="chatMessages" style="height:330px;overflow:auto;margin:12px 0"></div>
+  <!-- SUBSCRIPTION STATUS INSIDE EVERY CHAT -->
+  <div id="chatSubscriptionBanner" class="subscription-banner hidden"></div>
 
-  <div class="row">
-   <input id="chatInput" placeholder="Write a message..." onkeydown="if(event.key==='Enter')sendMessage()">
-   <button class="primary" onclick="sendMessage()">Send</button>
+  <!-- CHAT LOCK MESSAGE -->
+  <div id="chatLockedBox" class="subscription-lock hidden">
+   <div style="font-size:38px">🔒</div>
+   <h3>Your Chat Access Has Expired</h3>
+   <p>Your free trial or paid subscription has ended.</p>
+   <p>Subscribe now to continue messaging and sharing attachments.</p>
+   <button class="primary" onclick="goToSubscription()">⭐ SUBSCRIBE NOW</button>
   </div>
 
-  <div class="row" style="margin-top:8px;flex-wrap:wrap">
-   <button class="secondary" onclick="$('chatFile').click()">📷 Photo</button>
-   <input type="file" id="chatFile" accept="image/*,video/*" hidden onchange="sendChatFile()">
-   <button class="secondary" onclick="startCall('audio')">📞 Voice</button>
-   <button class="secondary" onclick="startCall('video')">🎥 Video</button>
+  <div id="chatActiveArea">
+   <div id="chatMessages" style="height:330px;overflow:auto;margin:12px 0"></div>
+
+   <div class="row">
+    <input id="chatInput" placeholder="Write a message..." onkeydown="if(event.key==='Enter')sendMessage()">
+    <button class="primary" onclick="sendMessage()">Send</button>
+   </div>
+
+   <div class="row" style="margin-top:8px;flex-wrap:wrap">
+    <button class="secondary" onclick="$('chatFile').click()">📷 Photo</button>
+    <input type="file" id="chatFile" accept="image/*,video/*" hidden onchange="sendChatFile()">
+    <button class="secondary" onclick="startCall('audio')">📞 Voice</button>
+    <button class="secondary" onclick="startCall('video')">🎥 Video</button>
+   </div>
   </div>
  </div>
 </section>
@@ -326,8 +376,14 @@ textarea{resize:vertical;min-height:80px}
  <h2>Wallet & VIP ⭐</h2>
 
  <div class="card">
-  <h3>VIP Membership</h3>
-  <p>Choose a membership plan.</p>
+  <h3>Chat Subscription</h3>
+  <p>Subscribe to continue chatting with other StoryVerse Love members.</p>
+
+  <div id="subscriptionAccountStatus" class="subscription-banner">
+   Checking your subscription...
+  </div>
+
+  <h3>Choose a subscription plan</h3>
   <select id="vipPlan">
    <option value="1000">7 Days — ₦1,000</option>
    <option value="1500">14 Days — ₦1,500</option>
@@ -350,12 +406,12 @@ textarea{resize:vertical;min-height:80px}
   <label>Upload payment proof</label>
   <input id="paymentProof" type="file" accept="image/*">
   <button class="primary" onclick="submitPaymentProof()">Submit Payment Proof</button>
-  <p class="muted">Payment approval is subject to administrator verification.</p>
+  <p class="muted">Your chat subscription will activate after administrator approval.</p>
  </div>
 
  <div class="card">
   <h3>Membership status</h3>
-  <p id="membershipStatus">No active VIP membership.</p>
+  <p id="membershipStatus">Checking membership...</p>
  </div>
 </section>
 
@@ -468,13 +524,16 @@ let postListener=null;
 let chatListListener=null;
 let notificationListener=null;
 let supportListener=null;
+let profileListener=null;
 let unreadTotal=0;
 let gallery=[];
 let currentPlan=0;
+let subscriptionTimer=null;
 
 const $=id=>document.getElementById(id);
 
 const fallbackPhoto="https://via.placeholder.com/150?text=Profile";
+const TWO_DAYS=2*24*60*60*1000;
 
 function toast(message){
  $("toast").textContent=message;
@@ -499,6 +558,168 @@ function formatTime(time){
 
 function chatIdFor(uid){
  return [currentUser.uid,uid].sort().join("_");
+}
+
+/* SUBSCRIPTION SYSTEM */
+
+function getSubscriptionState(){
+ const now=Date.now();
+
+ const paidExpiry=Number(currentProfile.subscriptionExpiresAt||0);
+ const paidStatus=currentProfile.subscriptionStatus||"";
+
+ if(paidStatus==="active"&&paidExpiry>now){
+  return {
+   state:"active",
+   expiresAt:paidExpiry,
+   remaining:paidExpiry-now
+  };
+ }
+
+ const trialExpiry=Number(
+  currentProfile.trialEndsAt||
+  ((Number(currentProfile.createdAt)||0)+TWO_DAYS)
+ );
+
+ if(trialExpiry>now){
+  return {
+   state:"trial",
+   expiresAt:trialExpiry,
+   remaining:trialExpiry-now
+  };
+ }
+
+ return {
+  state:"expired",
+  expiresAt:paidExpiry||trialExpiry,
+  remaining:0
+ };
+}
+
+function formatRemaining(milliseconds){
+ if(milliseconds<=0)return "Expired";
+
+ const totalSeconds=Math.floor(milliseconds/1000);
+ const days=Math.floor(totalSeconds/86400);
+ const hours=Math.floor((totalSeconds%86400)/3600);
+ const minutes=Math.floor((totalSeconds%3600)/60);
+ const seconds=totalSeconds%60;
+
+ return days+" days "+hours+" hours "+minutes+" minutes "+seconds+" seconds";
+}
+
+function hasChatAccess(){
+ return getSubscriptionState().state!=="expired";
+}
+
+function updateSubscriptionUI(){
+ if(!currentUser)return;
+
+ const status=getSubscriptionState();
+
+ let message="";
+ let bannerClass="";
+
+ if(status.state==="trial"){
+  message="🎁 Your 2-day free chat trial is active.";
+  bannerClass="subscription-banner";
+ }else if(status.state==="active"){
+  message="⭐ Your paid chat subscription is active.";
+  bannerClass="subscription-banner active-sub";
+ }else{
+  message="🔒 Your chat subscription has expired. Subscribe to continue chatting.";
+  bannerClass="subscription-banner expired-sub";
+ }
+
+ const countdown=status.state==="expired"
+  ?"Your access has expired."
+  :"Time remaining: "+formatRemaining(status.remaining);
+
+ $("subscriptionAccountStatus").className=bannerClass;
+ $("subscriptionAccountStatus").innerHTML=
+  "<strong>"+message+"</strong><div class='subscription-countdown'>"+
+  escapeHTML(countdown)+"</div>";
+
+ if(status.state==="trial"){
+  $("membershipStatus").textContent=
+   "Free trial active. Expires: "+formatTime(status.expiresAt);
+ }else if(status.state==="active"){
+  $("membershipStatus").textContent=
+   "Paid subscription active. Expires: "+formatTime(status.expiresAt);
+ }else{
+  $("membershipStatus").textContent=
+   "Subscription expired. Please select a plan and submit payment proof.";
+ }
+
+ $("vipBadge").classList.toggle("hidden",status.state!=="active");
+
+ updateChatAccessUI();
+}
+
+function updateChatAccessUI(){
+ if(!$("chatWindow")||$("chatWindow").classList.contains("hidden"))return;
+
+ const status=getSubscriptionState();
+ const banner=$("chatSubscriptionBanner");
+ const locked=$("chatLockedBox");
+ const activeArea=$("chatActiveArea");
+
+ banner.classList.remove("hidden");
+
+ if(status.state==="expired"){
+  banner.className="subscription-banner expired-sub";
+  banner.innerHTML=
+   "<strong>🔒 Chat subscription expired</strong>"+
+   "<p>Your access has ended. Subscribe to continue using this conversation.</p>";
+
+  locked.classList.remove("hidden");
+  activeArea.classList.add("hidden");
+ }else{
+  locked.classList.add("hidden");
+  activeArea.classList.remove("hidden");
+
+  if(status.state==="trial"){
+   banner.className="subscription-banner";
+   banner.innerHTML=
+    "<strong>🎁 Free trial active</strong>"+
+    "<div class='subscription-countdown'>"+
+    escapeHTML(formatRemaining(status.remaining))+
+    "</div><small>Your free chat access ends when this countdown reaches zero.</small>";
+  }else{
+   banner.className="subscription-banner active-sub";
+   banner.innerHTML=
+    "<strong>⭐ Paid subscription active</strong>"+
+    "<div class='subscription-countdown'>"+
+    escapeHTML(formatRemaining(status.remaining))+
+    "</div><small>Your chat access is active until your expiry date.</small>";
+  }
+ }
+}
+
+function goToSubscription(){
+ openPage("wallet");
+ $("paymentBox").scrollIntoView({behavior:"smooth"});
+}
+
+function startSubscriptionClock(){
+ if(subscriptionTimer)clearInterval(subscriptionTimer);
+
+ updateSubscriptionUI();
+
+ subscriptionTimer=setInterval(()=>{
+  updateSubscriptionUI();
+
+  if(currentChat&&!hasChatAccess()){
+   $("chatInput").disabled=true;
+  }else if(currentChat){
+   $("chatInput").disabled=false;
+  }
+ },1000);
+}
+
+function stopSubscriptionClock(){
+ if(subscriptionTimer)clearInterval(subscriptionTimer);
+ subscriptionTimer=null;
 }
 
 /* AUTHENTICATION */
@@ -539,6 +760,7 @@ function register(){
  auth.createUserWithEmailAndPassword(email,password)
  .then(async credential=>{
   const user=credential.user;
+  const now=Date.now();
 
   await db.ref("users/"+user.uid).set({
    uid:user.uid,
@@ -552,10 +774,18 @@ function register(){
    followers:0,
    following:0,
    vip:false,
-   createdAt:Date.now()
+   createdAt:now,
+
+   // Every new account receives two days of free chat.
+   trialStartedAt:now,
+   trialEndsAt:now+TWO_DAYS,
+
+   subscriptionStatus:"none",
+   subscriptionExpiresAt:0,
+   subscriptionPlanAmount:0
   });
 
-  toast("Account created successfully!");
+  toast("Account created successfully! You have 2 days of free chat.");
  })
  .catch(e=>toast(e.message));
 }
@@ -582,12 +812,15 @@ auth.onAuthStateChanged(async user=>{
    listenChatList();
    listenNotifications();
    listenSupport();
+   listenProfileChanges();
+   startSubscriptionClock();
   }catch(e){
    toast("Error loading your account: "+e.message);
   }
 
  }else{
   stopAllListeners();
+  stopSubscriptionClock();
 
   $("authScreen").classList.remove("hidden");
   $("app").classList.add("hidden");
@@ -599,8 +832,10 @@ auth.onAuthStateChanged(async user=>{
 function stopAllListeners(){
  if(postListener)db.ref("posts").off("value",postListener);
  if(chatListListener)db.ref("chats").off("value",chatListListener);
- if(notificationListener)db.ref("notifications/"+currentUser?.uid).off("value",notificationListener);
- if(supportListener)db.ref("supportChats/"+currentUser?.uid+"/messages").off("value",supportListener);
+ if(notificationListener&&currentUser)db.ref("notifications/"+currentUser.uid).off("value",notificationListener);
+ if(supportListener&&currentUser)db.ref("supportChats/"+currentUser.uid+"/messages").off("value",supportListener);
+ if(profileListener&&currentUser)db.ref("users/"+currentUser.uid).off("value",profileListener);
+
  if(chatListener&&currentChat){
   db.ref("chats/"+chatIdFor(currentChat)+"/messages").off("value",chatListener);
  }
@@ -609,8 +844,20 @@ function stopAllListeners(){
  chatListListener=null;
  notificationListener=null;
  supportListener=null;
+ profileListener=null;
  chatListener=null;
  currentChat=null;
+}
+
+function listenProfileChanges(){
+ if(!currentUser)return;
+
+ profileListener=snap=>{
+  currentProfile=snap.val()||{};
+  updateSubscriptionUI();
+ };
+
+ db.ref("users/"+currentUser.uid).on("value",profileListener);
 }
 
 /* PROFILE */
@@ -620,6 +867,14 @@ async function loadProfile(){
  currentProfile=snap.val()||{};
 
  const p=currentProfile;
+
+ // Existing accounts without a trial field use their original account creation date.
+ // Old accounts do not receive a fresh two-day trial.
+ if(!p.trialEndsAt&&p.createdAt){
+  const oldTrialExpiry=Number(p.createdAt)+TWO_DAYS;
+  await db.ref("users/"+currentUser.uid+"/trialEndsAt").set(oldTrialExpiry);
+  currentProfile.trialEndsAt=oldTrialExpiry;
+ }
 
  $("homeName").textContent=p.name||"Member";
  $("profileName").textContent=p.name||"Member";
@@ -640,11 +895,8 @@ async function loadProfile(){
 
  $("vipBadge").classList.toggle("hidden",!p.vip);
 
- $("membershipStatus").textContent=p.vip
-  ?"VIP membership active"
-  :"No active VIP membership.";
-
  await loadGallery();
+ updateSubscriptionUI();
 }
 
 function readFile(file){
@@ -707,6 +959,7 @@ function openPage(page,button){
 
  if(page==="messages")loadChatList();
  if(page==="notifications")renderNotificationsReadState();
+ if(page==="wallet")updateSubscriptionUI();
 }
 
 /* COMMUNITY POSTS */
@@ -880,6 +1133,7 @@ async function loadDiscover(){
 async function startChat(uid){
  if(!uid||uid===currentUser.uid)return;
 
+ // Opening a conversation is allowed so an expired user can see the subscription button.
  currentChat=uid;
 
  const chatId=chatIdFor(uid);
@@ -905,7 +1159,7 @@ async function startChat(uid){
   .set(Date.now());
 
  if(chatListener){
-  db.ref("chats/"+chatIdFor(currentChat)+"/messages").off("value",chatListener);
+  db.ref("chats/"+chatId+"/messages").off("value",chatListener);
  }
 
  chatListener=snap=>{
@@ -931,6 +1185,7 @@ async function startChat(uid){
 
  await db.ref("chats/"+chatId+"/lastRead/"+currentUser.uid).set(Date.now());
 
+ updateChatAccessUI();
  loadChatList();
 }
 
@@ -951,6 +1206,11 @@ function closeChat(){
 async function sendMessage(){
  const text=$("chatInput").value.trim();
  const chatId=$("chatWindow").dataset.chatid;
+
+ if(!hasChatAccess()){
+  updateChatAccessUI();
+  return toast("Your chat access has expired. Please subscribe.");
+ }
 
  if(!text||!chatId||!currentChat)return;
 
@@ -994,6 +1254,12 @@ async function sendChatFile(){
  const file=$("chatFile").files[0];
 
  if(!file)return;
+
+ if(!hasChatAccess()){
+  $("chatFile").value="";
+  updateChatAccessUI();
+  return toast("Your chat access has expired. Please subscribe.");
+ }
 
  if(file.size>4*1024*1024)
   return toast("Attachment must be below 4MB.");
@@ -1067,7 +1333,6 @@ async function loadChatList(){
    otherUid=Object.keys(members).find(uid=>uid!==currentUser.uid)||"";
   }
 
-  // Also discover older conversations created before this update.
   if(!otherUid){
    const ids=chatId.split("_");
    if(ids.includes(currentUser.uid)){
@@ -1285,7 +1550,6 @@ async function sendSupport(){
    createdAt:now
   });
 
-  // This also alerts the support team through the admin inbox
   await db.ref("supportInbox/"+currentUser.uid).update({
    uid:currentUser.uid,
    name:currentProfile.name||"Member",
@@ -1388,10 +1652,26 @@ function selectPlan(){
  $("paymentBox").scrollIntoView({behavior:"smooth"});
 }
 
+function getPlanDays(amount){
+ const plans={
+  1000:7,
+  1500:14,
+  3000:30,
+  7000:90
+ };
+ return plans[Number(amount)]||0;
+}
+
 async function submitPaymentProof(){
  const file=$("paymentProof").files[0];
 
  if(!file)return toast("Please select your payment proof.");
+
+ if(!currentPlan)currentPlan=Number($("vipPlan").value);
+
+ const planDays=getPlanDays(currentPlan);
+
+ if(!planDays)return toast("Please select a valid subscription plan.");
 
  if(file.size>4*1024*1024)
   return toast("Proof image must be below 4MB.");
@@ -1401,10 +1681,14 @@ async function submitPaymentProof(){
  const giftDetails=$("giftCardDetails")?.value||"";
 
  try{
-  await db.ref("paymentSubmissions").push({
+  const submissionRef=db.ref("paymentSubmissions").push();
+
+  await submissionRef.set({
    uid:currentUser.uid,
    email:currentUser.email,
+   name:currentProfile.name||"Member",
    planAmount:currentPlan,
+   planDays,
    method,
    proof,
    giftDetails,
@@ -1414,7 +1698,7 @@ async function submitPaymentProof(){
 
   $("paymentProof").value="";
 
-  toast("Payment proof submitted for administrator review.");
+  toast("Payment proof submitted. Your subscription will activate after admin approval.");
 
  }catch(e){
   toast(e.message);
@@ -1424,6 +1708,12 @@ async function submitPaymentProof(){
 /* CALLS */
 
 function startCall(type){
+ if(!hasChatAccess()){
+  toast("Your chat subscription has expired. Subscribe to continue.");
+  goToSubscription();
+  return;
+ }
+
  toast(type==="video"
   ?"Video calling requires WebRTC signalling configuration."
   :"Voice calling requires WebRTC signalling configuration."
