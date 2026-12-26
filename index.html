@@ -76,7 +76,7 @@ textarea{resize:vertical;min-height:80px}
 .notification-item{padding:13px;border-bottom:1px solid #eee;display:flex;gap:10px;align-items:flex-start}
 .notification-icon{font-size:23px}
 .notification-item.unread{background:#fff3f7}
-#toast{position:fixed;bottom:85px;left:50%;transform:translateX(-50%);background:#222;color:white;padding:12px 18px;border-radius:10px;display:none;z-index:50;max-width:90%;text-align:center}
+#toast{position:fixed;bottom:85px;left:50%;transform:translateX(-50%);background:#222;color:white;padding:12px 18px;border-radius:10px;display:none;z-index:1100;max-width:90%;text-align:center}
 .support-user{background:#fce4ec;margin-left:auto}
 .support-agent{background:#eee;margin-right:auto}
 .subscription-box{background:#fff0f5;border:1px solid #f8bbd0;padding:14px;border-radius:13px;margin:12px 0}
@@ -84,6 +84,10 @@ textarea{resize:vertical;min-height:80px}
 .status-approved{color:#16833b;font-weight:bold}
 .status-rejected{color:#c62828;font-weight:bold}
 .payment-record{border:1px solid #eee;padding:12px;border-radius:12px;margin:10px 0}
+#callModal{position:fixed;inset:0;background:#17121eee;z-index:1000;display:flex;align-items:center;justify-content:center;padding:15px}
+.call-box{background:white;border-radius:18px;padding:18px;width:100%;max-width:450px;text-align:center}
+.call-video{width:100%;max-height:300px;background:#222;border-radius:12px;object-fit:contain}
+.local-video{width:110px;height:140px;object-fit:cover;background:#333;border-radius:12px;margin-top:8px}
 @media(min-width:700px){.container{padding:20px}}
 </style>
 </head>
@@ -314,8 +318,8 @@ textarea{resize:vertical;min-height:80px}
 <section id="calls" class="page">
  <h2>Calls 📞</h2>
  <div class="card">
-  <p>Voice and video calling require a WebRTC signalling setup and relay configuration.</p>
-  <button class="primary" onclick="toast('Open a conversation to start a call.')">Start a Call</button>
+  <p>Open a conversation with a member to start a voice or video call.</p>
+  <button class="primary" onclick="openPage('discover')">Find Someone to Call</button>
  </div>
 </section>
 
@@ -323,7 +327,7 @@ textarea{resize:vertical;min-height:80px}
  <h2>Live Streams 🔴</h2>
  <div class="card">
   <p>Live streaming interface.</p>
-  <button class="primary" onclick="toast('Live streaming requires WebRTC signalling and streaming configuration.')">Start Live</button>
+  <button class="primary" onclick="toast('Live streaming requires a separate streaming setup.')">Start Live</button>
  </div>
 </section>
 
@@ -363,6 +367,27 @@ textarea{resize:vertical;min-height:80px}
  <button onclick="openPage('wallet',this)"><span>⭐</span>VIP</button>
 </nav>
 
+<!-- CALL WINDOW -->
+<div id="callModal" class="hidden">
+ <div class="call-box">
+  <h2 id="callTitle">StoryVerse Love Call</h2>
+  <p id="callStatus" class="muted">Connecting...</p>
+
+  <video id="remoteVideo" class="call-video" autoplay playsinline></video>
+  <video id="localVideo" class="local-video" autoplay muted playsinline></video>
+  <audio id="remoteAudio" autoplay></audio>
+
+  <div id="incomingCallActions" class="hidden" style="margin-top:15px">
+   <button class="primary" onclick="answerCall()">📞 Answer</button>
+   <button class="danger" onclick="declineCall()">Decline</button>
+  </div>
+
+  <div id="activeCallActions" style="margin-top:15px">
+   <button class="danger" onclick="endCall()">📴 End Call</button>
+  </div>
+ </div>
+</div>
+
 <div id="toast"></div>
 
 <script>
@@ -372,7 +397,7 @@ const firebaseConfig = {
  projectId: "stroyverse-dating-website",
  storageBucket: "stroyverse-dating-website.firebasestorage.app",
  messagingSenderId: "296312351082",
- appId: "1:296312351082:web:0c873eb7941d35f3be5d13",
+ appId: "1:0c873eb7941d35f3be5d13:web:0c873eb7941d35f3be5d13",
  measurementId: "G-VDFK7RSPGY"
 };
 
@@ -396,6 +421,26 @@ let gallery=[];
 let currentPlan=0;
 let currentPlanDays=0;
 let subscriptionData={};
+
+let peerConnection=null;
+let localStream=null;
+let activeCallId=null;
+let activeCallType=null;
+let activeCallRole=null;
+let incomingCallData=null;
+let callStatusListener=null;
+let callAnswerListener=null;
+let callerCandidateListener=null;
+let receiverCandidateListener=null;
+let incomingCallsListener=null;
+let processedCalls={};
+
+const rtcConfiguration={
+ iceServers:[
+  {urls:"stun:stun.l.google.com:19302"},
+  {urls:"stun:stun1.l.google.com:19302"}
+ ]
+};
 
 const $=id=>document.getElementById(id);
 const fallbackPhoto="https://via.placeholder.com/150?text=Profile";
@@ -441,6 +486,11 @@ function login(){
  auth.signInWithEmailAndPassword(email,password).catch(e=>toast(e.message));
 }
 
+function logout(){
+ if(activeCallId)endCall();
+ auth.signOut();
+}
+
 function register(){
  const name=$("regName").value.trim();
  const age=Number($("regAge").value);
@@ -470,7 +520,6 @@ function register(){
    following:0,
    vip:false,
    createdAt:now,
-
    subscriptionStatus:"trial",
    trialStartedAt:now,
    trialEndsAt:now+TRIAL_DURATION,
@@ -504,6 +553,7 @@ auth.onAuthStateChanged(async user=>{
    listenNotifications();
    listenSupport();
    listenPaymentHistory();
+   listenIncomingCalls();
   }catch(e){
    toast("Error loading your account: "+e.message);
   }
@@ -513,7 +563,6 @@ auth.onAuthStateChanged(async user=>{
   $("authScreen").classList.remove("hidden");
   $("app").classList.add("hidden");
   $("bottomNav").classList.add("hidden");
-  $("logoutBtn").style.display="none";
  }
 });
 
@@ -524,10 +573,10 @@ function stopAllListeners(){
  if(supportListener&&currentUser)db.ref("supportChats/"+currentUser.uid+"/messages").off("value",supportListener);
  if(paymentListener&&currentUser)db.ref("paymentSubmissions").off("value",paymentListener);
  if(subscriptionListener&&currentUser)db.ref("users/"+currentUser.uid).off("value",subscriptionListener);
- if(chatListener&&currentChat){
-  db.ref("chats/"+chatIdFor(currentChat)+"/messages").off("value",chatListener);
- }
- postListener=chatListListener=notificationListener=supportListener=paymentListener=subscriptionListener=chatListener=null;
+ if(incomingCallsListener&&currentUser)db.ref("incomingCalls/"+currentUser.uid).off("child_added",incomingCallsListener);
+ if(chatListener&&currentChat)db.ref("chats/"+chatIdFor(currentChat)+"/messages").off("value",chatListener);
+
+ postListener=chatListListener=notificationListener=supportListener=paymentListener=subscriptionListener=chatListener=incomingCallsListener=null;
  currentChat=null;
 }
 
@@ -550,9 +599,7 @@ async function ensureTrialExists(){
   updates.subscriptionStatus="trial";
  }
 
- if(Object.keys(updates).length){
-  await ref.update(updates);
- }
+ if(Object.keys(updates).length)await ref.update(updates);
 }
 
 function getSubscriptionState(){
@@ -600,7 +647,6 @@ function renderSubscription(){
  $("walletSubscriptionInfo").innerHTML=html;
 
  const canChat=hasChatAccess();
-
  $("chatSubscriptionLock").classList.toggle("hidden",canChat);
  $("chatActiveArea").classList.toggle("hidden",!canChat);
 
@@ -612,7 +658,7 @@ function renderSubscription(){
 function listenSubscription(){
  const ref=db.ref("users/"+currentUser.uid);
 
- subscriptionListener= snap=>{
+ subscriptionListener=snap=>{
   subscriptionData=snap.val()||{};
   renderSubscription();
  };
@@ -1300,14 +1346,425 @@ function listenPaymentHistory(){
  ref.on("value",paymentListener);
 }
 
-/* CALLS */
+/* =====================================
+   VOICE AND VIDEO CALLING - WEBRTC
+===================================== */
 
-function startCall(type){
- toast(type==="video"
-  ?"Video calling requires WebRTC signalling configuration."
-  :"Voice calling requires WebRTC signalling configuration."
- );
+function showCallWindow(){
+ $("callModal").classList.remove("hidden");
 }
+
+function hideCallWindow(){
+ $("callModal").classList.add("hidden");
+ $("incomingCallActions").classList.add("hidden");
+ $("activeCallActions").classList.remove("hidden");
+}
+
+function listenIncomingCalls(){
+ if(!currentUser)return;
+
+ const ref=db.ref("incomingCalls/"+currentUser.uid);
+
+ incomingCallsListener=snap=>{
+  snap.forEach(child=>{
+   const callId=child.key;
+
+   if(processedCalls[callId])return;
+
+   processedCalls[callId]=true;
+
+   db.ref("calls/"+callId).once("value").then(callSnap=>{
+    const call=callSnap.val();
+
+    if(!call||call.status!=="ringing")return;
+    if(call.receiverUid!==currentUser.uid)return;
+
+    incomingCallData={callId,...call};
+
+    $("callTitle").textContent=(call.callerName||"Someone")+" is calling you";
+    $("callStatus").textContent=call.type==="video"?"Incoming video call":"Incoming voice call";
+
+    $("remoteVideo").classList.toggle("hidden",call.type!=="video");
+    $("localVideo").classList.add("hidden");
+    $("incomingCallActions").classList.remove("hidden");
+    $("activeCallActions").classList.add("hidden");
+
+    showCallWindow();
+   }).catch(e=>toast("Unable to check incoming call: "+e.message));
+  });
+ };
+
+ ref.on("child_added",incomingCallsListener);
+}
+
+async function startCall(type){
+ if(!currentUser||!currentChat){
+  return toast("Open a conversation before starting a call.");
+ }
+
+ if(peerConnection)return toast("You are already in a call.");
+
+ if(!hasChatAccess()){
+  renderSubscription();
+  return toast("Your chat subscription has expired.");
+ }
+
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+  return toast("Camera and microphone require HTTPS and browser permission.");
+ }
+
+ try{
+  activeCallType=type;
+  activeCallRole="caller";
+
+  $("callTitle").textContent=type==="video"?"Video Calling":"Voice Calling";
+  $("callStatus").textContent="Requesting camera and microphone permission...";
+  $("remoteVideo").classList.toggle("hidden",type!=="video");
+  $("localVideo").classList.toggle("hidden",type!=="video");
+
+  showCallWindow();
+
+  localStream=await navigator.mediaDevices.getUserMedia({
+   audio:true,
+   video:type==="video"
+  });
+
+  if(type==="video")$("localVideo").srcObject=localStream;
+
+  peerConnection=new RTCPeerConnection(rtcConfiguration);
+
+  localStream.getTracks().forEach(track=>{
+   peerConnection.addTrack(track,localStream);
+  });
+
+  peerConnection.ontrack=event=>{
+   const stream=event.streams[0];
+
+   if(type==="video")$("remoteVideo").srcObject=stream;
+   else $("remoteAudio").srcObject=stream;
+
+   $("callStatus").textContent="Connected";
+  };
+
+  const callRef=db.ref("calls").push();
+  activeCallId=callRef.key;
+
+  const callData={
+   callerUid:currentUser.uid,
+   receiverUid:currentChat,
+   callerName:currentProfile.name||"Member",
+   type,
+   status:"ringing",
+   createdAt:Date.now()
+  };
+
+  await callRef.set(callData);
+
+  await db.ref("incomingCalls/"+currentChat+"/"+activeCallId).set({
+   createdAt:Date.now()
+  });
+
+  peerConnection.onicecandidate=event=>{
+   if(event.candidate){
+    db.ref("calls/"+activeCallId+"/callerCandidates").push(event.candidate.toJSON());
+   }
+  };
+
+  const offer=await peerConnection.createOffer();
+  await peerConnection.setLocalDescription(offer);
+
+  await db.ref("calls/"+activeCallId+"/offer").set({
+   type:offer.type,
+   sdp:offer.sdp
+  });
+
+  $("callStatus").textContent="Calling... Waiting for answer.";
+
+  listenForCallAnswer();
+
+  callStatusListener=snap=>{
+   const call=snap.val();
+   if(!call)return;
+
+   if(call.status==="declined"){
+    toast("The other member declined your call.");
+    finishCall(false);
+   }
+
+   if(call.status==="ended"){
+    toast("The call has ended.");
+    finishCall(false);
+   }
+  };
+
+  callRef.on("value",callStatusListener);
+
+ }catch(error){
+  console.error(error);
+  toast("Unable to start call: "+error.message);
+  await finishCall(false);
+ }
+}
+
+function listenForCallAnswer(){
+ if(!activeCallId)return;
+
+ callAnswerListener=snap=>{
+  const answer=snap.val();
+
+  if(!answer||!peerConnection)return;
+
+  if(peerConnection.signalingState==="have-local-offer"){
+   peerConnection.setRemoteDescription(new RTCSessionDescription(answer))
+    .catch(console.error);
+  }
+ };
+
+ db.ref("calls/"+activeCallId+"/answer").on("value",callAnswerListener);
+
+ callerCandidateListener=snap=>{
+  if(!peerConnection)return;
+
+  snap.forEach(child=>{
+   const candidate=child.val();
+
+   if(candidate){
+    peerConnection.addIceCandidate(new RTCIceCandidate(candidate))
+     .catch(console.error);
+   }
+  });
+ };
+
+ db.ref("calls/"+activeCallId+"/receiverCandidates")
+  .on("child_added",callerCandidateListener);
+}
+
+async function answerCall(){
+ if(!incomingCallData)return;
+
+ try{
+  activeCallId=incomingCallData.callId;
+  activeCallType=incomingCallData.type;
+  activeCallRole="receiver";
+
+  $("callStatus").textContent="Connecting to caller...";
+
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+   throw new Error("Camera and microphone require HTTPS.");
+  }
+
+  localStream=await navigator.mediaDevices.getUserMedia({
+   audio:true,
+   video:activeCallType==="video"
+  });
+
+  if(activeCallType==="video"){
+   $("localVideo").srcObject=localStream;
+   $("localVideo").classList.remove("hidden");
+   $("remoteVideo").classList.remove("hidden");
+  }else{
+   $("localVideo").classList.add("hidden");
+   $("remoteVideo").classList.add("hidden");
+  }
+
+  peerConnection=new RTCPeerConnection(rtcConfiguration);
+
+  localStream.getTracks().forEach(track=>{
+   peerConnection.addTrack(track,localStream);
+  });
+
+  peerConnection.ontrack=event=>{
+   const stream=event.streams[0];
+
+   if(activeCallType==="video")$("remoteVideo").srcObject=stream;
+   else $("remoteAudio").srcObject=stream;
+
+   $("callStatus").textContent="Connected";
+  };
+
+  peerConnection.onicecandidate=event=>{
+   if(event.candidate){
+    db.ref("calls/"+activeCallId+"/receiverCandidates")
+     .push(event.candidate.toJSON());
+   }
+  };
+
+  const callRef=db.ref("calls/"+activeCallId);
+  const snap=await callRef.once("value");
+  const call=snap.val();
+
+  if(!call||call.status!=="ringing"){
+   throw new Error("This call is no longer available.");
+  }
+
+  if(call.receiverUid!==currentUser.uid){
+   throw new Error("This call is not for your account.");
+  }
+
+  await peerConnection.setRemoteDescription(
+   new RTCSessionDescription(call.offer)
+  );
+
+  const answer=await peerConnection.createAnswer();
+  await peerConnection.setLocalDescription(answer);
+
+  await callRef.child("answer").set({
+   type:answer.type,
+   sdp:answer.sdp
+  });
+
+  await callRef.update({
+   status:"answered",
+   answeredAt:Date.now()
+  });
+
+  await db.ref("incomingCalls/"+currentUser.uid+"/"+activeCallId).remove();
+
+  $("incomingCallActions").classList.add("hidden");
+  $("activeCallActions").classList.remove("hidden");
+  $("callStatus").textContent="Connecting...";
+
+  receiverCandidateListener=snap=>{
+   if(!peerConnection)return;
+
+   snap.forEach(child=>{
+    const candidate=child.val();
+
+    if(candidate){
+     peerConnection.addIceCandidate(new RTCIceCandidate(candidate))
+      .catch(console.error);
+    }
+   });
+  };
+
+  db.ref("calls/"+activeCallId+"/callerCandidates")
+   .on("child_added",receiverCandidateListener);
+
+  callStatusListener=snap=>{
+   const data=snap.val();
+
+   if(data&&data.status==="ended"){
+    toast("The caller ended the call.");
+    finishCall(false);
+   }
+  };
+
+  callRef.on("value",callStatusListener);
+
+ }catch(error){
+  console.error(error);
+  toast("Could not answer call: "+error.message);
+  await finishCall(false);
+ }
+}
+
+async function declineCall(){
+ if(!incomingCallData)return;
+
+ const id=incomingCallData.callId;
+
+ try{
+  await db.ref("calls/"+id).update({
+   status:"declined",
+   endedAt:Date.now()
+  });
+
+  await db.ref("incomingCalls/"+currentUser.uid+"/"+id).remove();
+
+ }catch(error){
+  toast(error.message);
+ }
+
+ incomingCallData=null;
+ hideCallWindow();
+}
+
+async function endCall(){
+ if(!activeCallId)return finishCall(false);
+
+ const id=activeCallId;
+ const role=activeCallRole;
+ const otherUid=role==="caller"?currentChat:incomingCallData?.callerUid;
+
+ try{
+  await db.ref("calls/"+id).update({
+   status:"ended",
+   endedAt:Date.now()
+  });
+
+  if(role==="caller"&&currentChat){
+   await db.ref("incomingCalls/"+currentChat+"/"+id).remove();
+  }
+
+  if(role==="receiver"){
+   await db.ref("incomingCalls/"+currentUser.uid+"/"+id).remove();
+  }
+
+ }catch(error){
+  console.error(error);
+ }
+
+ await finishCall(false);
+}
+
+async function finishCall(updateDatabase=true){
+ const oldCallId=activeCallId;
+
+ if(updateDatabase&&oldCallId){
+  try{
+   await db.ref("calls/"+oldCallId).update({
+    status:"ended",
+    endedAt:Date.now()
+   });
+  }catch(e){
+   console.error(e);
+  }
+ }
+
+ if(peerConnection){
+  peerConnection.ontrack=null;
+  peerConnection.onicecandidate=null;
+  peerConnection.close();
+  peerConnection=null;
+ }
+
+ if(localStream){
+  localStream.getTracks().forEach(track=>track.stop());
+  localStream=null;
+ }
+
+ if(oldCallId){
+  const ref=db.ref("calls/"+oldCallId);
+
+  if(callStatusListener)ref.off("value",callStatusListener);
+  if(callAnswerListener)ref.child("answer").off("value",callAnswerListener);
+
+  if(callerCandidateListener){
+   ref.child("receiverCandidates").off("child_added",callerCandidateListener);
+  }
+
+  if(receiverCandidateListener){
+   ref.child("callerCandidates").off("child_added",receiverCandidateListener);
+  }
+ }
+
+ callStatusListener=null;
+ callAnswerListener=null;
+ callerCandidateListener=null;
+ receiverCandidateListener=null;
+
+ activeCallId=null;
+ activeCallType=null;
+ activeCallRole=null;
+ incomingCallData=null;
+
+ $("localVideo").srcObject=null;
+ $("remoteVideo").srcObject=null;
+ $("remoteAudio").srcObject=null;
+
+ hideCallWindow();
+}
+
 </script>
 </body>
 </html>
