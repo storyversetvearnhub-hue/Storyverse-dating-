@@ -1,454 +1,211 @@
-<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html><html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>StoryVerse Love | Admin Dashboard</title>
-
-<style>
-:root {
-  --primary:#7c3aed;
-  --secondary:#ec4899;
-  --dark:#171329;
-  --bg:#f5f3fa;
-  --white:#fff;
-  --text:#252238;
-  --muted:#77738a;
-  --green:#16a34a;
-  --red:#dc2626;
-  --orange:#ea580c;
-  --border:#e9e5f1;
-  --shadow:0 5px 20px rgba(30,20,60,.07);
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StoryVerse Love | Admin Panel</title><style>
+:root{
+--primary:#7c3aed;
+--pink:#ec4899;
+--dark:#19132b;
+--bg:#f5f3fa;
+--white:#fff;
+--text:#28243a;
+--muted:#817b91;
+--green:#16a34a;
+--red:#dc2626;
+--orange:#ea580c;
+--border:#e9e5f1;
 }
-
 *{box-sizing:border-box}
-body{
-  margin:0;
-  font-family:Arial,Helvetica,sans-serif;
-  background:var(--bg);
-  color:var(--text);
-}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--text)}
 button,input,textarea{font:inherit}
 button{cursor:pointer}
-
 .login-screen{
-  min-height:100vh;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  padding:20px;
-  background:linear-gradient(135deg,#6d28d9,#db2777);
+min-height:100vh;display:flex;align-items:center;justify-content:center;
+padding:20px;background:linear-gradient(135deg,#6d28d9,#db2777)
 }
 .login-box{
-  background:#fff;
-  padding:30px;
-  width:100%;
-  max-width:410px;
-  border-radius:20px;
-  box-shadow:var(--shadow);
+width:100%;max-width:410px;background:white;padding:30px;
+border-radius:20px;box-shadow:0 10px 35px #0002
 }
-.logo{
-  font-size:25px;
-  font-weight:900;
-  color:var(--primary);
-  margin-bottom:8px;
-}
-.login-box p{color:var(--muted)}
+.logo{font-size:25px;font-weight:900;color:var(--primary)}
 .login-box input{
-  width:100%;
-  padding:14px;
-  margin:9px 0;
-  border:1px solid var(--border);
-  border-radius:10px;
+width:100%;padding:14px;margin:9px 0;border:1px solid var(--border);
+border-radius:10px
 }
-.primary-btn{
-  background:var(--primary);
-  color:#fff;
-  border:0;
-  padding:12px 17px;
-  border-radius:10px;
-  font-weight:bold;
+.btn{
+border:0;border-radius:9px;padding:11px 15px;
+background:var(--primary);color:white;font-weight:bold
 }
-.primary-btn:hover{opacity:.9}
+.btn:disabled{opacity:.5}
 .full{width:100%;margin-top:12px}
 .error{color:var(--red);font-size:13px;margin-top:10px}
-
 .app{display:none;min-height:100vh}
 .sidebar{
-  width:245px;
-  position:fixed;
-  top:0;bottom:0;left:0;
-  background:var(--dark);
-  color:white;
-  padding:22px 14px;
-  overflow-y:auto;
+position:fixed;top:0;bottom:0;left:0;width:245px;
+background:var(--dark);padding:20px 13px;color:white;overflow-y:auto
 }
-.brand{
-  font-size:21px;
-  font-weight:900;
-  padding:10px;
-  margin-bottom:25px;
-}
+.brand{font-size:21px;font-weight:900;padding:10px;margin-bottom:22px}
 .brand span{color:#f9a8d4}
 .nav-btn{
-  width:100%;
-  border:0;
-  background:transparent;
-  color:#d9d3e9;
-  text-align:left;
-  padding:13px 14px;
-  margin:3px 0;
-  border-radius:10px;
-  font-size:14px;
+width:100%;border:0;background:transparent;color:#ddd5ed;
+text-align:left;padding:13px;border-radius:9px;margin:3px 0
 }
-.nav-btn.active,.nav-btn:hover{
-  background:var(--primary);
-  color:white;
-}
-.logout{
-  margin-top:25px;
-  background:#991b1b;
-  color:#fff;
-}
-.main{
-  margin-left:245px;
-  padding:25px;
-}
-.topbar{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
-  margin-bottom:25px;
-}
-.topbar h1{font-size:24px;margin:0}
-.admin-label{font-size:13px;color:var(--muted)}
+.nav-btn.active,.nav-btn:hover{background:var(--primary);color:white}
+.logout{background:#991b1b;margin-top:25px}
+.main{margin-left:245px;padding:25px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;gap:10px}
+.topbar h1{font-size:23px;margin:0}
+.admin-label{font-size:12px;color:var(--muted);margin-top:5px}
 .page{display:none}
 .page.active{display:block}
-.grid{
-  display:grid;
-  grid-template-columns:repeat(4,1fr);
-  gap:16px;
-}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
 .card{
-  background:white;
-  border-radius:15px;
-  padding:20px;
-  box-shadow:var(--shadow);
-  border:1px solid var(--border);
+background:white;padding:19px;border-radius:14px;
+border:1px solid var(--border);box-shadow:0 4px 15px #00000008
 }
 .stat-title{font-size:13px;color:var(--muted)}
-.stat-number{font-size:27px;font-weight:900;margin-top:10px}
-.section-title{
-  margin:25px 0 15px;
-  font-size:18px;
-}
-.toolbar{
-  display:flex;
-  gap:10px;
-  flex-wrap:wrap;
-  margin-bottom:15px;
-}
+.stat-number{font-size:28px;font-weight:900;margin-top:10px}
+.notice{padding:13px;background:#f3e8ff;color:#6b21a8;border-radius:10px;margin-bottom:17px;font-size:13px}
+.section-title{margin:25px 0 13px;font-size:18px}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}
 .toolbar input{
-  flex:1;
-  min-width:180px;
-  padding:12px;
-  border:1px solid var(--border);
-  border-radius:10px;
-  background:#fff;
+flex:1;min-width:180px;padding:12px;border:1px solid var(--border);
+border-radius:9px;background:white
 }
-.table-wrap{
-  overflow-x:auto;
-  background:#fff;
-  border-radius:14px;
-  box-shadow:var(--shadow);
-}
-table{
-  width:100%;
-  border-collapse:collapse;
-  min-width:700px;
-}
-th,td{
-  padding:14px;
-  text-align:left;
-  border-bottom:1px solid var(--border);
-  font-size:13px;
-}
+.table-wrap{overflow-x:auto;background:white;border-radius:13px;box-shadow:0 4px 15px #00000008}
+table{width:100%;border-collapse:collapse;min-width:700px}
+th,td{padding:13px;text-align:left;border-bottom:1px solid var(--border);font-size:12px}
 th{background:#faf9fc;color:#625b76}
-.badge{
-  display:inline-block;
-  padding:5px 9px;
-  border-radius:20px;
-  font-size:11px;
-  font-weight:bold;
-  text-transform:capitalize;
-}
+.badge{display:inline-block;padding:5px 9px;border-radius:20px;font-size:11px;font-weight:bold}
 .pending{background:#fff7ed;color:#c2410c}
-.approved,.active-badge{background:#dcfce7;color:#15803d}
-.rejected,.inactive{background:#fee2e2;color:#b91c1c}
-.action-btn{
-  border:0;
-  border-radius:7px;
-  padding:8px 10px;
-  margin:2px;
-  font-size:12px;
-  font-weight:bold;
-}
-.approve-btn{background:#dcfce7;color:#15803d}
-.reject-btn{background:#fee2e2;color:#b91c1c}
-.view-btn{background:#ede9fe;color:#6d28d9}
-.danger-btn{background:#fee2e2;color:#b91c1c}
-.notice{
-  padding:13px;
-  border-radius:10px;
-  background:#f3e8ff;
-  color:#6b21a8;
-  margin-bottom:15px;
-  font-size:13px;
-}
-.empty{
-  text-align:center;
-  padding:30px;
-  color:var(--muted);
-}
-.message-card{
-  background:white;
-  border-radius:12px;
-  padding:16px;
-  margin-bottom:12px;
-  box-shadow:var(--shadow);
-}
+.approved{background:#dcfce7;color:#15803d}
+.rejected{background:#fee2e2;color:#b91c1c}
+.action{border:0;border-radius:7px;padding:8px 10px;margin:2px;font-size:11px;font-weight:bold}
+.approve{background:#dcfce7;color:#15803d}
+.reject{background:#fee2e2;color:#b91c1c}
+.view{background:#ede9fe;color:#6d28d9}
+.empty{text-align:center;padding:25px;color:var(--muted)}
+.message-card{background:white;padding:16px;border-radius:12px;margin-bottom:12px;box-shadow:0 3px 12px #00000008}
 .message-card p{white-space:pre-wrap;overflow-wrap:anywhere}
-.small{font-size:12px;color:var(--muted)}
-.loading{padding:20px;color:var(--muted)}
+.small{font-size:11px;color:var(--muted);margin-top:5px}
 .mobile-menu{display:none}
-@media(max-width:900px){
-  .grid{grid-template-columns:repeat(2,1fr)}
-}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:700px){
-  .sidebar{
-    display:none;
-    z-index:10;
-    width:250px;
-  }
-  .sidebar.open{display:block}
-  .main{margin-left:0;padding:15px}
-  .mobile-menu{display:inline-block}
-  .topbar h1{font-size:19px}
-  .grid{grid-template-columns:repeat(2,1fr);gap:10px}
-  .card{padding:14px}
-  .stat-number{font-size:22px}
+.sidebar{display:none;z-index:20;width:250px}
+.sidebar.open{display:block}
+.main{margin-left:0;padding:14px}
+.mobile-menu{display:inline-block}
+.topbar h1{font-size:19px}
+.grid{gap:9px}
+.card{padding:13px}
+.stat-number{font-size:22px}
 }
-</style>
-</head>
-
-<body>
-
-<!-- LOGIN -->
-<div class="login-screen" id="loginScreen">
-  <div class="login-box">
-    <div class="logo">StoryVerse <span>Love</span></div>
-    <h2>Administrator Login</h2>
-    <p>Sign in with your authorized administrator account.</p>
-
-    <input type="email" id="email" placeholder="Admin email" autocomplete="username">
-    <input type="password" id="password" placeholder="Password" autocomplete="current-password">
-
-    <button class="primary-btn full" id="loginBtn" onclick="loginAdmin()">
-      Sign In
-    </button>
-
-    <div class="error" id="loginError"></div>
-  </div>
+</style></head><body><div class="login-screen" id="loginScreen">
+<div class="login-box">
+<div class="logo">StoryVerse <span>Love</span></div>
+<h2>Administrator Login</h2>
+<p>Sign in with your authorized administrator account.</p>
+<input type="email" id="email" placeholder="Admin email">
+<input type="password" id="password" placeholder="Password">
+<button class="btn full" id="loginBtn" onclick="loginAdmin()">Sign In</button>
+<div class="error" id="loginError"></div>
 </div>
-
-<!-- ADMIN APP -->
-<div class="app" id="adminApp">
-
-  <aside class="sidebar" id="sidebar">
-    <div class="brand">StoryVerse <span>Love</span></div>
-
-    <button class="nav-btn active" onclick="showPage('dashboard',this)">📊 Dashboard</button>
-    <button class="nav-btn" onclick="showPage('users',this)">👥 Members</button>
-    <button class="nav-btn" onclick="showPage('payments',this)">💳 Payments</button>
-    <button class="nav-btn" onclick="showPage('posts',this)">📝 Community Posts</button>
-    <button class="nav-btn" onclick="showPage('support',this)">💬 Support Inbox</button>
-    <button class="nav-btn" onclick="showPage('notifications',this)">🔔 Notifications</button>
-
-    <button class="nav-btn" onclick="refreshAll()">🔄 Refresh Data</button>
-    <button class="nav-btn logout" onclick="logoutAdmin()">🚪 Logout</button>
-  </aside>
-
-  <main class="main">
-    <div class="topbar">
-      <div style="display:flex;align-items:center;gap:12px">
-        <button class="primary-btn mobile-menu" onclick="toggleMenu()">☰</button>
-        <div>
-          <h1 id="pageTitle">Dashboard</h1>
-          <div class="admin-label">StoryVerse Love Administration</div>
-        </div>
-      </div>
-      <div class="admin-label" id="adminEmail"></div>
-    </div>
-
-    <!-- DASHBOARD -->
-    <section class="page active" id="dashboard">
-      <div class="notice">
-        Welcome to your StoryVerse Love administration panel. Review payments and member activities carefully.
-      </div>
-
-      <div class="grid">
-        <div class="card">
-          <div class="stat-title">Total Members</div>
-          <div class="stat-number" id="totalUsers">0</div>
-        </div>
-        <div class="card">
-          <div class="stat-title">Pending Payments</div>
-          <div class="stat-number" id="pendingPayments">0</div>
-        </div>
-        <div class="card">
-          <div class="stat-title">Approved Payments</div>
-          <div class="stat-number" id="approvedPayments">0</div>
-        </div>
-        <div class="card">
-          <div class="stat-title">Community Posts</div>
-          <div class="stat-number" id="totalPosts">0</div>
-        </div>
-      </div>
-
-      <h3 class="section-title">Recent Payment Requests</h3>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Member UID</th>
-              <th>Plan</th>
-              <th>Days</th>
-              <th>Status</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody id="recentPayments">
-            <tr><td colspan="5" class="empty">Loading...</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- MEMBERS -->
-    <section class="page" id="users">
-      <div class="toolbar">
-        <input id="userSearch" placeholder="Search member by name, email or UID..." oninput="renderUsers()">
-        <button class="primary-btn" onclick="loadUsers()">Refresh Members</button>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Email</th>
-              <th>UID</th>
-              <th>Subscription</th>
-              <th>Expiry</th>
-            </tr>
-          </thead>
-          <tbody id="usersTable">
-            <tr><td colspan="5" class="empty">Loading members...</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- PAYMENTS -->
-    <section class="page" id="payments">
-      <div class="notice">
-        Verify the payment evidence and member details before approving a request.
-        Approval activates the subscription recorded in the payment document.
-      </div>
-      <div class="toolbar">
-        <input id="paymentSearch" placeholder="Search by member UID or payment ID..." oninput="renderPayments()">
-        <button class="primary-btn" onclick="loadPayments()">Refresh Payments</button>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Payment ID</th>
-              <th>Member UID</th>
-              <th>Plan</th>
-              <th>Days</th>
-              <th>Amount</th>
-              <th>Evidence</th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody id="paymentsTable">
-            <tr><td colspan="8" class="empty">Loading payments...</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- POSTS -->
-    <section class="page" id="posts">
-      <div class="toolbar">
-        <button class="primary-btn" onclick="loadPosts()">Refresh Posts</button>
-      </div>
-      <div id="postsList"><div class="empty">Loading posts...</div></div>
-    </section>
-
-    <!-- SUPPORT -->
-    <section class="page" id="support">
-      <div class="toolbar">
-        <button class="primary-btn" onclick="loadSupport()">Refresh Support</button>
-      </div>
-      <div id="supportList"><div class="empty">Loading support messages...</div></div>
-    </section>
-
-    <!-- NOTIFICATIONS -->
-    <section class="page" id="notifications">
-      <div class="card">
-        <h3>Send Notification</h3>
-        <input id="notificationUid" placeholder="Member UID (leave empty to send to all members)"
-          style="width:100%;padding:12px;border:1px solid var(--border);border-radius:9px;margin:8px 0">
-        <input id="notificationTitle" placeholder="Notification title"
-          style="width:100%;padding:12px;border:1px solid var(--border);border-radius:9px;margin:8px 0">
-        <textarea id="notificationMessage" placeholder="Write your notification..."
-          style="width:100%;min-height:110px;padding:12px;border:1px solid var(--border);border-radius:9px;margin:8px 0"></textarea>
-        <button class="primary-btn" onclick="sendNotification()">Send Notification</button>
-      </div>
-    </section>
-
-  </main>
+</div><div class="app" id="adminApp"><aside class="sidebar" id="sidebar">
+<div class="brand">StoryVerse <span>Love</span></div>
+<button class="nav-btn active" onclick="showPage('dashboard',this)">📊 Dashboard</button>
+<button class="nav-btn" onclick="showPage('users',this)">👥 Members</button>
+<button class="nav-btn" onclick="showPage('payments',this)">💳 Payments</button>
+<button class="nav-btn" onclick="showPage('posts',this)">📝 Community Posts</button>
+<button class="nav-btn" onclick="showPage('support',this)">💬 Support Inbox</button>
+<button class="nav-btn" onclick="showPage('notifications',this)">🔔 Notifications</button>
+<button class="nav-btn" onclick="refreshAll()">🔄 Refresh Data</button>
+<button class="nav-btn logout" onclick="logoutAdmin()">🚪 Logout</button>
+</aside><main class="main">
+<div class="topbar">
+<div style="display:flex;align-items:center;gap:10px">
+<button class="btn mobile-menu" onclick="toggleMenu()">☰</button>
+<div>
+<h1 id="pageTitle">Dashboard</h1>
+<div class="admin-label">StoryVerse Love Administration</div>
 </div>
-
-<!-- FIREBASE COMPAT SDK -->
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-
-<script>
-/* =====================================
-   STORYVERSE LOVE FIREBASE CONFIG
-===================================== */
+</div>
+<div class="admin-label" id="adminEmail"></div>
+</div><section class="page active" id="dashboard">
+<div class="notice">Welcome to your StoryVerse Love administration dashboard.</div>
+<div class="grid">
+<div class="card"><div class="stat-title">Total Members</div><div class="stat-number" id="totalUsers">0</div></div>
+<div class="card"><div class="stat-title">Pending Payments</div><div class="stat-number" id="pendingPayments">0</div></div>
+<div class="card"><div class="stat-title">Approved Payments</div><div class="stat-number" id="approvedPayments">0</div></div>
+<div class="card"><div class="stat-title">Community Posts</div><div class="stat-number" id="totalPosts">0</div></div>
+</div>
+<h3 class="section-title">Recent Payment Requests</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Member UID</th><th>Plan</th><th>Days</th><th>Status</th><th>Action</th></tr></thead>
+<tbody id="recentPayments"><tr><td colspan="5" class="empty">Loading...</td></tr></tbody>
+</table>
+</div>
+</section><section class="page" id="users">
+<div class="toolbar">
+<input id="userSearch" placeholder="Search name, email or UID..." oninput="renderUsers()">
+<button class="btn" onclick="loadUsers()">Refresh</button>
+</div>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Name</th><th>Email</th><th>UID</th><th>Subscription</th><th>Expiry</th></tr></thead>
+<tbody id="usersTable"><tr><td colspan="5" class="empty">Loading members...</td></tr></tbody>
+</table>
+</div>
+</section><section class="page" id="payments">
+<div class="notice">Check the member UID, payment details and proof before approving a payment.</div>
+<div class="toolbar">
+<input id="paymentSearch" placeholder="Search payment ID or UID..." oninput="renderPayments()">
+<button class="btn" onclick="loadPayments()">Refresh</button>
+</div>
+<div class="table-wrap">
+<table>
+<thead><tr>
+<th>Payment ID</th><th>Member UID</th><th>Plan</th><th>Days</th>
+<th>Amount</th><th>Proof</th><th>Status</th><th>Action</th>
+</tr></thead>
+<tbody id="paymentsTable"><tr><td colspan="8" class="empty">Loading payments...</td></tr></tbody>
+</table>
+</div>
+</section><section class="page" id="posts">
+<div class="toolbar"><button class="btn" onclick="loadPosts()">Refresh Posts</button></div>
+<div id="postsList"><div class="empty">Loading posts...</div></div>
+</section><section class="page" id="support">
+<div class="toolbar"><button class="btn" onclick="loadSupport()">Refresh Support</button></div>
+<div id="supportList"><div class="empty">Loading support messages...</div></div>
+</section><section class="page" id="notifications">
+<div class="card">
+<h3>Send Member Notification</h3>
+<input id="notificationUid" placeholder="Member UID" style="width:100%;padding:12px;margin:7px 0;border:1px solid #ddd;border-radius:8px">
+<input id="notificationTitle" placeholder="Notification title" style="width:100%;padding:12px;margin:7px 0;border:1px solid #ddd;border-radius:8px">
+<textarea id="notificationMessage" placeholder="Notification message" style="width:100%;height:110px;padding:12px;margin:7px 0;border:1px solid #ddd;border-radius:8px"></textarea>
+<button class="btn" onclick="sendNotification()">Send Notification</button>
+</div>
+</section></main>
+</div><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script><script>
+/* FIREBASE CONFIGURATION */
 
 const firebaseConfig = {
-  apiKey: "AIzaSyDNmnq1vHMm8C44dQ6ymu0Ock7iRM6uMLY",
-  authDomain: "stroyverse-dating-website.firebaseapp.com",
-  projectId: "stroyverse-dating-website",
-  storageBucket: "stroyverse-dating-website.firebasestorage.app",
-  messagingSenderId: "296312351082",
-  appId: "1:296312351082:web:cd1abdd4720d9273be5d13"
+ apiKey: "AIzaSyDNmnq1vHMm8C44dQ6ymu0Ock7iRM6uMLY",
+ authDomain: "stroyverse-dating-website.firebaseapp.com",
+ databaseURL: "https://stroyverse-dating-website-default-rtdb.firebaseio.com/",
+ projectId: "stroyverse-dating-website",
+ storageBucket: "stroyverse-dating-website.firebasestorage.app",
+ messagingSenderId: "296312351082",
+ appId: "1:296312351082:web:cd1abdd4720d9273be5d13"
 };
 
 const ADMIN_UID = "Ag5vO5BUUvacj9RsLXpqFxCF3Z02";
 const ADMIN_EMAIL = "storyversetvearnhub@gmail.com";
 
 firebase.initializeApp(firebaseConfig);
-
 const auth = firebase.auth();
-const db = firebase.firestore();
+const db = firebase.database();
 
 let currentAdmin = null;
 let usersData = [];
@@ -456,621 +213,433 @@ let paymentsData = [];
 let postsData = [];
 let supportData = [];
 
-/* =====================================
-   AUTHENTICATION
-===================================== */
-
-async function loginAdmin(){
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-  const error = document.getElementById("loginError");
-  const button = document.getElementById("loginBtn");
-
-  error.textContent = "";
-
-  if(!email || !password){
-    error.textContent = "Enter your email and password.";
-    return;
-  }
-
-  button.disabled = true;
-  button.textContent = "Signing in...";
-
-  try{
-    const result = await auth.signInWithEmailAndPassword(email,password);
-    const user = result.user;
-
-    if(user.uid !== ADMIN_UID ||
-       user.email.toLowerCase() !== ADMIN_EMAIL.toLowerCase()){
-      await auth.signOut();
-      throw new Error("This account is not authorized as an administrator.");
-    }
-
-    currentAdmin = user;
-    openAdmin();
-
-  }catch(err){
-    error.textContent = err.message;
-  }finally{
-    button.disabled = false;
-    button.textContent = "Sign In";
-  }
-}
-
-auth.onAuthStateChanged(async user=>{
-  if(user){
-    if(user.uid === ADMIN_UID &&
-       user.email &&
-       user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()){
-      currentAdmin = user;
-      openAdmin();
-    }else{
-      await auth.signOut();
-      showLogin();
-    }
-  }else{
-    currentAdmin = null;
-    showLogin();
-  }
-});
-
-function showLogin(){
-  document.getElementById("loginScreen").style.display="flex";
-  document.getElementById("adminApp").style.display="none";
-}
-
-function openAdmin(){
-  document.getElementById("loginScreen").style.display="none";
-  document.getElementById("adminApp").style.display="block";
-  document.getElementById("adminEmail").textContent=currentAdmin.email;
-  refreshAll();
-}
-
-async function logoutAdmin(){
-  await auth.signOut();
-  showLogin();
-}
-
-/* =====================================
-   PAGE NAVIGATION
-===================================== */
-
-function showPage(page,button){
-  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
-  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
-
-  document.getElementById(page).classList.add("active");
-  if(button) button.classList.add("active");
-
-  const titles={
-    dashboard:"Dashboard",
-    users:"Members",
-    payments:"Payment Management",
-    posts:"Community Posts",
-    support:"Support Inbox",
-    notifications:"Notifications"
-  };
-
-  document.getElementById("pageTitle").textContent=titles[page]||"Dashboard";
-  document.getElementById("sidebar").classList.remove("open");
-}
-
-function toggleMenu(){
-  document.getElementById("sidebar").classList.toggle("open");
-}
-
-/* =====================================
-   SECURITY CHECK
-===================================== */
-
 function ensureAdmin(){
-  if(!currentAdmin ||
-     currentAdmin.uid !== ADMIN_UID ||
-     currentAdmin.email.toLowerCase() !== ADMIN_EMAIL.toLowerCase()){
-    throw new Error("Administrator authorization failed.");
-  }
+ if(!currentAdmin ||
+ currentAdmin.uid !== ADMIN_UID ||
+ (currentAdmin.email||"").toLowerCase() !== ADMIN_EMAIL.toLowerCase()){
+ throw new Error("Administrator authorization failed.");
+ }
 }
-
-/* =====================================
-   GENERAL DATA HELPERS
-===================================== */
 
 function safe(value){
-  return String(value ?? "").replace(/[&<>"']/g,char=>({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#039;"
-  })[char]);
+ return String(value ?? "").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+ })[c]);
 }
 
 function dateText(value){
-  if(!value) return "Not available";
-  try{
-    if(value.toDate) return value.toDate().toLocaleString();
-    if(value.seconds) return new Date(value.seconds*1000).toLocaleString();
-    return new Date(value).toLocaleString();
-  }catch(e){
-    return "Not available";
-  }
+ if(!value) return "Not available";
+ const date=typeof value==="number" ? new Date(value) :
+ new Date(value);
+ return isNaN(date.getTime()) ? "Not available" : date.toLocaleString();
 }
 
-function statusBadge(status){
-  const value=String(status||"pending").toLowerCase();
-  let cls="pending";
-  if(value==="approved" || value==="active") cls="approved";
-  if(value==="rejected" || value==="inactive") cls="rejected";
-  return `<span class="badge ${cls}">${safe(value)}</span>`;
+function badge(status){
+ const value=String(status||"pending").toLowerCase();
+ const cls=value==="approved"||value==="active"?"approved":
+ value==="rejected"||value==="inactive"?"rejected":"pending";
+ return `<span class="badge ${cls}">${safe(value)}</span>`;
 }
 
-async function getCollection(name){
-  const snap=await db.collection(name).get();
-  return snap.docs.map(doc=>({id:doc.id,...doc.data()}));
+function readList(path){
+ return db.ref(path).once("value").then(snap=>{
+ const data=snap.val()||{};
+ return Object.entries(data).map(([id,value])=>({
+ id,...(value||{})
+ }));
+ });
 }
 
-/* =====================================
-   LOAD ALL DASHBOARD DATA
-===================================== */
+/* LOGIN */
+
+async function loginAdmin(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ const error=document.getElementById("loginError");
+ const button=document.getElementById("loginBtn");
+ error.textContent="";
+
+ if(!email||!password){
+ error.textContent="Enter your email and password.";
+ return;
+ }
+
+ button.disabled=true;
+ button.textContent="Signing in...";
+
+ try{
+ const result=await auth.signInWithEmailAndPassword(email,password);
+ const user=result.user;
+
+ if(user.uid!==ADMIN_UID ||
+ (user.email||"").toLowerCase()!==ADMIN_EMAIL.toLowerCase()){
+ await auth.signOut();
+ throw new Error("This account is not authorized as administrator.");
+ }
+ currentAdmin=user;
+ openAdmin();
+ }catch(err){
+ error.textContent=err.message;
+ }finally{
+ button.disabled=false;
+ button.textContent="Sign In";
+ }
+}
+
+auth.onAuthStateChanged(async user=>{
+ if(user && user.uid===ADMIN_UID &&
+ (user.email||"").toLowerCase()===ADMIN_EMAIL.toLowerCase()){
+ currentAdmin=user;
+ openAdmin();
+ }else{
+ if(user) await auth.signOut();
+ showLogin();
+ }
+});
+
+function showLogin(){
+ document.getElementById("loginScreen").style.display="flex";
+ document.getElementById("adminApp").style.display="none";
+}
+
+function openAdmin(){
+ document.getElementById("loginScreen").style.display="none";
+ document.getElementById("adminApp").style.display="block";
+ document.getElementById("adminEmail").textContent=currentAdmin.email;
+ refreshAll();
+}
+
+async function logoutAdmin(){
+ await auth.signOut();
+ showLogin();
+}
+
+/* NAVIGATION */
+
+function showPage(page,button){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
+ document.getElementById(page).classList.add("active");
+ if(button) button.classList.add("active");
+ const titles={
+ dashboard:"Dashboard",users:"Members",payments:"Payment Management",
+ posts:"Community Posts",support:"Support Inbox",notifications:"Notifications"
+ };
+ document.getElementById("pageTitle").textContent=titles[page];
+ document.getElementById("sidebar").classList.remove("open");
+}
+
+function toggleMenu(){
+ document.getElementById("sidebar").classList.toggle("open");
+}
+
+/* LOAD DATA */
 
 async function refreshAll(){
-  try{
-    ensureAdmin();
-
-    await Promise.all([
-      loadUsers(),
-      loadPayments(),
-      loadPosts(),
-      loadSupport()
-    ]);
-
-    updateDashboard();
-
-  }catch(err){
-    console.error(err);
-    alert("Dashboard loading failed: "+err.message);
-  }
+ try{
+ ensureAdmin();
+ await Promise.all([loadUsers(),loadPayments(),loadPosts(),loadSupport()]);
+ updateDashboard();
+ }catch(err){
+ console.error(err);
+ alert("Dashboard loading error: "+err.message);
+ }
 }
 
-/* =====================================
-   MEMBERS
-===================================== */
-
 async function loadUsers(){
-  try{
-    ensureAdmin();
-
-    usersData=await getCollection("users");
-    renderUsers();
-    updateDashboard();
-
-  }catch(err){
-    console.error(err);
-    document.getElementById("usersTable").innerHTML=
-      `<tr><td colspan="5" class="empty">${safe(err.message)}</td></tr>`;
-  }
+ try{
+ ensureAdmin();
+ usersData=await readList("users");
+ renderUsers();
+ updateDashboard();
+ }catch(err){
+ document.getElementById("usersTable").innerHTML=
+ `<tr><td colspan="5" class="empty">${safe(err.message)}</td></tr>`;
+ }
 }
 
 function renderUsers(){
-  const search=(document.getElementById("userSearch")?.value||"").toLowerCase();
-
-  const filtered=usersData.filter(user=>{
-    const text=[
-      user.name,user.fullName,user.email,user.uid,user.id
-    ].join(" ").toLowerCase();
-
-    return text.includes(search);
-  });
-
-  const tbody=document.getElementById("usersTable");
-
-  if(!filtered.length){
-    tbody.innerHTML='<tr><td colspan="5" class="empty">No members found.</td></tr>';
-    return;
-  }
-
-  tbody.innerHTML=filtered.map(user=>{
-    const uid=user.uid||user.id;
-    const name=user.fullName||user.name||"Member";
-    const expiry=user.subscriptionExpiresAt||user.expiresAt;
-    const subscription=user.subscriptionStatus||"inactive";
-
-    return `
-      <tr>
-        <td>${safe(name)}</td>
-        <td>${safe(user.email||"Not available")}</td>
-        <td>${safe(uid)}</td>
-        <td>${statusBadge(subscription)}</td>
-        <td>${safe(dateText(expiry))}</td>
-      </tr>`;
-  }).join("");
+ const search=(document.getElementById("userSearch").value||"").toLowerCase();
+ const list=usersData.filter(u=>
+ [u.name,u.fullName,u.email,u.uid,u.id].join(" ").toLowerCase().includes(search)
+ );
+ const tbody=document.getElementById("usersTable");
+ if(!list.length){
+ tbody.innerHTML='<tr><td colspan="5" class="empty">No members found.</td></tr>';
+ return;
+ }
+ tbody.innerHTML=list.map(u=>{
+ const expiry=u.subscriptionExpiresAt||u.expiresAt;
+ return `<tr>
+ <td>${safe(u.fullName||u.name||"Member")}</td>
+ <td>${safe(u.email||"-")}</td>
+ <td>${safe(u.uid||u.id)}</td>
+ <td>${badge(u.subscriptionStatus||"inactive")}</td>
+ <td>${safe(dateText(expiry))}</td>
+ </tr>`;
+ }).join("");
 }
 
-/* =====================================
-   PAYMENTS
-===================================== */
-
 async function loadPayments(){
-  try{
-    ensureAdmin();
-
-    paymentsData=await getCollection("paymentSubmissions");
-    paymentsData.sort((a,b)=>{
-      const da=a.createdAt?.seconds||0;
-      const dbb=b.createdAt?.seconds||0;
-      return dbb-da;
-    });
-
-    renderPayments();
-    renderRecentPayments();
-    updateDashboard();
-
-  }catch(err){
-    console.error(err);
-    document.getElementById("paymentsTable").innerHTML=
-      `<tr><td colspan="8" class="empty">${safe(err.message)}</td></tr>`;
-  }
+ try{
+ ensureAdmin();
+ paymentsData=await readList("paymentSubmissions");
+ paymentsData.sort((a,b)=>(Number(b.createdAt)||0)-(Number(a.createdAt)||0));
+ renderPayments();
+ renderRecentPayments();
+ updateDashboard();
+ }catch(err){
+ document.getElementById("paymentsTable").innerHTML=
+ `<tr><td colspan="8" class="empty">${safe(err.message)}</td></tr>`;
+ }
 }
 
 function renderPayments(){
-  const search=(document.getElementById("paymentSearch")?.value||"").toLowerCase();
-
-  const filtered=paymentsData.filter(p=>
-    [p.id,p.uid,p.plan,p.status].join(" ").toLowerCase().includes(search)
-  );
-
-  const tbody=document.getElementById("paymentsTable");
-
-  if(!filtered.length){
-    tbody.innerHTML='<tr><td colspan="8" class="empty">No payment requests found.</td></tr>';
-    return;
-  }
-
-  tbody.innerHTML=filtered.map(p=>{
-    const status=String(p.status||"pending").toLowerCase();
-    const evidence=p.proofUrl||p.paymentProof||p.imageUrl||p.screenshotUrl;
-
-    let evidenceHTML=evidence
-      ? `<a href="${safe(evidence)}" target="_blank" rel="noopener">View Proof</a>`
-      : "No proof link";
-
-    let actions=status==="pending"
-      ? `<button class="action-btn approve-btn" onclick="approvePayment('${safe(p.id)}')">Approve</button>
-         <button class="action-btn reject-btn" onclick="rejectPayment('${safe(p.id)}')">Reject</button>`
-      : statusBadge(status);
-
-    return `
-      <tr>
-        <td>${safe(p.id)}</td>
-        <td>${safe(p.uid||"Missing UID")}</td>
-        <td>${safe(p.plan||p.planName||"Not specified")}</td>
-        <td>${safe(p.planDays??"Not specified")}</td>
-        <td>${safe(p.amount??"Not specified")}</td>
-        <td>${evidenceHTML}</td>
-        <td>${statusBadge(status)}</td>
-        <td>${actions}</td>
-      </tr>`;
-  }).join("");
+ const search=(document.getElementById("paymentSearch").value||"").toLowerCase();
+ const list=paymentsData.filter(p=>
+ [p.id,p.uid,p.plan,p.status].join(" ").toLowerCase().includes(search)
+ );
+ const tbody=document.getElementById("paymentsTable");
+ if(!list.length){
+ tbody.innerHTML='<tr><td colspan="8" class="empty">No payment requests found.</td></tr>';
+ return;
+ }
+ tbody.innerHTML=list.map(p=>{
+ const status=String(p.status||"pending").toLowerCase();
+ const proof=p.proofUrl||p.paymentProof||p.imageUrl||p.screenshotUrl;
+ const proofLink=proof?
+ `<a href="${safe(proof)}" target="_blank" rel="noopener">View proof</a>`:"No proof";
+ const actions=status==="pending"?
+ `<button class="action approve" onclick="approvePayment('${safe(p.id)}')">Approve</button>
+ <button class="action reject" onclick="rejectPayment('${safe(p.id)}')">Reject</button>`:badge(status);
+ return `<tr>
+ <td>${safe(p.id)}</td>
+ <td>${safe(p.uid||"Missing UID")}</td>
+ <td>${safe(p.plan||p.planName||"-")}</td>
+ <td>${safe(p.planDays??"-")}</td>
+ <td>${safe(p.amount??"-")}</td>
+ <td>${proofLink}</td>
+ <td>${badge(status)}</td>
+ <td>${actions}</td>
+ </tr>`;
+ }).join("");
 }
 
 function renderRecentPayments(){
-  const tbody=document.getElementById("recentPayments");
-  const recent=paymentsData.slice(0,6);
-
-  if(!recent.length){
-    tbody.innerHTML='<tr><td colspan="5" class="empty">No payment requests yet.</td></tr>';
-    return;
-  }
-
-  tbody.innerHTML=recent.map(p=>`
-    <tr>
-      <td>${safe(p.uid||"Missing UID")}</td>
-      <td>${safe(p.plan||p.planName||"Unknown")}</td>
-      <td>${safe(p.planDays??"-")}</td>
-      <td>${statusBadge(p.status)}</td>
-      <td>
-        ${String(p.status||"pending").toLowerCase()==="pending"
-          ? `<button class="action-btn view-btn" onclick="showPage('payments',document.querySelectorAll('.nav-btn')[2])">Review</button>`
-          : "—"}
-      </td>
-    </tr>
-  `).join("");
+ const tbody=document.getElementById("recentPayments");
+ const list=paymentsData.slice(0,6);
+ if(!list.length){
+ tbody.innerHTML='<tr><td colspan="5" class="empty">No payments yet.</td></tr>';
+ return;
+ }
+ tbody.innerHTML=list.map(p=>`
+ <tr>
+ <td>${safe(p.uid||"-")}</td>
+ <td>${safe(p.plan||p.planName||"-")}</td>
+ <td>${safe(p.planDays??"-")}</td>
+ <td>${badge(p.status)}</td>
+ <td>${String(p.status||"pending").toLowerCase()==="pending"?
+ `<button class="action view" onclick="showPage('payments',document.querySelectorAll('.nav-btn')[2])">Review</button>`:"—"}</td>
+ </tr>`).join("");
 }
 
-/* =====================================
-   APPROVE PAYMENT
-===================================== */
+/* APPROVE PAYMENT */
 
 async function approvePayment(paymentId){
-  try{
-    ensureAdmin();
+ try{
+ ensureAdmin();
+ if(!confirm("Approve this payment and activate the subscription?")) return;
 
-    const confirmApproval=confirm(
-      "Approve this payment and activate the member's subscription?"
-    );
-    if(!confirmApproval) return;
+ const paymentRef=db.ref("paymentSubmissions/"+paymentId);
+ const snap=await paymentRef.once("value");
+ if(!snap.exists()) throw new Error("Payment record not found.");
 
-    const paymentRef=db.collection("paymentSubmissions").doc(paymentId);
-    const paymentSnap=await paymentRef.get();
+ const payment=snap.val();
+ if(String(payment.status||"pending").toLowerCase()!=="pending")
+ throw new Error("This payment has already been reviewed.");
 
-    if(!paymentSnap.exists) throw new Error("Payment record not found.");
+ const uid=payment.uid;
+ const days=Number(payment.planDays);
+ if(!uid) throw new Error("Payment has no member UID.");
+ if(!Number.isInteger(days)||days<1||days>3650)
+ throw new Error("Invalid or missing planDays in payment record.");
 
-    const payment=paymentSnap.data();
+ const userRef=db.ref("users/"+uid);
+ const userSnap=await userRef.once("value");
+ if(!userSnap.exists()) throw new Error("Member record not found in users.");
 
-    if(String(payment.status||"pending").toLowerCase()!=="pending"){
-      throw new Error("This payment has already been reviewed.");
-    }
+ const user=userSnap.val()||{};
+ const now=Date.now();
+ const oldExpiry=Number(user.subscriptionExpiresAt||user.expiresAt||0);
+ const start=Math.max(now,oldExpiry);
+ const newExpiry=start+(days*24*60*60*1000);
 
-    const uid=payment.uid;
-    const days=Number(payment.planDays);
+ const notificationRef=db.ref("notifications/"+uid).push();
 
-    if(!uid) throw new Error("Payment record has no member UID.");
-    if(!Number.isInteger(days)||days<1||days>3650){
-      throw new Error("Invalid planDays in payment record.");
-    }
+ const updates={};
+ updates["paymentSubmissions/"+paymentId+"/status"]="approved";
+ updates["paymentSubmissions/"+paymentId+"/reviewedAt"]=firebase.database.ServerValue.TIMESTAMP;
+ updates["paymentSubmissions/"+paymentId+"/reviewedBy"]=currentAdmin.uid;
+ updates["users/"+uid+"/subscriptionStatus"]="active";
+ updates["users/"+uid+"/subscriptionExpiresAt"]=newExpiry;
+ updates["users/"+uid+"/subscriptionPlanDays"]=days;
+ updates["users/"+uid+"/vip"]=true;
+ updates["notifications/"+uid+"/"+notificationRef.key]={
+ title:"Payment Approved",
+ message:"Your payment has been approved. Your subscription is now active.",
+ type:"payment",
+ read:false,
+ createdAt:firebase.database.ServerValue.TIMESTAMP
+ };
 
-    const userRef=db.collection("users").doc(uid);
-    const userSnap=await userRef.get();
+ await db.ref().update(updates);
 
-    if(!userSnap.exists){
-      throw new Error("The member record does not exist in users collection.");
-    }
+ alert("Payment approved and subscription activated successfully.");
+ await refreshAll();
 
-    const user=userSnap.data();
-    const now=new Date();
-
-    let existingExpiry=null;
-    const expiryValue=user.subscriptionExpiresAt;
-
-    if(expiryValue){
-      if(expiryValue.toDate) existingExpiry=expiryValue.toDate();
-      else existingExpiry=new Date(expiryValue);
-    }
-
-    const startDate=existingExpiry && existingExpiry>now
-      ? existingExpiry : now;
-
-    const newExpiry=new Date(startDate);
-    newExpiry.setDate(newExpiry.getDate()+days);
-
-    const notificationRef=db.collection("notifications").doc(uid);
-    const notificationMessage=
-      "Your payment has been approved. Your subscription is now active.";
-
-    const batch=db.batch();
-
-    batch.update(paymentRef,{
-      status:"approved",
-      reviewedAt:firebase.firestore.FieldValue.serverTimestamp(),
-      reviewedBy:currentAdmin.uid
-    });
-
-    batch.update(userRef,{
-      subscriptionStatus:"active",
-      subscriptionExpiresAt:firebase.firestore.Timestamp.fromDate(newExpiry),
-      subscriptionPlanDays:days,
-      vip:true
-    });
-
-    batch.set(notificationRef,{
-      uid:uid,
-      title:"Payment Approved",
-      message:notificationMessage,
-      type:"payment",
-      createdAt:firebase.firestore.FieldValue.serverTimestamp(),
-      read:false
-    },{merge:true});
-
-    await batch.commit();
-
-    alert("Payment approved and subscription activated successfully.");
-    await refreshAll();
-
-  }catch(err){
-    console.error("Approval error:",err);
-    alert("Approval failed.\n\n"+err.code+"\n"+err.message);
-  }
+ }catch(err){
+ console.error("Approval error:",err);
+ alert("Approval failed.\n"+(err.code||"")+"\n"+err.message);
+ }
 }
 
-/* =====================================
-   REJECT PAYMENT
-===================================== */
+/* REJECT PAYMENT */
 
 async function rejectPayment(paymentId){
-  try{
-    ensureAdmin();
+ try{
+ ensureAdmin();
+ const reason=prompt("Enter reason for rejecting this payment:");
+ if(reason===null) return;
 
-    const reason=prompt("Enter the reason for rejecting this payment:");
-    if(reason===null) return;
+ const paymentRef=db.ref("paymentSubmissions/"+paymentId);
+ const snap=await paymentRef.once("value");
+ if(!snap.exists()) throw new Error("Payment record not found.");
 
-    const paymentRef=db.collection("paymentSubmissions").doc(paymentId);
-    const paymentSnap=await paymentRef.get();
+ const payment=snap.val();
+ if(String(payment.status||"pending").toLowerCase()!=="pending")
+ throw new Error("This payment has already been reviewed.");
 
-    if(!paymentSnap.exists) throw new Error("Payment record not found.");
+ const updates={};
+ updates["paymentSubmissions/"+paymentId+"/status"]="rejected";
+ updates["paymentSubmissions/"+paymentId+"/adminNote"]=reason.trim();
+ updates["paymentSubmissions/"+paymentId+"/reviewedAt"]=firebase.database.ServerValue.TIMESTAMP;
+ updates["paymentSubmissions/"+paymentId+"/reviewedBy"]=currentAdmin.uid;
 
-    const payment=paymentSnap.data();
+ if(payment.uid){
+ const notificationRef=db.ref("notifications/"+payment.uid).push();
+ updates["notifications/"+payment.uid+"/"+notificationRef.key]={
+ title:"Payment Rejected",
+ message:reason.trim()||"Your payment could not be verified. Please contact support.",
+ type:"payment",
+ read:false,
+ createdAt:firebase.database.ServerValue.TIMESTAMP
+ };
+ }
 
-    if(String(payment.status||"pending").toLowerCase()!=="pending"){
-      throw new Error("This payment has already been reviewed.");
-    }
+ await db.ref().update(updates);
+ alert("Payment rejected successfully.");
+ await refreshAll();
 
-    const batch=db.batch();
-
-    batch.update(paymentRef,{
-      status:"rejected",
-      adminNote:reason.trim(),
-      reviewedAt:firebase.firestore.FieldValue.serverTimestamp(),
-      reviewedBy:currentAdmin.uid
-    });
-
-    if(payment.uid){
-      const notificationRef=db.collection("notifications").doc(payment.uid);
-      batch.set(notificationRef,{
-        uid:payment.uid,
-        title:"Payment Rejected",
-        message:reason.trim()||"Your payment could not be verified. Please contact support.",
-        type:"payment",
-        createdAt:firebase.firestore.FieldValue.serverTimestamp(),
-        read:false
-      },{merge:true});
-    }
-
-    await batch.commit();
-
-    alert("Payment rejected successfully.");
-    await refreshAll();
-
-  }catch(err){
-    console.error("Rejection error:",err);
-    alert("Rejection failed.\n\n"+err.code+"\n"+err.message);
-  }
+ }catch(err){
+ console.error("Rejection error:",err);
+ alert("Rejection failed.\n"+(err.code||"")+"\n"+err.message);
+ }
 }
 
-/* =====================================
-   COMMUNITY POSTS
-===================================== */
+/* POSTS */
 
 async function loadPosts(){
-  try{
-    ensureAdmin();
-
-    postsData=await getCollection("posts");
-    postsData.sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
-
-    const box=document.getElementById("postsList");
-
-    if(!postsData.length){
-      box.innerHTML='<div class="empty">No community posts found.</div>';
-      return;
-    }
-
-    box.innerHTML=postsData.map(post=>`
-      <div class="message-card">
-        <div><strong>${safe(post.name||post.userName||"Member")}</strong></div>
-        <div class="small">UID: ${safe(post.uid||"Unknown")} · ${safe(dateText(post.createdAt))}</div>
-        <p>${safe(post.text||post.content||post.message||"No text content")}</p>
-        <button class="action-btn danger-btn" onclick="deletePost('${safe(post.id)}')">Delete Post</button>
-      </div>
-    `).join("");
-
-    updateDashboard();
-
-  }catch(err){
-    console.error(err);
-    document.getElementById("postsList").innerHTML=
-      `<div class="empty">${safe(err.message)}</div>`;
-  }
+ try{
+ ensureAdmin();
+ postsData=await readList("posts");
+ postsData.sort((a,b)=>(Number(b.createdAt)||0)-(Number(a.createdAt)||0));
+ const box=document.getElementById("postsList");
+ if(!postsData.length){box.innerHTML='<div class="empty">No posts found.</div>';return;}
+ box.innerHTML=postsData.map(p=>`
+ <div class="message-card">
+ <strong>${safe(p.name||p.userName||"Member")}</strong>
+ <div class="small">UID: ${safe(p.uid||"-")} · ${safe(dateText(p.createdAt))}</div>
+ <p>${safe(p.text||p.content||p.message||"No text content")}</p>
+ <button class="action reject" onclick="deletePost('${safe(p.id)}')">Delete Post</button>
+ </div>`).join("");
+ updateDashboard();
+ }catch(err){
+ document.getElementById("postsList").innerHTML=
+ `<div class="empty">${safe(err.message)}</div>`;
+ }
 }
 
 async function deletePost(id){
-  try{
-    ensureAdmin();
-
-    if(!confirm("Are you sure you want to delete this post?")) return;
-
-    await db.collection("posts").doc(id).delete();
-
-    alert("Post deleted.");
-    await loadPosts();
-
-  }catch(err){
-    alert("Could not delete post: "+err.message);
-  }
+ try{
+ ensureAdmin();
+ if(!confirm("Delete this post?")) return;
+ await db.ref("posts/"+id).remove();
+ alert("Post deleted.");
+ await loadPosts();
+ }catch(err){alert("Delete failed: "+err.message);}
 }
 
-/* =====================================
-   SUPPORT INBOX
-===================================== */
+/* SUPPORT INBOX */
 
 async function loadSupport(){
-  try{
-    ensureAdmin();
-
-    supportData=await getCollection("supportInbox");
-    supportData.sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));
-
-    const box=document.getElementById("supportList");
-
-    if(!supportData.length){
-      box.innerHTML='<div class="empty">No support messages found.</div>';
-      return;
-    }
-
-    box.innerHTML=supportData.map(item=>`
-      <div class="message-card">
-        <strong>${safe(item.name||item.fullName||"Member")}</strong>
-        <div class="small">UID: ${safe(item.uid||item.id)}</div>
-        <div class="small">${safe(item.email||"")} · ${safe(dateText(item.createdAt))}</div>
-        <p>${safe(item.message||item.text||item.subject||"No message content")}</p>
-      </div>
-    `).join("");
-
-  }catch(err){
-    console.error(err);
-    document.getElementById("supportList").innerHTML=
-      `<div class="empty">${safe(err.message)}</div>`;
-  }
+ try{
+ ensureAdmin();
+ supportData=await readList("supportInbox");
+ const box=document.getElementById("supportList");
+ if(!supportData.length){box.innerHTML='<div class="empty">No support messages found.</div>';return;}
+ box.innerHTML=supportData.map(s=>`
+ <div class="message-card">
+ <strong>${safe(s.name||s.fullName||"Member")}</strong>
+ <div class="small">UID: ${safe(s.uid||s.id)}</div>
+ <div class="small">${safe(s.email||"")} · ${safe(dateText(s.createdAt))}</div>
+ <p>${safe(s.message||s.text||s.subject||"No message content")}</p>
+ </div>`).join("");
+ }catch(err){
+ document.getElementById("supportList").innerHTML=
+ `<div class="empty">${safe(err.message)}</div>`;
+ }
 }
 
-/* =====================================
-   NOTIFICATIONS
-===================================== */
+/* SEND NOTIFICATION */
 
 async function sendNotification(){
-  try{
-    ensureAdmin();
+ try{
+ ensureAdmin();
+ const uid=document.getElementById("notificationUid").value.trim();
+ const title=document.getElementById("notificationTitle").value.trim();
+ const message=document.getElementById("notificationMessage").value.trim();
 
-    const uid=document.getElementById("notificationUid").value.trim();
-    const title=document.getElementById("notificationTitle").value.trim();
-    const message=document.getElementById("notificationMessage").value.trim();
+ if(!uid||!title||!message){
+ alert("Enter the member UID, title and message.");
+ return;
+ }
 
-    if(!title||!message){
-      alert("Enter a notification title and message.");
-      return;
-    }
+ const ref=db.ref("notifications/"+uid).push();
+ await ref.set({
+ title,
+ message,
+ type:"admin",
+ read:false,
+ createdAt:firebase.database.ServerValue.TIMESTAMP
+ });
 
-    if(!uid){
-      alert("Broadcasting to every member is not enabled in this dashboard. Enter a member UID.");
-      return;
-    }
+ document.getElementById("notificationUid").value="";
+ document.getElementById("notificationTitle").value="";
+ document.getElementById("notificationMessage").value="";
+ alert("Notification sent successfully.");
 
-    await db.collection("notifications").doc(uid).set({
-      uid:uid,
-      title:title,
-      message:message,
-      type:"admin",
-      createdAt:firebase.firestore.FieldValue.serverTimestamp(),
-      read:false
-    },{merge:true});
-
-    document.getElementById("notificationTitle").value="";
-    document.getElementById("notificationMessage").value="";
-    document.getElementById("notificationUid").value="";
-
-    alert("Notification sent successfully.");
-
-  }catch(err){
-    console.error(err);
-    alert("Notification failed: "+err.message);
-  }
+ }catch(err){alert("Notification failed: "+err.message);}
 }
 
-/* =====================================
-   DASHBOARD STATISTICS
-===================================== */
+/* DASHBOARD COUNTS */
 
 function updateDashboard(){
-  document.getElementById("totalUsers").textContent=usersData.length;
-
-  document.getElementById("pendingPayments").textContent=
-    paymentsData.filter(p=>String(p.status||"pending").toLowerCase()==="pending").length;
-
-  document.getElementById("approvedPayments").textContent=
-    paymentsData.filter(p=>String(p.status||"").toLowerCase()==="approved").length;
-
-  document.getElementById("totalPosts").textContent=postsData.length;
+ document.getElementById("totalUsers").textContent=usersData.length;
+ document.getElementById("pendingPayments").textContent=
+ paymentsData.filter(p=>String(p.status||"pending").toLowerCase()==="pending").length;
+ document.getElementById("approvedPayments").textContent=
+ paymentsData.filter(p=>String(p.status||"").toLowerCase()==="approved").length;
+ document.getElementById("totalPosts").textContent=postsData.length;
 }
-</script>
-
-</body>
+</script></body>
 </html>
