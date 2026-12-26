@@ -1,539 +1,301 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#e83e70">
-<title>StoryVerse Love | Meet • Connect • Chat</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e83e70"><title>StoryVerse Love</title>
 <style>
-:root{--pink:#e83e70;--deep:#a91e50;--ink:#252334;--muted:#777487;--bg:#fff7fa;--card:#fff;--line:#f1dce5;--green:#159b70}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif}
-header{background:linear-gradient(120deg,#e83e70,#9e2465);color:#fff;padding:18px 5%;display:flex;align-items:center;justify-content:space-between;gap:14px;position:sticky;top:0;z-index:5;box-shadow:0 4px 18px #7b174422}
-.logo{font-size:22px;font-weight:800;letter-spacing:.2px}.logo span{color:#ffe2ec}.tag{font-size:12px;opacity:.9;margin-top:3px}
-.header-right{display:flex;align-items:center;gap:10px}.coin-pill{background:#ffffff22;border:1px solid #ffffff55;padding:9px 13px;border-radius:30px;font-weight:bold}
-button{border:0;cursor:pointer;font-weight:700;font-size:14px;border-radius:12px;padding:11px 15px;transition:.2s}button:hover{transform:translateY(-1px);filter:brightness(.97)}
-.primary{background:var(--pink);color:#fff}.light{background:#fff;color:var(--deep)}.outline{background:#fff;border:1px solid var(--line);color:var(--deep)}.small{padding:8px 11px;font-size:12px}
-.layout{max-width:1180px;margin:25px auto;padding:0 18px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:22px}
-.sidebar,.panel,.profile,.hero{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 7px 25px #9c31500b}
-.sidebar{padding:14px;height:max-content;position:sticky;top:94px}.navbtn{display:flex;gap:12px;align-items:center;width:100%;background:transparent;color:#5d5869;text-align:left;padding:13px;margin:3px 0}.navbtn.active,.navbtn:hover{background:#fff0f5;color:var(--deep)}.navicon{width:22px;text-align:center;font-size:18px}
-main{min-width:0}.hero{padding:25px;background:linear-gradient(115deg,#fff,#ffeaf1);margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;gap:15px}.hero h1{font-size:27px;margin:0 0 8px}.hero p{color:var(--muted);margin:0;line-height:1.5}.hero-badge{font-size:45px}
-.section-head{display:flex;align-items:center;justify-content:space-between;margin:20px 2px 13px;gap:10px}.section-head h2{font-size:19px;margin:0}.muted{color:var(--muted);font-size:13px}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.profile{overflow:hidden}.avatar{height:175px;display:flex;align-items:center;justify-content:center;font-size:65px;background:linear-gradient(135deg,#ffe0eb,#f7c4d8)}.profile:nth-child(2) .avatar{background:linear-gradient(135deg,#d9f0e9,#a8d9c9)}.profile:nth-child(3) .avatar{background:linear-gradient(135deg,#e5e2ff,#c8c2f1)}.profile-body{padding:13px}.profile h3{font-size:16px;margin:0 0 5px}.country-badge{display:inline-flex;align-items:center;gap:5px;background:#fff0f5;color:#a91e50;border:1px solid #f1dce5;border-radius:20px;padding:4px 9px;font-size:11px;font-weight:700;margin:0 0 9px}.account-country-badge{display:inline-flex;align-items:center;gap:7px;background:#fff0f5;color:#a91e50;border:1px solid #f1dce5;border-radius:20px;padding:7px 12px;font-size:13px;font-weight:700;margin-top:10px}.profile p{font-size:12px;color:var(--muted);margin:0 0 12px}.actions{display:flex;gap:7px}.actions button{flex:1;padding:9px 5px;font-size:12px}
-.panel{padding:20px;margin-bottom:18px}.hidden{display:none!important}.panel h2{margin:0 0 8px}.field{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;margin:7px 0 12px;font-size:14px;background:#fff}.chatbox{height:280px;overflow:auto;background:#fff8fb;border:1px solid var(--line);border-radius:13px;padding:13px;margin:14px 0}.bubble{max-width:78%;padding:10px 12px;border-radius:14px;margin:8px 0;font-size:13px;line-height:1.4;background:#f4e9ee}.bubble.me{margin-left:auto;background:#fbd6e3}.chat-send{display:flex;gap:8px}.chat-send input{flex:1;min-width:0}.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:15px 0}.stat{padding:15px;border-radius:13px;background:#fff4f7;border:1px solid var(--line)}.stat strong{display:block;font-size:22px;color:var(--deep);margin-bottom:5px}.stat span{font-size:12px;color:var(--muted)}
-.stream-card{padding:18px;border-radius:15px;background:#292333;color:white;margin-top:12px}.live-dot{display:inline-block;width:8px;height:8px;background:#ff4e69;border-radius:50%;margin-right:6px}.notice{padding:12px;border-radius:12px;background:#fff6df;color:#76531a;font-size:13px;line-height:1.5;margin:13px 0}
-footer{text-align:center;color:var(--muted);font-size:12px;padding:25px 15px 35px}.modal{position:fixed;inset:0;background:#21101dbb;display:flex;align-items:center;justify-content:center;padding:18px;z-index:10}.modal-box{background:#fff;border-radius:18px;padding:23px;max-width:420px;width:100%}.modal-box h2{margin-top:0}.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:15px}
-@media(max-width:800px){.layout{grid-template-columns:1fr;margin:15px auto}.sidebar{position:static;display:flex;overflow:auto;padding:7px;gap:3px}.navbtn{width:auto;white-space:nowrap;margin:0;padding:10px}.navicon{display:none}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero h1{font-size:22px}}
-@media(max-width:480px){header{padding:14px}.logo{font-size:18px}.coin-pill{font-size:12px;padding:8px}.grid{grid-template-columns:1fr 1fr;gap:10px}.avatar{height:135px}.profile-body{padding:10px}.hero{padding:18px}.hero-badge{font-size:34px}.statgrid{grid-template-columns:1fr 1fr}}
+:root{--pink:#e83e70;--deep:#a91e50;--ink:#282435;--muted:#777487;--bg:#fff7fa;--line:#f1dce5;--green:#159b70}
+*{box-sizing:border-box}html,body{margin:0;max-width:100%;overflow-x:hidden;font-family:Arial,sans-serif;background:var(--bg);color:var(--ink)}button,input,textarea,select{font:inherit}button{border:0;border-radius:12px;padding:11px 14px;font-weight:700;background:var(--pink);color:#fff;cursor:pointer;min-height:42px}.secondary{background:#fff;color:var(--deep);border:1px solid var(--line)}.danger{background:#a91e50}.hidden{display:none!important}.muted{color:var(--muted);font-size:13px;line-height:1.45}
+header{max-width:520px;margin:auto;background:linear-gradient(120deg,#e83e70,#9e2465);color:#fff;padding:13px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:0;z-index:4}.brand{font-size:19px;font-weight:800}.tag{font-size:10px;opacity:.9;margin-top:3px}.header-actions{display:flex;gap:5px;align-items:center}.header-actions button{font-size:11px;padding:8px}
+main{max-width:520px;margin:auto;padding:12px 12px 90px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px;margin:0 0 12px;box-shadow:0 5px 18px #9c31500a}.hero{background:linear-gradient(115deg,#fff,#ffeaf1)}h1{font-size:22px;margin:0 0 8px}h2{font-size:18px;margin:0 0 8px}h3{font-size:15px;margin:0 0 7px}.field{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;margin:6px 0 11px;background:#fff;min-height:44px;font-size:16px}.row{display:flex;gap:8px;align-items:center}.row>*{min-width:0}.row .field{flex:1}.nav{position:fixed;bottom:0;left:0;right:0;z-index:5;background:#fff;border-top:1px solid var(--line);display:flex;overflow-x:auto;padding:6px max(6px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));gap:4px}.nav button{flex:1 0 65px;background:transparent;color:#635d6c;font-size:10px;padding:5px 3px;min-height:48px}.nav button.active{background:#fff0f5;color:var(--deep)}.nav span{display:block;font-size:17px;margin-bottom:2px}.avatar{width:48px;height:48px;border-radius:50%;object-fit:cover;background:#ffe0eb;display:inline-flex;align-items:center;justify-content:center;font-size:22px;flex:0 0 48px;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}.country{display:inline-flex;gap:4px;align-items:center;border-radius:20px;background:#fff0f5;color:var(--deep);border:1px solid var(--line);font-size:11px;font-weight:bold;padding:4px 8px;margin-left:5px}.profile-line{display:flex;align-items:center;gap:9px}.profile-line strong{font-size:14px}.feed-photo{display:block;width:100%;max-height:300px;object-fit:cover;border-radius:12px;margin-top:9px}.post{padding:12px;border:1px solid var(--line);border-radius:14px;margin:10px 0;background:#fff}.post-head{display:flex;align-items:center;gap:9px}.post-text{font-size:14px;line-height:1.5;white-space:pre-wrap;margin-top:10px}.conversation{display:flex;align-items:center;gap:10px;padding:11px 4px;border-bottom:1px solid var(--line);width:100%;background:#fff;color:var(--ink);text-align:left}.conversation small{display:block;color:var(--muted);margin-top:4px}.chatbox{height:42dvh;min-height:230px;max-height:420px;overflow:auto;padding:10px;background:#fff8fb;border:1px solid var(--line);border-radius:13px;margin:10px 0}.bubble{max-width:82%;padding:9px 11px;border-radius:14px;background:#f1e8ed;margin:7px 0;font-size:13px;line-height:1.4;overflow-wrap:anywhere}.bubble.me{margin-left:auto;background:#fbd6e3}.bubble small{display:block;font-size:10px;color:#786b73;margin-top:4px}.notice{background:#fff6df;color:#76531a;border-radius:11px;padding:11px;font-size:13px;line-height:1.45;margin:10px 0}.good{background:#e8f8f1;color:#12694c}.plans{display:grid;grid-template-columns:1fr 1fr;gap:9px}.plan{border:1px solid var(--line);border-radius:13px;padding:12px;background:#fff}.plan strong{display:block;color:var(--deep);font-size:18px}.plan button{width:100%;margin-top:8px;font-size:12px}.admin-item{border:1px solid var(--line);border-radius:12px;padding:12px;margin:9px 0}.admin-item img{max-width:100%;max-height:180px;object-fit:contain;display:block;margin:8px 0;border-radius:8px}.modal{position:fixed;inset:0;background:#20101dbb;z-index:10;display:flex;align-items:center;justify-content:center;padding:15px}.modal>div{background:#fff;border-radius:17px;padding:20px;width:100%;max-width:420px}.small{font-size:12px;padding:8px 10px}
+@media(min-width:700px){header,main{max-width:520px}.nav{left:50%;right:auto;transform:translateX(-50%);width:520px;border-left:1px solid var(--line);border-right:1px solid var(--line)}}
 
-/* StoryVerse Love: Android-first phone layout */
-html{width:100%;max-width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%;}
-body{width:100%;max-width:100%;min-height:100dvh;overflow-x:hidden;touch-action:pan-y;}
-header{width:100%;padding:12px 14px;gap:8px;}
-.layout{width:100%;max-width:520px;margin:12px auto 0;padding:0 12px 92px;display:flex;flex-direction:column;gap:12px;}
-.sidebar{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:15;width:100%;height:auto;padding:7px max(7px,env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom)) max(7px,env(safe-area-inset-left));border-radius:16px 16px 0 0;background:#fff;box-shadow:0 -5px 22px #7b174422;display:flex;flex-direction:row;gap:4px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none;}
-.sidebar::-webkit-scrollbar{display:none}
-.navbtn{flex:0 0 auto;width:auto;min-width:58px;min-height:48px;padding:7px 9px;margin:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;text-align:center;font-size:10px;border-radius:11px;white-space:nowrap;}
-.navicon{display:block;width:auto;font-size:18px;line-height:20px;}
-main{width:100%;min-width:0;}
-.hero{padding:17px;margin-bottom:12px;border-radius:15px;}
-.hero h1{font-size:21px;line-height:1.2;}
-.hero p{font-size:13px;}
-.panel{padding:15px;margin-bottom:12px;border-radius:15px;}
-.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;}
-.avatar{height:125px;font-size:48px;}
-.profile-body{padding:10px;}
-.profile h3{font-size:14px;}
-.actions{flex-wrap:wrap;}
-.actions button{min-width:0;font-size:11px;padding:9px 5px;}
-.field{font-size:16px;min-height:44px;} /* avoids Android browser zoom on input */
-button{min-height:42px;touch-action:manipulation;}
-.chatbox{height:min(48dvh,360px);}
-.statgrid{grid-template-columns:repeat(2,minmax(0,1fr));}
-footer{max-width:520px;margin:auto;padding-bottom:105px;}
-#calls .panel>div[style*="grid-template-columns"]{grid-template-columns:1fr!important;}
-#calls video,#live video{width:100%!important;max-height:55dvh;min-height:190px!important;object-fit:contain;}
-#calls .panel>div[style*="display:flex"]{display:grid!important;grid-template-columns:1fr 1fr;}
-#calls .panel>div[style*="display:flex"] button{width:100%;}
-.modal{padding:12px;align-items:flex-end;}
-.modal-box{max-height:85dvh;overflow:auto;border-radius:20px 20px 12px 12px;padding:20px;}
-@media(min-width:700px){
-  /* Keep the same phone-oriented product preview on tablets/desktops */
-  header{max-width:520px;margin:0 auto;border-radius:0 0 15px 15px;}
-  .layout{max-width:520px;}
-  .sidebar{left:50%;right:auto;transform:translateX(-50%);max-width:520px;border-left:1px solid var(--line);border-right:1px solid var(--line);}
-}
-@media(max-width:360px){.logo{font-size:16px}.tag{font-size:10px}.coin-pill{font-size:10px;padding:7px}.navbtn{min-width:53px;padding:6px 7px;font-size:9px}.grid{gap:7px}.avatar{height:108px}.panel{padding:12px}}
-</style>
-</head>
+.live-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.live-tile{background:#241522;border-radius:13px;min-height:150px;position:relative;overflow:hidden;color:white;display:flex;align-items:center;justify-content:center}
+.live-tile video{width:100%;height:100%;min-height:150px;object-fit:cover}
+.live-tile .tile-label{position:absolute;left:8px;bottom:7px;background:#0009;padding:4px 7px;border-radius:8px;font-size:11px}
+.live-chat{height:190px;overflow:auto;background:#fff7fa;border:1px solid var(--line);border-radius:12px;padding:8px;margin:9px 0}
+.live-chat-line{font-size:12px;padding:4px 2px;overflow-wrap:anywhere}
+.gift-float{position:absolute;right:14px;top:12px;font-size:30px;animation:giftRise 1.8s ease-out forwards;pointer-events:none}
+@keyframes giftRise{0%{transform:translateY(35px) scale(.7);opacity:0}20%{opacity:1}100%{transform:translateY(-90px) scale(1.25);opacity:0}}
+.live-pill{display:inline-block;background:#ffe5ed;color:#a91e50;border-radius:30px;padding:4px 8px;font-size:11px;font-weight:bold}
+.live-controls{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
+.live-controls button{flex:1}
+
+</style></head>
 <body>
-
-<div id="registrationGate" style="position:fixed;inset:0;z-index:20;background:linear-gradient(135deg,#fff2f7,#fbe0ea);display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto">
- <div style="background:#fff;max-width:470px;width:100%;padding:25px;border-radius:20px;box-shadow:0 12px 40px #8e244322">
-  <div style="font-size:30px;text-align:center">❤️</div>
-  <h1 style="text-align:center;margin:8px 0;color:#a91e50">Join StoryVerse Love</h1>
-  <p style="text-align:center;color:#777487;font-size:14px;line-height:1.5">Create your account with your email address. Choose your country so its flag can appear on your profile.</p>
-  <div style="display:flex;gap:8px;margin:15px 0">
-   <button id="registerTab" class="primary" style="flex:1" onclick="setAuthMode('register')">Create account</button>
-   <button id="loginTab" class="outline" style="flex:1" onclick="setAuthMode('login')">Log in</button>
-  </div>
-  <div id="registerFields">
-   <label for="regName" style="font-size:13px;font-weight:bold">Your display name</label>
-   <input id="regName" class="field" autocomplete="name" placeholder="Enter your name">
-   <label for="regAge" style="font-size:13px;font-weight:bold">Your age (18+ only)</label>
-   <input id="regAge" class="field" type="number" min="18" max="120" placeholder="Enter your age">
-   <label for="regCountry" style="font-size:13px;font-weight:bold">Your country</label>
-   <select id="regCountry" class="field"></select>
-  </div>
-  <label for="regEmail" style="font-size:13px;font-weight:bold">Email address</label>
-  <input id="regEmail" class="field" type="email" autocomplete="email" placeholder="you@example.com">
-  <label for="regPassword" style="font-size:13px;font-weight:bold">Password</label>
-  <input id="regPassword" class="field" type="password" autocomplete="new-password" placeholder="At least 6 characters">
-  <button id="emailAuthBtn" class="primary" style="width:100%" onclick="submitEmailAuth()">Create account</button>
-  <button id="forgotPasswordBtn" class="outline hidden" style="width:100%;margin-top:9px" onclick="resetPassword()">Forgot password?</button>
-  <div id="regStatus" role="status" style="font-size:13px;line-height:1.5;margin-top:12px;color:#a91e50"></div>
-  <p style="font-size:11px;color:#888;text-align:center;line-height:1.5;margin:15px 0 0">18+ only. Use an email address you can access. Your email is for account access and will not be shown publicly. Country is displayed on your profile.</p>
- </div>
-</div>
-
-<header>
-  <div><div class="logo">❤️ StoryVerse <span>Love</span></div><div class="tag">Meet • Connect • Chat • Grow Together</div></div>
-  <div class="header-right"><div class="coin-pill">🪙 <span id="coinCount">100</span> coins</div><button class="light small" onclick="showPage('account')">My Account</button><button class="light small" onclick="location.reload()">Refresh</button><button class="light small" onclick="logoutUser()">Log out</button></div>
-</header>
-<div class="layout">
-<aside class="sidebar">
-  <button class="navbtn active" data-page="home" onclick="showPage('home')"><span class="navicon">🏠</span>Discover</button>
-  <button class="navbtn" data-page="community" onclick="showPage('community')"><span class="navicon">📝</span>Community Posts</button>
-  <button class="navbtn" data-page="matches" onclick="showPage('matches')"><span class="navicon">💗</span>Likes & Matches</button>
-  <button class="navbtn" data-page="messages" onclick="showPage('messages')"><span class="navicon">💬</span>Messages</button>
-  <button class="navbtn" data-page="calls" onclick="showPage('calls')"><span class="navicon">📹</span>Video Calls</button>
-  <button class="navbtn" data-page="live" onclick="showPage('live')"><span class="navicon">🔴</span>Live Streams</button>
-  <button class="navbtn" data-page="notifications" onclick="showPage('notifications')"><span class="navicon">🔔</span>Notifications <span id="notificationBadge" class="small" style="background:#e83e70;color:#fff;border-radius:20px;padding:2px 7px;margin-left:auto">1</span></button>
-  <button class="navbtn" data-page="support" onclick="showPage('support')"><span class="navicon">🎧</span>Customer Support</button>
-  <button class="navbtn" data-page="wallet" onclick="showPage('wallet')"><span class="navicon">🪙</span>Wallet & VIP</button>
-  <button class="navbtn" data-page="account" onclick="showPage('account')"><span class="navicon">👤</span>My Profile</button>
-</aside>
+<div id="authGate" class="modal"><div>
+<div style="text-align:center;font-size:30px">❤️</div><h1 style="text-align:center;color:var(--deep)">StoryVerse Love</h1><p class="muted" style="text-align:center">Meet • Connect • Chat — 18+ only</p>
+<div class="row"><button id="regTab" style="flex:1" onclick="authMode='register';authFields()">Create account</button><button id="logTab" class="secondary" style="flex:1" onclick="authMode='login';authFields()">Log in</button></div>
+<div id="newFields"><input id="name" class="field" placeholder="Display name"><input id="age" class="field" type="number" min="18" placeholder="Age (18+)"><select id="country" class="field"></select></div>
+<input id="email" class="field" type="email" placeholder="Email address"><input id="password" class="field" type="password" placeholder="Password (6+ characters)"><button style="width:100%" onclick="authenticate()" id="authButton">Create account</button><button class="secondary" style="width:100%;margin-top:8px" onclick="forgotPassword()">Forgot password</button><div id="authStatus" class="muted"></div>
+</div></div>
+<header><div><div class="brand">❤️ StoryVerse Love</div><div class="tag">Meet • Connect • Chat</div></div><div class="header-actions"><button class="secondary" onclick="openPage('vip')">⭐ VIP</button><button class="secondary" onclick="logout()">Log out</button></div></header>
 <main>
-<section id="home" class="page">
-  <div class="hero"><div><h1>Meet someone special. 💕</h1><p>Discover people, make meaningful connections and start a conversation.</p></div><div class="hero-badge">💞</div></div>
-  <div class="section-head"><h2>People you may like</h2><span class="muted">Sample profiles</span></div>
-  <div class="grid" id="profiles">
-    <article class="profile"><div class="avatar">👩🏽</div><div class="profile-body"><h3>Amara, 25</h3><span class="country-badge">🇳🇬 Nigeria</span><p>📍 Abuja · Loves music and travel</p><div class="actions"><button class="primary" onclick="likeProfile('Amara')">❤️ Like</button><button class="outline" onclick="startChat('Amara')">Chat</button></div></div></article>
-    <article class="profile"><div class="avatar">👨🏾</div><div class="profile-body"><h3>Daniel, 28</h3><span class="country-badge">🇳🇬 Nigeria</span><p>📍 Lagos · Movies and football</p><div class="actions"><button class="primary" onclick="likeProfile('Daniel')">❤️ Like</button><button class="outline" onclick="startChat('Daniel')">Chat</button></div></div></article>
-    <article class="profile"><div class="avatar">👩🏾</div><div class="profile-body"><h3>Chidinma, 24</h3><span class="country-badge">🇳🇬 Nigeria</span><p>📍 Enugu · Food and adventures</p><div class="actions"><button class="primary" onclick="likeProfile('Chidinma')">❤️ Like</button><button class="outline" onclick="startChat('Chidinma')">Chat</button></div></div></article>
-  </div>
-</section>
-<section id="community" class="page hidden">
- <div class="panel">
-  <h2>📝 Community Posts</h2>
-  <p class="muted">Share updates, thoughts and photos with other StoryVerse Love members.</p>
-  <textarea id="postText" class="field" rows="3" maxlength="600" placeholder="What would you like to share?"></textarea>
-  <label style="font-size:13px;font-weight:bold">Add a photo (optional)</label>
-  <input id="postPhoto" class="field" type="file" accept="image/*" onchange="previewPostPhoto(event)">
-  <div id="postPhotoPreview" class="muted"></div>
-  <button class="primary" onclick="publishPost()">Publish post</button>
- </div>
- <div class="section-head"><h2>Latest posts</h2><span class="muted">Community feed</span></div>
- <div id="communityFeed"></div>
-</section>
-<section id="matches" class="page hidden"><div class="panel"><h2>❤️ Likes & Matches</h2><p class="muted">Profiles you like will appear here in this demo.</p><div id="likesList">You haven't liked anyone yet.</div></div></section>
-<section id="messages" class="page hidden"><div class="panel"><h2>💬 Messages</h2><p class="muted">Free accounts have a limited message allowance. Subscribe to continue after the free limit.</p><div class="chatbox" id="chatbox"><div class="bubble">Welcome to StoryVerse Love! Say hello. 👋</div></div><div class="chat-send"><input class="field" id="chatInput" placeholder="Write a message..." onkeydown="if(event.key==='Enter')sendMessage()"><button class="primary" onclick="sendMessage()">Send</button></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="outline small" onclick="blockCurrent()">Block</button><button class="outline small" onclick="unblockCurrent()">Unblock</button><button class="outline small" onclick="showPage('wallet')">⭐ Subscribe</button></div><div id="chatLimitNotice" class="notice hidden">Your free chat allowance is used up. Subscribe to continue.</div></div></section>
-<section id="calls" class="page hidden"><div class="panel"><h2>📹 Voice & Video Calls</h2><p class="muted">Call another StoryVerse Love member using their Firebase user ID.</p><label>Member Firebase UID</label><input id="callTargetUid" class="field" placeholder="Paste the other member's UID"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" onclick="startRealCall('video')">📹 Start video call</button><button class="outline" onclick="startRealCall('voice')">📞 Start voice call</button><button class="outline" onclick="hangUpCall()">End call</button></div><div id="callStatus" class="notice">Connect your camera and microphone when prompted. Both members must be signed in.</div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><div><p class="muted">Your camera</p><video id="localVideo" autoplay muted playsinline style="width:100%;background:#211d29;border-radius:12px;min-height:140px"></video></div><div><p class="muted">Other member</p><video id="remoteVideo" autoplay playsinline style="width:100%;background:#211d29;border-radius:12px;min-height:140px"></video></div></div><div id="incomingCallBox" class="notice hidden"><strong>Incoming call</strong><span id="incomingCallText"></span><div style="margin-top:8px"><button class="primary" onclick="acceptIncomingCall()">Accept</button> <button class="outline" onclick="rejectIncomingCall()">Reject</button></div></div></div></section>
-<section id="live" class="page hidden"><div class="panel"><h2>🔴 StoryVerse Live</h2><p class="muted">Start a live session or join a host by entering their Firebase UID. This first version uses WebRTC peer connections and Firebase signaling.</p><label>Host Firebase UID (for viewers)</label><input id="liveHostUid" class="field" placeholder="Enter the host's Firebase UID"><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="primary" onclick="startLiveSession()">🔴 Go Live</button><button class="outline" onclick="joinLiveSession()">▶ Join Live</button><button class="outline" onclick="endLiveSession()">End Live</button></div><div id="liveStatus" class="notice">Camera and microphone permission will be requested when you start or join.</div><video id="liveVideo" autoplay playsinline controls style="width:100%;max-height:440px;background:#211d29;border-radius:12px"></video></div></section>
-<section id="wallet" class="page hidden"><div class="panel">
-<h2>⭐ Membership & Subscription</h2><p class="muted">Choose a plan to unlock extended messaging and premium member features.</p>
-<div class="grid">
-<div class="stat"><strong>7 Days</strong><span>₦1,000</span><p><button class="primary small" onclick="selectPlan('7 Days','₦1,000')">Choose plan</button></p></div>
-<div class="stat"><strong>14 Days</strong><span>₦1,500</span><p><button class="primary small" onclick="selectPlan('14 Days','₦1,500')">Choose plan</button></p></div>
-<div class="stat"><strong>30 Days</strong><span>₦3,000</span><p><button class="primary small" onclick="selectPlan('30 Days','₦3,000')">Choose plan</button></p></div>
-<div class="stat"><strong>90 Days</strong><span>₦7,000</span><p><button class="primary small" onclick="selectPlan('90 Days','₦7,000')">Choose plan</button></p></div></div>
-<div id="paymentPanel" class="panel hidden" style="margin-top:18px"><h3 id="chosenPlan">Selected subscription</h3>
-<p class="muted">Submit proof for manual review. Membership is not active until payment is verified.</p>
-<label>Payment method</label><select id="paymentMethod" class="field" onchange="switchPaymentMethod()"><option value="opay">Nigeria — OPay (NGN)</option><option value="momo">Nigeria — MoMo PSB (NGN)</option><option value="usd">USD — Raenest / Lead Bank</option><option value="giftcard">Gift card</option></select>
-<div id="bankDetails" class="notice"></div><div id="giftDetails" class="notice hidden">Apple/iTunes and other supported gift cards may be submitted for manual review. Availability depends on card region and verification. Never post a gift card PIN in chat or public messages.</div>
-<div id="giftFields" class="hidden"><label>Gift card brand</label><select id="giftBrand" class="field"><option>Apple / iTunes</option><option>Google Play</option><option>Amazon</option><option>Steam</option><option>Other (subject to approval)</option></select></div>
-<label>Sender name / transaction reference</label><input id="paymentReference" class="field" placeholder="Name on payment or transaction reference">
-<label>Upload payment proof</label><input id="paymentProof" class="field" type="file" accept="image/*">
-<button class="primary" onclick="submitPaymentProof()">Submit for admin review</button><div id="paymentStatus" class="muted" style="margin-top:12px"></div></div>
-<div class="notice">Prototype notice: payment proof is not securely sent to an administrator, bank deposits are not verified, and subscriptions are not activated. Connect Firebase Storage, Firestore and secure admin approval before accepting real payments.</div>
-</div></section>
-<section id="notifications" class="page hidden">
- <div class="panel">
-  <div class="section-head" style="margin-top:0"><h2>🔔 Notifications</h2><button class="outline small" onclick="markNotificationsRead()">Mark all as read</button></div>
-  <p class="muted">Updates about your account, messages, subscription requests and support conversations.</p>
-  <div id="notificationList"></div>
- </div>
-</section>
-<section id="support" class="page hidden">
- <div class="panel">
-  <h2>🎧 Customer Service Support</h2>
-  <p class="muted">Contact the StoryVerse Love support team. Keep your messages respectful and never share your password or private card PIN.</p>
-  <div class="statgrid">
-   <div class="stat"><strong>Support</strong><span>Account and technical help</span></div>
-   <div class="stat"><strong>Replies</strong><span>Appear in this conversation when support is connected</span></div>
-  </div>
-  <div class="chatbox" id="supportChatbox" aria-live="polite"><div class="bubble">Hello! Welcome to StoryVerse Love Support. How can we help you today? 👋</div></div>
-  <label for="supportTopic" style="font-weight:bold;font-size:13px">What do you need help with?</label>
-  <select id="supportTopic" class="field"><option>Account and login</option><option>Subscription and payment</option><option>Chat and calls</option><option>Profile or verification</option><option>Report a member / safety concern</option><option>Other</option></select>
-  <div class="chat-send"><input id="supportInput" class="field" placeholder="Type your message to customer service..." onkeydown="if(event.key==='Enter')sendSupportMessage()"><button class="primary" onclick="sendSupportMessage()">Send</button></div>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="outline small" onclick="refreshSupportChat()">↻ Check for replies</button><button class="outline small" onclick="showPage('notifications')">🔔 View notifications</button></div>
-  <div id="supportStatus" class="notice">Demo mode: your support message is saved only in this browser. A real support agent cannot receive or reply until Firebase support messaging and an admin inbox are connected.</div>
- </div>
-</section>
-<section id="account" class="page hidden"><div class="panel"><h2>👤 My Profile</h2><p class="muted">Your selected country and flag will be shown on your public profile.</p><label>Profile photo</label><input class="field" id="profilePhoto" type="file" accept="image/*" onchange="previewProfilePhoto(event)"><div id="profilePhotoPreview" style="margin:8px 0 14px"></div><label>Display name</label><input class="field" id="displayName" placeholder="Enter your name"><label>Age (18+ only)</label><input class="field" id="age" type="number" min="18" max="120" placeholder="Your age"><label>Country</label><select class="field" id="profileCountry"></select><label>About me</label><textarea class="field" id="aboutMe" rows="3" placeholder="Tell people a little about yourself"></textarea><button class="primary" onclick="saveProfile()">Preview profile</button><div id="profilePreview" class="muted" style="margin-top:12px"></div></div></section>
-</main>
-</div>
-<footer>© 2026 StoryVerse Love · 18+ only · Be respectful, protect your privacy and report suspicious accounts.<br>Calls use Firebase signaling and WebRTC in this build. Live broadcasting is a limited host/viewer pilot; a scalable multi-viewer streaming provider and TURN relay are still required.</footer>
-<div id="modal" class="modal hidden"><div class="modal-box"><h2 id="modalTitle">Welcome</h2><p id="modalText" class="muted"></p><div class="modal-actions"><button class="primary" onclick="closeModal()">Continue</button></div></div></div>
+<section id="discover" class="page"><div class="card hero"><h1>Meet someone special 💕</h1><p class="muted">Discover members and start meaningful conversations.</p></div><div class="card"><h2>Members</h2><div id="memberList" class="muted">Loading members…</div></div></section>
+<section id="community" class="page hidden"><div class="card"><h2>Community posts</h2><textarea id="postText" class="field" rows="3" maxlength="600" placeholder="Share something…"></textarea><input id="postImage" class="field" type="file" accept="image/*"><button onclick="publishPost()">Publish post</button></div><div class="card"><h2>Latest posts</h2><div id="posts"></div></div></section>
+<section id="messages" class="page hidden"><div class="card"><h2>Messages</h2><div id="limitStatus" class="notice"></div><div id="conversationList"></div></div><div id="activeChat" class="card hidden"><div class="profile-line"><img id="chatAvatar" class="avatar" alt=""><div><strong id="chatName">Chat</strong><div id="chatCountry" class="muted"></div></div><button class="secondary small" style="margin-left:auto" onclick="closeChat()">Back</button></div><div id="chatbox" class="chatbox"></div><div id="limitReached" class="notice hidden">You have reached your free message limit. Subscribe to StoryVerse Love VIP to continue chatting. <button style="margin-top:8px" onclick="openPage('vip')">View VIP plans</button></div><div class="row"><input id="messageInput" class="field" placeholder="Write a message…" onkeydown="if(event.key==='Enter')sendMessage()"><button onclick="sendMessage()">Send</button></div></div></section>
+<section id="vip" class="page hidden"><div class="card"><h2>⭐ VIP Membership</h2><p class="muted">Choose a plan. Your payment request is sent to the StoryVerse Love administrator. VIP is activated only after admin approval.</p><div class="plans"><div class="plan"><strong>7 Days</strong>₦1,000<button onclick="choosePlan('7 Days',1000)">Choose</button></div><div class="plan"><strong>14 Days</strong>₦1,500<button onclick="choosePlan('14 Days',1500)">Choose</button></div><div class="plan"><strong>30 Days</strong>₦3,000<button onclick="choosePlan('30 Days',3000)">Choose</button></div><div class="plan"><strong>90 Days</strong>₦7,000<button onclick="choosePlan('90 Days',7000)">Choose</button></div></div><div id="paymentForm" class="hidden" style="margin-top:15px"><h3 id="planTitle">Selected plan</h3><label class="muted">Payment instructions</label><div id="paymentDetails" class="notice">Contact the administrator for the confirmed payment destination.</div><label class="muted">Payment method</label><select id="payMethod" class="field"><option>Bank transfer</option><option>OPay</option><option>MoMo PSB</option><option>Other</option></select><input id="payReference" class="field" placeholder="Sender name / transaction reference"><label class="muted">Upload payment receipt (image)</label><input id="payProof" type="file" class="field" accept="image/*"><button style="width:100%" onclick="submitPayment()">Send payment to admin for review</button><div id="payStatus" class="muted"></div></div><div id="mySubscription" class="notice"></div></div></section>
 
+<section id="live" class="page hidden">
+ <div class="card hero">
+  <h1>🔴 StoryVerse Love Live</h1>
+  <p class="muted">Go live, meet viewers, chat together, send virtual gifts and invite members onto your stage.</p>
+  <input id="liveTitle" class="field" maxlength="70" placeholder="What is your live about?">
+  <button style="width:100%" onclick="startLoveLive()">Start a live video</button>
+  <p class="muted">Camera and microphone permission will be requested. LiveKit server setup is required.</p>
+ </div>
+ <div class="card"><h2>Live now <span class="live-pill">LIVE</span></h2><div id="liveList" class="muted">Loading live rooms…</div></div>
+
+ <div id="adminLivePanel" class="card hidden">
+  <h2>👑 Admin Live Control</h2>
+  <p class="muted">Manage active StoryVerse Love broadcasts. Admin access must also be enforced by Firebase rules and server functions.</p>
+  <div id="adminLiveRooms">Loading live rooms…</div>
+ </div>
+
+ <div id="liveStage" class="card hidden">
+  <div class="row" style="justify-content:space-between"><h2 id="liveRoomTitle">Live room</h2><span id="liveViewerCount" class="live-pill">0 connected</span></div>
+  <div id="liveVideoGrid" class="live-grid"><div class="live-tile" id="localLiveTile">📹 Camera preview<span class="tile-label">You</span></div></div>
+  <div class="live-controls">
+   <button class="secondary" onclick="toggleLiveMic()">🎙️ Mic</button>
+   <button class="secondary" onclick="toggleLiveCamera()">📷 Camera</button>
+   <button class="danger" onclick="leaveLoveLive()">Leave live</button>
+   <button id="endLiveButton" class="danger hidden" onclick="endLoveLive()">End live</button>
+  </div>
+  <div id="stageRequestsBox" class="notice hidden"><strong>Requests to join your stage</strong><div id="stageRequests"></div></div>
+  <div id="liveStageStatus" class="notice hidden"></div>
+  <div class="live-controls"><button class="secondary" onclick="requestLiveStage()">🙋 Request to join stage</button><button class="secondary" onclick="joinLiveStage()">🎤 Join stage (after approval)</button></div>
+  <div class="live-chat" id="liveChat"></div>
+  <div class="row"><input id="liveChatInput" class="field" placeholder="Say something…" onkeydown="if(event.key==='Enter')sendLiveChat()"><button onclick="sendLiveChat()">Send</button></div>
+  <h3>🎁 Send a virtual gift</h3><p class="muted">Starter gifts are free visual reactions and have no cash value.</p>
+  <div class="live-controls">
+   <button class="secondary" onclick="sendLiveGift('❤️','Heart')">❤️ Heart</button>
+   <button class="secondary" onclick="sendLiveGift('🌹','Rose')">🌹 Rose</button>
+   <button class="secondary" onclick="sendLiveGift('💎','Diamond')">💎 Diamond</button>
+   <button class="secondary" onclick="sendLiveGift('🎉','Celebration')">🎉 Party</button>
+  </div>
+ </div>
+</section>
+
+<section id="profile" class="page hidden"><div class="card"><h2>My profile</h2><div id="myProfileView"></div><input id="photo" class="field" type="file" accept="image/*"><input id="editName" class="field" placeholder="Display name"><input id="editAge" class="field" type="number" min="18" placeholder="Age"><select id="editCountry" class="field"></select><textarea id="about" class="field" placeholder="About me"></textarea><button onclick="saveProfile()">Save profile</button></div></section>
+<section id="admin" class="page hidden"><div class="card"><h2>Administrator panel</h2><p class="muted">Only the configured administrator email can see and approve payment requests.</p><div id="adminPayments">Loading payment requests…</div></div></section>
+</main>
+<nav class="nav"><button class="active" data-page="discover" onclick="openPage('discover')"><span>🏠</span>Discover</button><button data-page="community" onclick="openPage('community')"><span>📝</span>Posts</button><button data-page="messages" onclick="openPage('messages')"><span>💬</span>Messages</button><button data-page="live" onclick="openPage('live')"><span>🔴</span>Live</button><button data-page="vip" onclick="openPage('vip')"><span>⭐</span>VIP</button><button data-page="profile" onclick="openPage('profile')"><span>👤</span>Profile</button><button id="adminNav" class="hidden" data-page="admin" onclick="openPage('admin')"><span>🛡️</span>Admin</button></nav>
+<div id="alertModal" class="modal hidden"><div><h2 id="alertTitle"></h2><p id="alertText" class="muted"></p><button style="width:100%" onclick="document.getElementById('alertModal').classList.add('hidden')">OK</button></div></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.min.js"></script>
 <script>
-
-// EMAIL/PASSWORD AUTHENTICATION
-// Firebase Console: Authentication > Sign-in method > enable Email/Password.
-const firebaseConfig = {
-  apiKey: "AIzaSyDNmnq1vHMm8C44dQ6ymu0Ock7iRM6uMLY",
-  authDomain: "stroyverse-dating-website.firebaseapp.com",
-  projectId: "stroyverse-dating-website",
-  storageBucket: "stroyverse-dating-website.firebasestorage.app",
-  messagingSenderId: "296312351082",
-  appId: "1:296312351082:web:0c873eb7941d35f3be5d13",
-  measurementId: "G-VDFK7RSPGY"
-};
-
-let firebaseReady = false;
-let database = null;
-let authMode = 'register';
-const countryCodes = ['AD', 'AE', 'AF', 'AG', 'AI', 'AL', 'AM', 'AO', 'AQ', 'AR', 'AS', 'AT', 'AU', 'AW', 'AX', 'AZ', 'BA', 'BB', 'BD', 'BE', 'BF', 'BG', 'BH', 'BI', 'BJ', 'BL', 'BM', 'BN', 'BO', 'BQ', 'BR', 'BS', 'BT', 'BV', 'BW', 'BY', 'BZ', 'CA', 'CC', 'CD', 'CF', 'CG', 'CH', 'CI', 'CK', 'CL', 'CM', 'CN', 'CO', 'CR', 'CU', 'CV', 'CW', 'CX', 'CY', 'CZ', 'DE', 'DJ', 'DK', 'DM', 'DO', 'DZ', 'EC', 'EE', 'EG', 'EH', 'ER', 'ES', 'ET', 'FI', 'FJ', 'FK', 'FM', 'FO', 'FR', 'GA', 'GB', 'GD', 'GE', 'GF', 'GG', 'GH', 'GI', 'GL', 'GM', 'GN', 'GP', 'GQ', 'GR', 'GS', 'GT', 'GU', 'GW', 'GY', 'HK', 'HM', 'HN', 'HR', 'HT', 'HU', 'ID', 'IE', 'IL', 'IM', 'IN', 'IO', 'IQ', 'IR', 'IS', 'IT', 'JE', 'JM', 'JO', 'JP', 'KE', 'KG', 'KH', 'KI', 'KM', 'KN', 'KP', 'KR', 'KW', 'KY', 'KZ', 'LA', 'LB', 'LC', 'LI', 'LK', 'LR', 'LS', 'LT', 'LU', 'LV', 'LY', 'MA', 'MC', 'MD', 'ME', 'MF', 'MG', 'MH', 'MK', 'ML', 'MM', 'MN', 'MO', 'MP', 'MQ', 'MR', 'MS', 'MT', 'MU', 'MV', 'MW', 'MX', 'MY', 'MZ', 'NA', 'NC', 'NE', 'NF', 'NG', 'NI', 'NL', 'NO', 'NP', 'NR', 'NU', 'NZ', 'OM', 'PA', 'PE', 'PF', 'PG', 'PH', 'PK', 'PL', 'PM', 'PN', 'PR', 'PS', 'PT', 'PW', 'PY', 'QA', 'RE', 'RO', 'RS', 'RU', 'RW', 'SA', 'SB', 'SC', 'SD', 'SE', 'SG', 'SH', 'SI', 'SJ', 'SK', 'SL', 'SM', 'SN', 'SO', 'SR', 'SS', 'ST', 'SV', 'SX', 'SY', 'SZ', 'TC', 'TD', 'TF', 'TG', 'TH', 'TJ', 'TK', 'TL', 'TM', 'TN', 'TO', 'TR', 'TT', 'TV', 'TW', 'TZ', 'UA', 'UG', 'UM', 'US', 'UY', 'UZ', 'VA', 'VC', 'VE', 'VG', 'VI', 'VN', 'VU', 'WF', 'WS', 'YE', 'YT', 'ZA', 'ZM', 'ZW'];
-const regionNames = new Intl.DisplayNames(['en'], {type:'region'});
-const countries = countryCodes.map(code => [code, regionNames.of(code)]).filter(c => c[1] && c[1] !== c[0]).sort((a,b)=>a[1].localeCompare(b[1]));
-countries.unshift(['OTHER','Other / Not listed']);
-function flagFor(code) {
-  if (!code || code === 'OTHER') return '🌍';
-  return String.fromCodePoint(...code.toUpperCase().split('').map(c => 127397 + c.charCodeAt(0)));
-}
-function fillCountrySelect(id, selected='NG') {
-  const el = document.getElementById(id);
-  if (!el) return;
-  el.innerHTML = countries.map(([code,name]) => `<option value="${code}" ${code===selected?'selected':''}>${flagFor(code)} ${name}</option>`).join('');
-}
-fillCountrySelect('regCountry');
-fillCountrySelect('profileCountry');
-
-try {
-  if (!firebaseConfig.apiKey || firebaseConfig.apiKey.startsWith('PASTE_')) {
-    document.getElementById('regStatus').textContent = 'Firebase setup required. Add your web app configuration.';
-  } else {
-    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-    firebaseReady = true;
-    database = firebase.database();
-  }
-} catch (e) {
-  document.getElementById('regStatus').textContent = 'Firebase setup error: ' + e.message;
-}
-
-function setAuthMode(mode) {
-  authMode = mode;
-  const registering = mode === 'register';
-  document.getElementById('registerFields').classList.toggle('hidden', !registering);
-  document.getElementById('emailAuthBtn').textContent = registering ? 'Create account' : 'Log in';
-  document.getElementById('registerTab').className = registering ? 'primary' : 'outline';
-  document.getElementById('loginTab').className = registering ? 'outline' : 'primary';
-  document.getElementById('forgotPasswordBtn').classList.toggle('hidden', registering);
-  document.getElementById('regStatus').textContent = '';
-}
-async function submitEmailAuth() {
-  const status = document.getElementById('regStatus');
-  const email = document.getElementById('regEmail').value.trim();
-  const password = document.getElementById('regPassword').value;
-  if (!firebaseReady) { status.textContent = 'Firebase is not connected. Check your Firebase project configuration.'; return; }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { status.textContent = 'Enter a valid email address.'; return; }
-  if (password.length < 6) { status.textContent = 'Password must contain at least 6 characters.'; return; }
-  try {
-    if (authMode === 'register') {
-      const name = document.getElementById('regName').value.trim();
-      const age = Number(document.getElementById('regAge').value);
-      const countryCode = document.getElementById('regCountry').value;
-      if (!name || age < 18 || age > 120) { status.textContent = 'Enter your name and a valid age (18+).'; return; }
-      const credential = await firebase.auth().createUserWithEmailAndPassword(email, password);
-      await credential.user.updateProfile({ displayName: name });
-      const profile = { uid: credential.user.uid, displayName: name, age, email, countryCode, countryName: countries.find(c=>c[0]===countryCode)?.[1] || 'Other / Not listed', countryFlag: flagFor(countryCode), about: '', createdAt: new Date().toISOString() };
-      localStorage.setItem('storyverseLoveProfile', JSON.stringify(profile));
-      showSignedIn(profile);
-      status.textContent = 'Account created successfully.';
-    } else {
-      const credential = await firebase.auth().signInWithEmailAndPassword(email, password);
-      const saved = JSON.parse(localStorage.getItem('storyverseLoveProfile') || 'null');
-      showSignedIn(saved || { displayName: credential.user.displayName || 'Member', email });
-    }
-  } catch (err) {
-    status.textContent = friendlyAuthError(err);
-  }
-}
-async function resetPassword() {
-  const email = document.getElementById('regEmail').value.trim();
-  const status = document.getElementById('regStatus');
-  if (!firebaseReady) { status.textContent = 'Firebase is not connected.'; return; }
-  if (!email) { status.textContent = 'Enter your email address first.'; return; }
-  try {
-    await firebase.auth().sendPasswordResetEmail(email);
-    status.textContent = 'Password reset email sent. Check your inbox.';
-  } catch (err) { status.textContent = friendlyAuthError(err); }
-}
-function friendlyAuthError(err) {
-  const messages = {
-    'auth/email-already-in-use':'This email already has an account. Please log in.',
-    'auth/invalid-email':'The email address is not valid.',
-    'auth/weak-password':'Choose a stronger password (at least 6 characters).',
-    'auth/user-not-found':'No account was found for this email.',
-    'auth/wrong-password':'Incorrect email or password.',
-    'auth/invalid-credential':'Incorrect email or password.',
-    'auth/too-many-requests':'Too many attempts. Please wait and try again.'
-  };
-  return messages[err.code] || ('Could not complete the request: ' + (err.message || 'Please try again.'));
-}
-function showSignedIn(profile) {
-  document.getElementById('registrationGate').style.display = 'none';
-  if (profile) {
-    if (profile.displayName) document.getElementById('displayName').value = profile.displayName;
-    if (profile.age) document.getElementById('age').value = profile.age;
-    if (profile.countryCode) document.getElementById('profileCountry').value = profile.countryCode;
-    if (profile.photo) { currentProfilePhoto=profile.photo; document.getElementById('profilePhotoPreview').innerHTML=`<img class="profile-photo-round" src="${profile.photo}" alt="Profile photo">`; }
-    if (profile.about) document.getElementById('aboutMe').value = profile.about;
-    if (profile.countryCode) {
-      const badge = `${flagFor(profile.countryCode)} ${profile.countryName || 'Country not set'}`;
-      document.getElementById('profilePreview').innerHTML = `<span class="account-country-badge">${badge}</span>`;
-    }
-  }
-}
-firebase.auth().onAuthStateChanged(user => {
-  if (user) {
-    const saved = JSON.parse(localStorage.getItem('storyverseLoveProfile') || 'null');
-    showSignedIn(saved || { displayName: user.displayName || 'Member' });
-    if(database) listenForIncomingCalls(user);
-  }
-});
+/* IMPORTANT: replace ADMIN_EMAIL with the actual owner email before deployment.
+   Add confirmed payment destination details below. Never rely on browser-only admin checks:
+   enforce admin permissions in Firebase Realtime Database and Storage security rules. */
+const ADMIN_EMAIL='REPLACE_WITH_YOUR_ADMIN_EMAIL';
+const PAYMENT_INSTRUCTIONS='The administrator will provide the confirmed payment account details here. Do not transfer until the beneficiary name and account details have been confirmed.';
+const firebaseConfig={apiKey:"AIzaSyDNmnq1vHMm8C44dQ6ymu0Ock7iRM6uMLY",authDomain:"stroyverse-dating-website.firebaseapp.com",databaseURL:"https://stroyverse-dating-website-default-rtdb.firebaseio.com",projectId:"stroyverse-dating-website",storageBucket:"stroyverse-dating-website.firebasestorage.app",messagingSenderId:"296312351082",appId:"1:296312351082:web:0c873eb7941d35f3be5d13"};
+let db,auth,storage,user=null,me={},selectedPlan=null,activeUid=null,chatListener=null,chatCount=0,vipActive=false;
+const FREE_LIMIT=10;
+const codes=['NG','GH','US','GB','CA','ZA','KE','CM','IN','AU','DE','FR','BR','PH'];
+const names=new Intl.DisplayNames(['en'],{type:'region'});
+function flag(c){return c&&c.length===2?String.fromCodePoint(...c.split('').map(x=>127397+x.charCodeAt(0))):'🌍'}
+function fillCountries(id){document.getElementById(id).innerHTML=codes.map(c=>`<option value="${c}">${flag(c)} ${names.of(c)}</option>`).join('')+'<option value="OTHER">🌍 Other</option>';document.getElementById(id).value='NG'}
+fillCountries('country');fillCountries('editCountry');
+try{firebase.initializeApp(firebaseConfig);auth=firebase.auth();db=firebase.database();storage=firebase.storage()}catch(e){document.getElementById('authStatus').textContent='Firebase setup error: '+e.message}
+function msg(t,m){document.getElementById('alertTitle').textContent=t;document.getElementById('alertText').textContent=m;document.getElementById('alertModal').classList.remove('hidden')}
+let authMode='register';function authFields(){let r=authMode==='register';document.getElementById('newFields').classList.toggle('hidden',!r);document.getElementById('authButton').textContent=r?'Create account':'Log in';document.getElementById('regTab').className=r?'':'secondary';document.getElementById('logTab').className=r?'secondary':''}
+async function authenticate(){let email=document.getElementById('email').value.trim(),pw=document.getElementById('password').value,status=document.getElementById('authStatus');try{if(authMode==='register'){let name=document.getElementById('name').value.trim(),age=Number(document.getElementById('age').value),country=document.getElementById('country').value;if(!name||age<18||age>120)throw Error('Registration is for adults aged 18 and above. Enter your name and valid age.');let c=await auth.createUserWithEmailAndPassword(email,pw);await c.user.updateProfile({displayName:name});await db.ref('svLoveUsers/'+c.user.uid).set({uid:c.user.uid,name,age,country,countryName:names.of(country)||'Other',about:'',createdAt:Date.now()})}else await auth.signInWithEmailAndPassword(email,pw)}catch(e){status.textContent=e.message}}
+async function forgotPassword(){let email=document.getElementById('email').value.trim();if(!email)return msg('Email required','Enter your email first.');try{await auth.sendPasswordResetEmail(email);msg('Email sent','Check your inbox for the password reset link.')}catch(e){msg('Could not send',e.message)}}
+auth.onAuthStateChanged(async u=>{user=u;if(!u){document.getElementById('authGate').classList.remove('hidden');return}try{let s=await db.ref('svLoveUsers/'+u.uid).once('value');me=s.val()||{uid:u.uid,name:u.displayName||'Member',country:'NG',countryName:'Nigeria'};if(!s.exists())await db.ref('svLoveUsers/'+u.uid).set(me);document.getElementById('authGate').classList.add('hidden');document.getElementById('adminNav').classList.toggle('hidden',u.email!==ADMIN_EMAIL);loadProfile();loadMembers();loadPosts();loadConversations();watchSubscription();if(u.email===ADMIN_EMAIL)loadAdminPayments()}catch(e){msg('Database access error',e.message)}});
+function openPage(id){document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));if(id==='messages')loadConversations();if(id==='admin'&&user?.email===ADMIN_EMAIL)loadAdminPayments();window.scrollTo(0,0)}
+function logout(){auth.signOut()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function countryTag(p){return `<span class="country">${flag(p.country||'')} ${esc(p.countryName||'')}</span>`}
+function loadMembers(){db.ref('svLoveUsers').limitToLast(80).on('value',snap=>{let box=document.getElementById('memberList'),items=[];snap.forEach(c=>{let p=c.val();if(p.uid!==user.uid)items.push(p)});box.innerHTML=items.length?items.reverse().map(p=>`<button class="conversation" onclick="openChat('${esc(p.uid)}')"><img class="avatar" src="${p.photoURL||''}" onerror="this.style.display='none'" alt=""><div style="text-align:left"><strong>${esc(p.name||'Member')}</strong>${countryTag(p)}<small>${esc(p.about||'StoryVerse Love member')}</small></div><span style="margin-left:auto;color:var(--pink)">Chat ›</span></button>`).join(''):'No other members yet. Invite people to join StoryVerse Love.'})}
+async function saveProfile(){let name=document.getElementById('editName').value.trim(),age=Number(document.getElementById('editAge').value),country=document.getElementById('editCountry').value,about=document.getElementById('about').value.trim();if(!name||age<18) return msg('Check profile','Enter a display name and age of at least 18.');let photoURL=me.photoURL||'';let file=document.getElementById('photo').files[0];try{if(file){if(!file.type.startsWith('image/')||file.size>4*1024*1024)throw Error('Choose an image under 4MB.');let ref=storage.ref('svLoveProfiles/'+user.uid+'/avatar');await ref.put(file);photoURL=await ref.getDownloadURL()}me={...me,name,age,country,countryName:names.of(country)||'Other',about,photoURL};await db.ref('svLoveUsers/'+user.uid).update(me);loadProfile();msg('Profile saved','Your profile has been updated.')}catch(e){msg('Could not save profile',e.message)}}
+function loadProfile(){document.getElementById('editName').value=me.name||'';document.getElementById('editAge').value=me.age||'';document.getElementById('editCountry').value=me.country||'NG';document.getElementById('about').value=me.about||'';document.getElementById('myProfileView').innerHTML=`<div class="profile-line"><img class="avatar" src="${me.photoURL||''}" onerror="this.style.display='none'"><div><strong>${esc(me.name)}</strong>${countryTag(me)}<div class="muted">${esc(me.about||'')}</div></div></div>`}
+async function publishPost(){let text=document.getElementById('postText').value.trim(),file=document.getElementById('postImage').files[0];if(!text&&!file)return msg('Empty post','Write something or add a photo.');try{let image='';if(file){if(!file.type.startsWith('image/')||file.size>5*1024*1024)throw Error('Choose an image under 5MB.');let r=storage.ref('svLovePosts/'+user.uid+'/'+Date.now()+'_'+file.name);await r.put(file);image=await r.getDownloadURL()}let ref=db.ref('svLovePosts').push();await ref.set({id:ref.key,uid:user.uid,name:me.name,country:me.country,countryName:me.countryName,photoURL:me.photoURL||'',text,image,createdAt:Date.now()});document.getElementById('postText').value='';document.getElementById('postImage').value='';msg('Posted','Your post has been shared with the community.')}catch(e){msg('Post failed',e.message)}}
+function loadPosts(){db.ref('svLovePosts').limitToLast(40).on('value',snap=>{let a=[];snap.forEach(c=>a.push(c.val()));a.reverse();document.getElementById('posts').innerHTML=a.length?a.map(p=>`<article class="post"><div class="post-head"><img class="avatar" src="${p.photoURL||''}" onerror="this.style.display='none'"><div><strong>${esc(p.name)}</strong>${countryTag(p)}<div class="muted">${new Date(p.createdAt||Date.now()).toLocaleString()}</div></div></div>${p.text?`<div class="post-text">${esc(p.text)}</div>`:''}${p.image?`<img class="feed-photo" src="${p.image}" alt="Post image">`:''}</article>`).join(''):'No community posts yet.'})}
+function watchSubscription(){db.ref('svLoveSubscriptions/'+user.uid).on('value',s=>{let v=s.val();vipActive=!!(v&&v.status==='active'&&v.expiresAt>Date.now());document.getElementById('mySubscription').textContent=vipActive?'VIP active until '+new Date(v.expiresAt).toLocaleDateString():'No active VIP subscription. Your free allowance is 10 messages.';updateLimitText()})}
+function choosePlan(duration,amount){selectedPlan={duration,amount};document.getElementById('planTitle').textContent=duration+' — ₦'+amount.toLocaleString();document.getElementById('paymentDetails').textContent=PAYMENT_INSTRUCTIONS;document.getElementById('paymentForm').classList.remove('hidden')}
+async function submitPayment(){let file=document.getElementById('payProof').files[0];if(!selectedPlan)return msg('Choose a plan','Select a VIP plan first.');if(!file||!file.type.startsWith('image/')||file.size>5*1024*1024)return msg('Receipt required','Upload a valid payment receipt image under 5MB.');try{let requestRef=db.ref('svLovePaymentRequests').push(),path='svLovePaymentProofs/'+user.uid+'/'+requestRef.key;await storage.ref(path).put(file);let proofURL=await storage.ref(path).getDownloadURL();let req={requestId:requestRef.key,uid:user.uid,email:user.email||'',memberName:me.name||'',plan:selectedPlan.duration,amount:selectedPlan.amount,method:document.getElementById('payMethod').value,reference:document.getElementById('payReference').value.trim(),proofURL,proofPath:path,status:'pending',submittedAt:Date.now()};await requestRef.set(req);document.getElementById('payStatus').textContent='Your payment request has been sent to the administrator. Your VIP access remains pending until approval.';msg('Sent to administrator','Your payment proof has been submitted for review. Do not submit another payment unless requested.')}catch(e){msg('Submission failed',e.message)}}
+function loadAdminPayments(){if(user?.email!==ADMIN_EMAIL)return;db.ref('svLovePaymentRequests').orderByChild('submittedAt').on('value',snap=>{let arr=[];snap.forEach(c=>arr.push(c.val()));arr.reverse();document.getElementById('adminPayments').innerHTML=arr.length?arr.map(r=>`<div class="admin-item"><strong>${esc(r.memberName)} — ${esc(r.plan)} (₦${Number(r.amount).toLocaleString()})</strong><p class="muted">${esc(r.email)}<br>${esc(r.method)} · ${esc(r.reference||'No reference')}<br>Status: ${esc(r.status)}</p><img src="${r.proofURL}" alt="Payment proof"><div class="row"><button onclick="reviewPayment('${r.requestId}','approve',${r.uid?JSON.stringify(r.uid):'null'},'${esc(r.plan)}')">Approve</button><button class="secondary" onclick="reviewPayment('${r.requestId}','reject')">Reject</button></div></div>`).join(''):'No payment requests received yet.'})}
+async function reviewPayment(id,decision,uid,plan){if(user?.email!==ADMIN_EMAIL)return msg('Not allowed','Administrator only.');try{let ref=db.ref('svLovePaymentRequests/'+id),snap=await ref.once('value'),r=snap.val();if(!r)return;if(decision==='approve'){let days=parseInt(r.plan,10)||7;let old=(await db.ref('svLoveSubscriptions/'+r.uid).once('value')).val();let start=Math.max(Date.now(),old?.expiresAt||0);await db.ref('svLoveSubscriptions/'+r.uid).set({status:'active',plan:r.plan,approvedAt:Date.now(),expiresAt:start+days*86400000,lastPaymentRequest:id});await ref.update({status:'approved',reviewedAt:Date.now(),reviewedBy:user.uid})}else await ref.update({status:'rejected',reviewedAt:Date.now(),reviewedBy:user.uid});msg('Updated','Payment request status changed to '+decision+'.')}catch(e){msg('Review failed',e.message)}}
+function updateLimitText(){let n=chatCount;document.getElementById('limitStatus').textContent=vipActive?'VIP active: unlimited messaging during your subscription.':`Free messages used in this account: ${n}/${FREE_LIMIT}. Subscribe when you reach the limit.`}
+function loadConversations(){if(!user)return;db.ref('svLoveChats').once('value').then(s=>{let chats=[];s.forEach(c=>{let v=c.val();if(v.members&&v.members[user.uid]){let other=Object.keys(v.members).find(x=>x!==user.uid);if(other)chats.push({id:c.key,other,last:v.lastMessage||'Start chatting'})}});document.getElementById('conversationList').innerHTML=chats.length?chats.map(c=>`<button class="conversation" onclick="openChat('${c.other}')"><span class="avatar">💬</span><div style="text-align:left"><strong>Conversation</strong><small>${esc(c.last)}</small></div></button>`).join(''):'<p class="muted">No conversations yet. Open Discover and choose a member to start chatting.</p>'})}
+function chatId(a,b){return [a,b].sort().join('_')}
+async function openChat(uid){if(uid===user.uid)return;activeUid=uid;let p=(await db.ref('svLoveUsers/'+uid).once('value')).val()||{name:'Member'};document.getElementById('chatName').textContent=p.name||'Member';document.getElementById('chatCountry').innerHTML=`${flag(p.country)} ${esc(p.countryName||'')}`;document.getElementById('chatAvatar').src=p.photoURL||'';document.getElementById('activeChat').classList.remove('hidden');let id=chatId(user.uid,uid),ref=db.ref('svLoveChats/'+id);await ref.child('members').update({[user.uid]:true,[uid]:true});if(chatListener)chatListener.off();chatListener=ref.child('messages').limitToLast(100);chatListener.on('value',s=>{let a=[];s.forEach(c=>a.push(c.val()));document.getElementById('chatbox').innerHTML=a.map(m=>`<div class="bubble ${m.uid===user.uid?'me':''}">${esc(m.text)}<small>${m.uid===user.uid?'You':'Member'} · ${new Date(m.createdAt).toLocaleTimeString()}</small></div>`).join('');document.getElementById('chatbox').scrollTop=99999});chatCount=(await db.ref('svLoveMessageCounts/'+user.uid).once('value')).val()||0;updateLimitText();checkLimitNotice()}
+function closeChat(){document.getElementById('activeChat').classList.add('hidden');if(chatListener){chatListener.off();chatListener=null}activeUid=null;loadConversations()}
+function checkLimitNotice(){let blocked=!vipActive&&chatCount>=FREE_LIMIT;document.getElementById('limitReached').classList.toggle('hidden',!blocked);document.getElementById('messageInput').disabled=blocked;document.querySelector('#activeChat .row button').disabled=blocked}
+async function sendMessage(){let input=document.getElementById('messageInput'),text=input.value.trim();if(!text||!activeUid)return;if(!vipActive&&chatCount>=FREE_LIMIT){checkLimitNotice();return}try{let id=chatId(user.uid,activeUid),ref=db.ref('svLoveChats/'+id);await ref.child('messages').push({uid:user.uid,text,createdAt:Date.now()});await ref.update({lastMessage:text,lastAt:Date.now()});if(!vipActive){chatCount++;await db.ref('svLoveMessageCounts/'+user.uid).set(chatCount)}input.value='';updateLimitText();checkLimitNotice()}catch(e){msg('Message not sent',e.message)}}
 
 
-let currentPostPhoto = '', currentProfilePhoto = '';
-function previewProfilePhoto(event) {
-  const file = event.target.files && event.target.files[0];
-  if (!file) return;
-  if (!file.type.startsWith('image/')) { popup('Invalid file','Please select an image.'); return; }
-  if (file.size > 4 * 1024 * 1024) { popup('Image too large','Choose a profile image under 4MB.'); event.target.value=''; return; }
-  const reader = new FileReader();
-  reader.onload = () => {
-    currentProfilePhoto = reader.result;
-    document.getElementById('profilePhotoPreview').innerHTML = `<img class="profile-photo-round" src="${currentProfilePhoto}" alt="Profile photo preview">`;
-  };
-  reader.readAsDataURL(file);
+// Admin-only live-room controls. Set this to the exact administrator login email.
+const STORYVERSE_LOVE_ADMIN_EMAIL = "REPLACE_WITH_YOUR_ADMIN_EMAIL";
+function isStoryVerseLoveAdmin(){
+  return !!(user && user.email &&
+    STORYVERSE_LOVE_ADMIN_EMAIL !== "REPLACE_WITH_YOUR_ADMIN_EMAIL" &&
+    user.email.toLowerCase() === STORYVERSE_LOVE_ADMIN_EMAIL.toLowerCase());
 }
-function previewPostPhoto(event) {
-  const file = event.target.files && event.target.files[0];
-  if (!file) { currentPostPhoto=''; return; }
-  if (!file.type.startsWith('image/')) { popup('Invalid file','Please select an image.'); return; }
-  if (file.size > 4 * 1024 * 1024) { popup('Image too large','Choose a post image under 4MB.'); event.target.value=''; return; }
-  const reader = new FileReader();
-  reader.onload = () => {
-    currentPostPhoto = reader.result;
-    document.getElementById('postPhotoPreview').innerHTML = `<img class="post-photo" src="${currentPostPhoto}" alt="Post image preview">`;
-  };
-  reader.readAsDataURL(file);
+function initAdminLivePanel(){
+  const panel=document.getElementById('adminLivePanel');
+  if(!panel)return;
+  panel.classList.toggle('hidden',!isStoryVerseLoveAdmin());
+  if(!isStoryVerseLoveAdmin())return;
+  db.ref('svLoveLives').orderByChild('status').equalTo('live').on('value',snap=>{
+    const rooms=[];
+    snap.forEach(c=>rooms.push({...c.val(),_key:c.key}));
+    const target=document.getElementById('adminLiveRooms');
+    if(!rooms.length){target.textContent='There are no active live rooms.';return;}
+    target.innerHTML=rooms.map(r=>{
+      const rid=String(r._key).replace(/[^A-Za-z0-9_-]/g,'');
+      return `<div class="admin-item">
+       <strong>🔴 ${esc(r.title||'Live room')}</strong>
+       <p class="muted">Host: ${esc(r.hostName||'Member')} · Host UID: ${esc(r.hostUid||'')}</p>
+       <div class="live-controls">
+        <button onclick="adminOpenLive('${rid}')">Open room</button>
+        <button class="danger" onclick="adminEndLive('${rid}')">End broadcast</button>
+       </div>
+       <div id="adminGuests_${rid}" class="muted"></div>
+      </div>`;
+    }).join('');
+    rooms.forEach(r=>watchAdminLiveGuests(r._key));
+  });
 }
-function publishPost() {
-  const textValue = document.getElementById('postText').value.trim();
-  if (!textValue && !currentPostPhoto) { popup('Empty post','Write something or choose a photo before publishing.'); return; }
-  const profile = JSON.parse(localStorage.getItem('storyverseLoveProfile') || '{}');
-  const item = {
-    name: profile.displayName || document.getElementById('displayName').value.trim() || 'StoryVerse Member',
-    countryName: profile.countryName || 'Nigeria',
-    countryFlag: profile.countryFlag || '🇳🇬',
-    photo: profile.photo || currentProfilePhoto || '',
-    text: textValue,
-    image: currentPostPhoto,
-    createdAt: new Date().toLocaleString()
-  };
-  const posts = JSON.parse(localStorage.getItem('storyverseLovePosts') || '[]');
-  posts.unshift(item);
-  localStorage.setItem('storyverseLovePosts', JSON.stringify(posts.slice(0,30)));
-  document.getElementById('postText').value='';
-  document.getElementById('postPhoto').value='';
-  document.getElementById('postPhotoPreview').innerHTML='';
-  currentPostPhoto='';
-  // Local prototype inboxes. Connect Firestore + an authenticated admin inbox for cross-device staff replies.
-function getNotifications(){return JSON.parse(localStorage.getItem('svLoveNotifications')||'[{"title":"Welcome to StoryVerse Love","body":"Your account space is ready. Complete your profile and explore safely.","time":"Just now","read":false}]');}
-function addNotification(title,body){const items=getNotifications();items.unshift({title,body,time:new Date().toLocaleString(),read:false});localStorage.setItem('svLoveNotifications',JSON.stringify(items.slice(0,50)));renderNotifications();}
-function renderNotifications(){const box=document.getElementById('notificationList');if(!box)return;const items=getNotifications();const unread=items.filter(x=>!x.read).length;const badge=document.getElementById('notificationBadge');if(badge){badge.textContent=unread;badge.style.display=unread?'inline-block':'none';}box.innerHTML=items.length?items.map((n,i)=>`<article class="panel" style="padding:13px;margin:10px 0;border-left:4px solid ${n.read?'#eee':'var(--pink)'}"><strong>${escapeHTML(n.title)}</strong><p class="muted" style="margin:6px 0">${escapeHTML(n.body)}</p><small class="muted">${escapeHTML(n.time||'')}</small>${!n.read?` <span class="country-badge">NEW</span>`:''}</article>`).join(''):'<p class="muted">You have no notifications yet.</p>';}
-function markNotificationsRead(){const items=getNotifications().map(n=>({...n,read:true}));localStorage.setItem('svLoveNotifications',JSON.stringify(items));renderNotifications();}
-function getSupportMessages(){return JSON.parse(localStorage.getItem('svLoveSupportMessages')||'[]');}
-function renderSupportMessages(){const box=document.getElementById('supportChatbox');if(!box)return;const msgs=getSupportMessages();box.innerHTML='<div class="bubble">Hello! Welcome to StoryVerse Love Support. How can we help you today? 👋</div>'+msgs.map(m=>`<div class="bubble ${m.from==='you'?'me':''}"><strong>${m.from==='you'?'You':'Support team'}</strong><br>${escapeHTML(m.text)}<br><small class="muted">${escapeHTML(m.time)}</small></div>`).join('');box.scrollTop=box.scrollHeight;}
-function sendSupportMessage(){const input=document.getElementById('supportInput');const text=input.value.trim();if(!text)return;const msgs=getSupportMessages();msgs.push({from:'you',topic:document.getElementById('supportTopic').value,text,time:new Date().toLocaleString(),status:'Waiting for support'});localStorage.setItem('svLoveSupportMessages',JSON.stringify(msgs));input.value='';renderSupportMessages();addNotification('Support message saved','Your message is stored in this browser demo. It has not been delivered to a support agent.');document.getElementById('supportStatus').textContent='Saved locally for this demo only. To receive an actual staff reply, the website owner must connect a secure support inbox and backend.';}
-function refreshSupportChat(){renderSupportMessages();popup('Support inbox refreshed','This demo can display messages saved in this browser. Replies from staff require the live support backend and admin inbox.');}
-renderNotifications();
-renderSupportMessages();
+function adminOpenLive(roomId){joinLoveLive(roomId)}
+async function adminEndLive(roomId){
+  if(!isStoryVerseLoveAdmin())return msg('Not allowed','Admin access required.');
+  if(!confirm('End this live broadcast for everyone?'))return;
+  try{
+    await db.ref('svLoveLives/'+roomId).update({
+      status:'ended',endedAt:firebase.database.ServerValue.TIMESTAMP,
+      endedByAdmin:user.uid
+    });
+    msg('Live ended','The room has been marked as ended.');
+  }catch(e){msg('Action failed',e.message)}
+}
+function watchAdminLiveGuests(roomId){
+  if(!isStoryVerseLoveAdmin())return;
+  const ref=db.ref('svLoveLives/'+roomId+'/stageMembers');
+  ref.on('value',snap=>{
+    const box=document.getElementById('adminGuests_'+roomId);
+    if(!box)return;
+    const guests=[];
+    snap.forEach(c=>{if(c.val()===true)guests.push(c.key)});
+    box.innerHTML=guests.length
+      ? '<p><strong>Approved stage members:</strong></p>'+guests.map(uid=>
+        `<div class="row"><span style="flex:1">${esc(uid)}</span><button class="secondary small" onclick="adminRemoveStageAccess('${roomId}','${uid}')">Remove stage access</button></div>`
+       ).join('')
+      : '<p>No approved stage members.</p>';
+  });
+}
+async function adminRemoveStageAccess(roomId,uid){
+  if(!isStoryVerseLoveAdmin())return msg('Not allowed','Admin access required.');
+  try{
+    await db.ref('svLoveLives/'+roomId+'/stageMembers/'+uid).remove();
+    msg('Stage access removed','The member will no longer receive a new publishing token.');
+  }catch(e){msg('Action failed',e.message)}
+}
 
-renderCommunityPosts();
-  popup('Post published','Your post has been added to this browser’s demo community feed.');
+// STORYVERSE LOVE LIVE — LiveKit media + Firebase room/chat/gift coordination.
+let liveRoom=null, liveRoomId=null, liveIsHost=false, liveDbRefs=[], liveMicOn=true, liveCameraOn=true;
+const liveFunctions = firebase.functions ? firebase.functions() : null;
+function liveMessage(text){const el=document.getElementById('liveStageStatus');el.textContent=text;el.classList.remove('hidden')}
+function clearLiveListeners(){liveDbRefs.forEach(r=>r.off());liveDbRefs=[]}
+function safeLiveId(s){return String(s||'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,100)}
+function liveTile(identity,label){
+ let id='live_'+safeLiveId(identity),el=document.getElementById(id);
+ if(!el){el=document.createElement('div');el.className='live-tile';el.id=id;el.innerHTML='<span class="tile-label"></span>';document.getElementById('liveVideoGrid').appendChild(el)}
+ el.querySelector('.tile-label').textContent=label||identity;return el;
 }
-function renderCommunityPosts() {
-  const feed = document.getElementById('communityFeed');
-  if (!feed) return;
-  const posts = JSON.parse(localStorage.getItem('storyverseLovePosts') || '[]');
-  feed.innerHTML = posts.length ? posts.map((post,i) => `
-   <article class="post-card">
-    <div class="post-head"><div class="post-avatar">${post.photo ? `<img src="${post.photo}" alt="">` : '❤️'}</div>
-     <div><strong>${escapeHTML(post.name)}</strong><br><span class="country-badge">${escapeHTML(post.countryFlag || '🌍')} ${escapeHTML(post.countryName || 'Country not set')}</span><div class="muted">${escapeHTML(post.createdAt || '')}</div></div>
-    </div>
-    ${post.text ? `<div class="post-body">${escapeHTML(post.text)}</div>` : ''}
-    ${post.image ? `<img class="post-photo" src="${post.image}" alt="Community post image">` : ''}
-    <div class="post-actions"><button onclick="likePost(${i})">❤️ Like</button><button onclick="commentOnPost(${i})">💬 Comment</button></div>
-    <div id="comments-${i}" class="muted"></div>
-   </article>`).join('') : '<div class="panel muted">No posts yet. Be the first to share something!</div>';
+function attachLiveTrack(track,participant){
+ const tile=liveTile(participant.identity,participant.name||participant.identity),media=track.attach();
+ media.style.width='100%';media.style.height='100%';media.style.objectFit='cover';tile.insertBefore(media,tile.firstChild);
 }
-function escapeHTML(value) {
-  return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function removeLiveParticipant(p){const el=document.getElementById('live_'+safeLiveId(p.identity));if(el)el.remove()}
+async function getLoveLiveToken(roomId){
+ if(!liveFunctions)throw new Error('Firebase Functions is not initialized.');
+ const result=await liveFunctions.httpsCallable('getLiveKitToken')({roomId});
+ if(!result.data?.serverUrl||!result.data?.token)throw new Error('LiveKit token service returned incomplete details.');
+ return result.data;
 }
-function likePost(index) { popup('Like ❤️','You liked this demo post. Likes will be shared between users after the database is connected.'); }
-function commentOnPost(index) {
-  const value = prompt('Write your comment:');
-  if (!value || !value.trim()) return;
-  const el = document.getElementById('comments-'+index);
-  if (el) el.textContent = 'Your comment: ' + value.trim() + ' · Demo only';
+async function connectLoveLive(roomId,isHost){
+ const data=await getLoveLiveToken(roomId);
+ if(!window.LivekitClient)throw new Error('LiveKit SDK did not load. Check your internet connection.');
+ const room=new LivekitClient.Room({adaptiveStream:true,dynacast:true});liveRoom=room;liveRoomId=roomId;liveIsHost=isHost;
+ room.on(LivekitClient.RoomEvent.TrackSubscribed,(track,pub,p)=>attachLiveTrack(track,p));
+ room.on(LivekitClient.RoomEvent.TrackUnsubscribed,t=>t.detach());
+ room.on(LivekitClient.RoomEvent.ParticipantDisconnected,removeLiveParticipant);
+ room.on(LivekitClient.RoomEvent.ParticipantConnected,updateLiveViewerCount);
+ room.on(LivekitClient.RoomEvent.ParticipantDisconnected,updateLiveViewerCount);
+ await room.connect(data.serverUrl,data.token);
+ if(data.role==='host'||data.role==='stage'){
+  await room.localParticipant.enableCameraAndMicrophone();
+  const tile=liveTile(user.uid,'You'+(isHost?' · Host':' · Guest'));
+  room.localParticipant.videoTrackPublications.forEach(p=>{if(p.track){const v=p.track.attach();v.style.width='100%';v.style.height='100%';v.style.objectFit='cover';tile.insertBefore(v,tile.firstChild)}});
+ }
+ document.getElementById('liveStage').classList.remove('hidden');
+ document.getElementById('endLiveButton').classList.toggle('hidden',!isHost);
+ document.getElementById('liveRoomTitle').textContent=(await db.ref('svLoveLives/'+roomId+'/title').once('value')).val()||'StoryVerse Love Live';
+ watchLiveChat(roomId);watchLiveGifts(roomId);watchStageRequests(roomId);updateLiveViewerCount();
 }
-// Local prototype inboxes. Connect Firestore + an authenticated admin inbox for cross-device staff replies.
-function getNotifications(){return JSON.parse(localStorage.getItem('svLoveNotifications')||'[{"title":"Welcome to StoryVerse Love","body":"Your account space is ready. Complete your profile and explore safely.","time":"Just now","read":false}]');}
-function addNotification(title,body){const items=getNotifications();items.unshift({title,body,time:new Date().toLocaleString(),read:false});localStorage.setItem('svLoveNotifications',JSON.stringify(items.slice(0,50)));renderNotifications();}
-function renderNotifications(){const box=document.getElementById('notificationList');if(!box)return;const items=getNotifications();const unread=items.filter(x=>!x.read).length;const badge=document.getElementById('notificationBadge');if(badge){badge.textContent=unread;badge.style.display=unread?'inline-block':'none';}box.innerHTML=items.length?items.map((n,i)=>`<article class="panel" style="padding:13px;margin:10px 0;border-left:4px solid ${n.read?'#eee':'var(--pink)'}"><strong>${escapeHTML(n.title)}</strong><p class="muted" style="margin:6px 0">${escapeHTML(n.body)}</p><small class="muted">${escapeHTML(n.time||'')}</small>${!n.read?` <span class="country-badge">NEW</span>`:''}</article>`).join(''):'<p class="muted">You have no notifications yet.</p>';}
-function markNotificationsRead(){const items=getNotifications().map(n=>({...n,read:true}));localStorage.setItem('svLoveNotifications',JSON.stringify(items));renderNotifications();}
-function getSupportMessages(){return JSON.parse(localStorage.getItem('svLoveSupportMessages')||'[]');}
-function renderSupportMessages(){const box=document.getElementById('supportChatbox');if(!box)return;const msgs=getSupportMessages();box.innerHTML='<div class="bubble">Hello! Welcome to StoryVerse Love Support. How can we help you today? 👋</div>'+msgs.map(m=>`<div class="bubble ${m.from==='you'?'me':''}"><strong>${m.from==='you'?'You':'Support team'}</strong><br>${escapeHTML(m.text)}<br><small class="muted">${escapeHTML(m.time)}</small></div>`).join('');box.scrollTop=box.scrollHeight;}
-function sendSupportMessage(){const input=document.getElementById('supportInput');const text=input.value.trim();if(!text)return;const msgs=getSupportMessages();msgs.push({from:'you',topic:document.getElementById('supportTopic').value,text,time:new Date().toLocaleString(),status:'Waiting for support'});localStorage.setItem('svLoveSupportMessages',JSON.stringify(msgs));input.value='';renderSupportMessages();addNotification('Support message saved','Your message is stored in this browser demo. It has not been delivered to a support agent.');document.getElementById('supportStatus').textContent='Saved locally for this demo only. To receive an actual staff reply, the website owner must connect a secure support inbox and backend.';}
-function refreshSupportChat(){renderSupportMessages();popup('Support inbox refreshed','This demo can display messages saved in this browser. Replies from staff require the live support backend and admin inbox.');}
-renderNotifications();
-renderSupportMessages();
+async function startLoveLive(){
+ if(!user)return msg('Sign in required','Please sign in first.');
+ const title=document.getElementById('liveTitle').value.trim()||'StoryVerse Love Live';
+ try{const ref=db.ref('svLoveLives').push();liveRoomId=ref.key;
+  await ref.set({roomId:ref.key,title,hostUid:user.uid,hostName:me.name||'Host',status:'live',createdAt:firebase.database.ServerValue.TIMESTAMP,stageMembers:{}});
+  await connectLoveLive(ref.key,true);msg('You are live','Your live room is open. Invite members to join.');
+ }catch(e){if(liveRoomId)await db.ref('svLoveLives/'+liveRoomId).remove().catch(()=>{});liveRoomId=null;msg('Could not start live',e.message)}
+}
+async function joinLoveLive(roomId){
+ try{const v=(await db.ref('svLoveLives/'+roomId).once('value')).val();if(!v||v.status!=='live')throw new Error('This live room has ended.');await connectLoveLive(roomId,false)}
+ catch(e){msg('Could not join live',e.message)}
+}
+async function leaveLoveLive(){
+ clearLiveListeners();if(liveRoom){await liveRoom.disconnect();liveRoom=null}
+ liveRoomId=null;liveIsHost=false;document.getElementById('liveStage').classList.add('hidden');
+ document.getElementById('liveVideoGrid').innerHTML='<div class="live-tile" id="localLiveTile">📹 Camera preview<span class="tile-label">You</span></div>';
+}
+async function endLoveLive(){
+ if(!liveIsHost||!liveRoomId)return;
+ await db.ref('svLoveLives/'+liveRoomId).update({status:'ended',endedAt:firebase.database.ServerValue.TIMESTAMP});
+ await leaveLoveLive();loadLiveRooms();initAdminLivePanel();
+}
+function loadLiveRooms(){
+ db.ref('svLoveLives').orderByChild('status').equalTo('live').on('value',snap=>{
+  let a=[];snap.forEach(c=>a.push(c.val()));a.sort((x,y)=>(y.createdAt||0)-(x.createdAt||0));
+  document.getElementById('liveList').innerHTML=a.length?a.map(v=>`<div class="admin-item"><strong>🔴 ${esc(v.title||'Live room')}</strong><p class="muted">Host: ${esc(v.hostName||'Member')}</p><button onclick="joinLoveLive('${v.roomId}')">Join live</button></div>`).join(''):'No one is live right now. Start a live and invite members!';
+ });
+}
+function updateLiveViewerCount(){if(liveRoom)document.getElementById('liveViewerCount').textContent=(liveRoom.remoteParticipants.size+(liveIsHost?1:0))+' connected'}
+function watchLiveChat(id){
+ const r=db.ref('svLoveLives/'+id+'/chat').limitToLast(60);liveDbRefs.push(r);
+ r.on('value',s=>{let a=[];s.forEach(c=>a.push(c.val()));document.getElementById('liveChat').innerHTML=a.map(m=>`<div class="live-chat-line"><strong>${esc(m.name||'Member')}:</strong> ${esc(m.text||'')}</div>`).join('');document.getElementById('liveChat').scrollTop=99999});
+}
+async function sendLiveChat(){const i=document.getElementById('liveChatInput'),t=i.value.trim();if(!t||!liveRoomId)return;try{await db.ref('svLoveLives/'+liveRoomId+'/chat').push({uid:user.uid,name:me.name||'Member',text:t,createdAt:Date.now()});i.value=''}catch(e){liveMessage(e.message)}}
+function watchLiveGifts(id){
+ const r=db.ref('svLoveLives/'+id+'/gifts').limitToLast(30);liveDbRefs.push(r);
+ r.on('child_added',s=>{const g=s.val();if(!g)return;const el=document.createElement('span');el.className='gift-float';el.textContent=g.emoji||'❤️';document.getElementById('liveStage').appendChild(el);setTimeout(()=>el.remove(),1900)});
+}
+async function sendLiveGift(emoji,label){if(!liveRoomId)return;try{await db.ref('svLoveLives/'+liveRoomId+'/gifts').push({uid:user.uid,name:me.name||'Member',emoji,label,createdAt:Date.now()})}catch(e){liveMessage(e.message)}}
+function watchStageRequests(id){
+ const r=db.ref('svLoveLives/'+id+'/stageRequests');liveDbRefs.push(r);
+ r.on('value',s=>{if(!liveIsHost)return;let a=[];s.forEach(c=>{let v=c.val();if(v&&v.status==='pending')a.push({...v,id:c.key})});
+  document.getElementById('stageRequestsBox').classList.toggle('hidden',!a.length);
+  document.getElementById('stageRequests').innerHTML=a.map(v=>`<div class="row" style="margin-top:6px"><span style="flex:1">${esc(v.name||'Member')} wants to join</span><button class="small" onclick="approveStageRequest('${v.id}','${v.uid}')">Bring up</button><button class="secondary small" onclick="rejectStageRequest('${v.id}')">Decline</button></div>`).join('');
+ });
+}
+async function requestLiveStage(){if(!liveRoomId)return;try{await db.ref('svLoveLives/'+liveRoomId+'/stageRequests/'+user.uid).set({uid:user.uid,name:me.name||'Member',status:'pending',createdAt:Date.now()});liveMessage('Your request has been sent to the host.')}catch(e){liveMessage(e.message)}}
+async function approveStageRequest(id,uid){if(!liveIsHost||!liveRoomId)return;try{await db.ref('svLoveLives/'+liveRoomId+'/stageMembers/'+uid).set(true);await db.ref('svLoveLives/'+liveRoomId+'/stageRequests/'+id).update({status:'approved'});liveMessage('Approved. The guest can now tap Join stage.')}catch(e){liveMessage(e.message)}}
+async function rejectStageRequest(id){if(liveIsHost&&liveRoomId)await db.ref('svLoveLives/'+liveRoomId+'/stageRequests/'+id).update({status:'declined'})}
+async function joinLiveStage(){
+ if(!liveRoomId)return;
+ try{const ok=(await db.ref('svLoveLives/'+liveRoomId+'/stageMembers/'+user.uid).once('value')).val()===true;if(!ok)throw new Error('The host has not approved your request yet.');
+  if(liveRoom){await liveRoom.disconnect();liveRoom=null}await connectLoveLive(liveRoomId,false);liveMessage('You joined the stage. Your camera and microphone are on.');
+ }catch(e){liveMessage(e.message)}
+}
+async function toggleLiveMic(){if(liveRoom){liveMicOn=!liveMicOn;await liveRoom.localParticipant.setMicrophoneEnabled(liveMicOn)}}
+async function toggleLiveCamera(){if(liveRoom){liveCameraOn=!liveCameraOn;await liveRoom.localParticipant.setCameraEnabled(liveCameraOn)}}
 
-renderCommunityPosts();
-
-let coins=100,likes=[],chatPerson='StoryVerse Love';
-function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(id==='notifications')renderNotifications();if(id==='support')renderSupportMessages();window.scrollTo({top:0,behavior:'smooth'});}
-function popup(title,msg){document.getElementById('modalTitle').textContent=title;document.getElementById('modalText').textContent=msg;document.getElementById('modal').classList.remove('hidden')}
-function closeModal(){document.getElementById('modal').classList.add('hidden')}
-function likeProfile(name){if(!likes.includes(name))likes.push(name);document.getElementById('likesList').textContent=likes.length?likes.join(' · '):"You haven't liked anyone yet.";popup('Like sent ❤️','You liked '+name+' in this demo. Matching with real members needs a backend.')}
-function startChat(name){chatPerson=name;showPage('messages');document.getElementById('chatbox').innerHTML='<div class="bubble">You opened a sample chat with '+name+'. Say hello! 👋</div>'}
-function sendMessage(){let input=document.getElementById('chatInput');let value=input.value.trim();if(!value)return;if(freeMessagesUsed>=FREE_MESSAGE_LIMIT){document.getElementById('chatLimitNotice').classList.remove('hidden');showPage('wallet');popup('Chat limit reached','Subscribe to continue messaging.');return;}if(blockedMembers.includes(chatPerson)){popup('Member blocked','Unblock this member before messaging.');return;}freeMessagesUsed++;let b=document.createElement('div');b.className='bubble me';b.textContent=value;document.getElementById('chatbox').appendChild(b);input.value='';document.getElementById('chatbox').scrollTop=99999}
-function updateCoins(){document.getElementById('coinCount').textContent=coins;document.getElementById('walletCoins').textContent=coins}
-function giftStreamer(){if(coins<10){popup('Not enough demo coins','You need 10 coins.');return}coins-=10;updateCoins();popup('Gift sent 🎁','You sent a demo gift. No real streamer receives it.')}
-function demoPurchase(amount){coins+=amount;updateCoins();popup('Demo coins added','This is a simulation only. No payment was made and no real coins were purchased.')}
-function saveProfile(){
-  let n=document.getElementById('displayName').value.trim(),a=Number(document.getElementById('age').value);
-  let code=document.getElementById('profileCountry').value;
-  let about=document.getElementById('aboutMe').value.trim();
-  if(!n||a<18||a>120){popup('Check your details','Enter a display name and confirm that you are at least 18.');return}
-  let country=countries.find(c=>c[0]===code);
-  let profile={...(JSON.parse(localStorage.getItem('storyverseLoveProfile')||'{}')),displayName:n,age:a,countryCode:code,countryName:country?country[1]:'Other / Not listed',countryFlag:flagFor(code),about,photo:currentProfilePhoto || (JSON.parse(localStorage.getItem('storyverseLoveProfile')||'{}').photo || '')};
-  localStorage.setItem('storyverseLoveProfile',JSON.stringify(profile));
-  document.getElementById('profilePreview').innerHTML=`<strong>Profile preview:</strong> ${n}, ${a} years old<br>${profile.photo ? `<img class="profile-photo-round" src="${profile.photo}" alt="Profile photo">` : ''}<br><span class="account-country-badge">${flagFor(code)} ${profile.countryName}</span><br>${escapeHTML(about)}`;
-}
-let selectedSubscription=null, freeMessagesUsed=0;
-const FREE_MESSAGE_LIMIT=10;
-let blockedMembers=JSON.parse(localStorage.getItem('svLoveBlocked')||'[]');
-function selectPlan(duration,price){selectedSubscription={duration,price};document.getElementById('chosenPlan').textContent=duration+' membership — '+price;document.getElementById('paymentPanel').classList.remove('hidden');switchPaymentMethod();document.getElementById('paymentPanel').scrollIntoView({behavior:'smooth'});}
-function switchPaymentMethod(){
- const method=document.getElementById('paymentMethod').value;
- document.getElementById('giftDetails').classList.toggle('hidden',method!=='giftcard');
- document.getElementById('giftFields').classList.toggle('hidden',method!=='giftcard');
- const info={
- opay:'<b>OPay — Nigeria (NGN)</b><br>Account number: 6587578800<br>Confirm the beneficiary name displayed in your OPay app before transferring.',
- momo:'<b>MoMo PSB — Nigeria (NGN)</b><br>Account number: 7035349951<br>Confirm the beneficiary name displayed in your MoMo PSB app before transferring.',
- usd:'<b>Raenest USD account — Lead Bank, USA</b><br>Account name: Anselem Agbom<br>Account number: 215635880410<br>Account type: Checking<br>Routing number: 101019644<br>Bank address: 1801 Main St, Kansas City, MO 64108, USA<br><br>Check transfer fees and eligibility in Raenest before sending.',
- giftcard:'<b>Gift card submission</b><br>Apple/iTunes and other brands are subject to manual verification and regional availability.'
- };
- document.getElementById('bankDetails').innerHTML=info[method];
-}
-function submitPaymentProof(){
- const file=document.getElementById('paymentProof').files[0],method=document.getElementById('paymentMethod').value;
- if(!selectedSubscription){popup('Choose a plan','Select a subscription plan first.');return;}
- if(!file||!file.type.startsWith('image/')){popup('Proof required','Choose a payment proof image.');return;}
- if(file.size>5*1024*1024){popup('Image too large','Choose an image under 5MB.');return;}
- const req={plan:selectedSubscription,method,brand:method==='giftcard'?document.getElementById('giftBrand').value:null,reference:document.getElementById('paymentReference').value.trim(),filename:file.name,submittedAt:new Date().toISOString(),status:'Pending admin review'};
- localStorage.setItem('svLovePaymentDemo',JSON.stringify(req));
- document.getElementById('paymentStatus').textContent='Demo request saved locally. It has NOT been sent to an administrator and no subscription has been activated.';
- popup('Demo request created','Do not transfer money based on this prototype. Secure payment review is not connected yet.');
-}
-function logoutUser(){if(firebaseReady)firebase.auth().signOut().catch(()=>{});document.getElementById('registrationGate').style.display='flex';document.getElementById('regStatus').textContent='You have been logged out.';}
-function blockCurrent(){if(!blockedMembers.includes(chatPerson))blockedMembers.push(chatPerson);localStorage.setItem('svLoveBlocked',JSON.stringify(blockedMembers));popup('Member blocked',chatPerson+' is blocked in this browser demo.');}
-function unblockCurrent(){blockedMembers=blockedMembers.filter(x=>x!==chatPerson);localStorage.setItem('svLoveBlocked',JSON.stringify(blockedMembers));popup('Member unblocked',chatPerson+' was removed from the local block list.');}
-function callPreview(kind){popup(kind==='video'?'Video call':'Voice call','Real '+kind+' calling is not connected yet. A calling provider and secure backend are required.');}
-
-
-// REAL-TIME WEBRTC CALLING / LIVE SESSION MVP
-// Firebase Realtime Database is used only for signaling; media travels peer-to-peer.
-const RTDB_URL = 'https://stroyverse-dating-website-default-rtdb.firebaseio.com';
-const rtcConfig = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
-let activePeer = null, activeStream = null, activeCallId = null, pendingIncoming = null;
-let callUnsub = null, candidateListeners = [], liveRoomRef = null;
-function callUser(){ return firebase.auth().currentUser; }
-function callStatus(msg){ const el=document.getElementById('callStatus'); if(el)el.textContent=msg; }
-function liveStatus(msg){ const el=document.getElementById('liveStatus'); if(el)el.textContent=msg; }
-async function getMedia(kind){
-  if(!navigator.mediaDevices?.getUserMedia) throw new Error('Camera and microphone require HTTPS and a supported browser.');
-  return navigator.mediaDevices.getUserMedia({audio:true,video:kind==='video'});
-}
-function attachPeerEvents(pc, callId, otherUid){
-  pc.onicecandidate=e=>{ if(e.candidate && database) database.ref('storyverseLoveCandidates/'+callId+'/'+callUser().uid).push(e.candidate.toJSON()); };
-  pc.ontrack=e=>{ const v=document.getElementById('remoteVideo'); if(v) v.srcObject=e.streams[0]; const lv=document.getElementById('liveVideo'); if(lv && document.getElementById('live').classList.contains('hidden')===false)lv.srcObject=e.streams[0]; };
-  pc.onconnectionstatechange=()=>{ if(['failed','disconnected','closed'].includes(pc.connectionState))callStatus('Call connection: '+pc.connectionState+'. Check network/TURN configuration.'); else if(pc.connectionState==='connected')callStatus('Connected. You can now talk.'); };
-  const candRef=database.ref('storyverseLoveCandidates/'+callId+'/'+otherUid);
-  const handler=snap=>{ const c=snap.val(); if(c && activePeer) activePeer.addIceCandidate(new RTCIceCandidate(c)).catch(()=>{}); };
-  candRef.on('child_added',handler); candidateListeners.push(()=>candRef.off('child_added',handler));
-}
-async function startRealCall(kind){
- try{
-  const me=callUser(), target=document.getElementById('callTargetUid').value.trim();
-  if(!me)throw new Error('Please log in first.'); if(!target || target===me.uid)throw new Error('Enter another member UID.');
-  await hangUpCall(false); activeStream=await getMedia(kind); document.getElementById('localVideo').srcObject=activeStream;
-  activePeer=new RTCPeerConnection(rtcConfig); activeStream.getTracks().forEach(t=>activePeer.addTrack(t,activeStream));
-  activeCallId=database.ref('storyverseLoveCalls').push().key; attachPeerEvents(activePeer,activeCallId,target);
-  const offer=await activePeer.createOffer(); await activePeer.setLocalDescription(offer);
-  await database.ref('storyverseLoveCalls/'+activeCallId).set({callerUid:me.uid,calleeUid:target,kind,status:'ringing',offer:{type:offer.type,sdp:offer.sdp},createdAt:firebase.database.ServerValue.TIMESTAMP});
-  await database.ref('storyverseLoveIncoming/'+target+'/'+activeCallId).set({callerUid:me.uid,callId:activeCallId,kind,status:'ringing',createdAt:firebase.database.ServerValue.TIMESTAMP});
-  const callRef=database.ref('storyverseLoveCalls/'+activeCallId);
-  const answerHandler=snap=>{const data=snap.val(); if(data?.answer && activePeer && !activePeer.currentRemoteDescription)activePeer.setRemoteDescription(new RTCSessionDescription(data.answer)).catch(e=>callStatus(e.message)); if(data?.status==='rejected')callStatus('The other member declined the call.'); if(data?.status==='ended')callStatus('The call has ended.');};
-  callRef.on('value',answerHandler);callUnsub=()=>callRef.off('value',answerHandler);
-  callStatus('Calling member '+target+'… Keep this page open.');
- }catch(e){callStatus(e.message);}
-}
-function listenForIncomingCalls(user){
- if(!database||!user)return;
- const ref=database.ref('storyverseLoveIncoming/'+user.uid);
- ref.on('child_added',async snap=>{const item=snap.val();if(!item||item.status!=='ringing')return;const callSnap=await database.ref('storyverseLoveCalls/'+item.callId).once('value');const c=callSnap.val();if(c&&c.status==='ringing'&&!c.answer&&!c.handledBy){pendingIncoming={id:item.callId,data:c};document.getElementById('incomingCallText').textContent=' from '+c.callerUid+' ('+c.kind+')';document.getElementById('incomingCallBox').classList.remove('hidden');addNotification('Incoming '+c.kind+' call','A member is trying to call you. Open the Calls page to respond.');}});
-}
-async function acceptIncomingCall(){
- try{if(!pendingIncoming) return;const me=callUser(),{id,data}=pendingIncoming;await hangUpCall(false);activeCallId=id;activeStream=await getMedia(data.kind);document.getElementById('localVideo').srcObject=activeStream;activePeer=new RTCPeerConnection(rtcConfig);activeStream.getTracks().forEach(t=>activePeer.addTrack(t,activeStream));attachPeerEvents(activePeer,id,data.callerUid);await activePeer.setRemoteDescription(new RTCSessionDescription(data.offer));const answer=await activePeer.createAnswer();await activePeer.setLocalDescription(answer);await database.ref('storyverseLoveCalls/'+id).update({answer:{type:answer.type,sdp:answer.sdp},status:'connected',handledBy:me.uid});document.getElementById('incomingCallBox').classList.add('hidden');callStatus('Call accepted. Connecting…');
- }catch(e){callStatus(e.message);}
-}
-async function rejectIncomingCall(){if(!pendingIncoming)return;await database.ref('storyverseLoveCalls/'+pendingIncoming.id).update({status:'rejected'});pendingIncoming=null;document.getElementById('incomingCallBox').classList.add('hidden');}
-async function hangUpCall(update=true){
- if(update&&activeCallId&&database)database.ref('storyverseLoveCalls/'+activeCallId).update({status:'ended'}).catch(()=>{});
- if(callUnsub){callUnsub();callUnsub=null;}candidateListeners.forEach(f=>f());candidateListeners=[];
- if(activePeer){activePeer.ontrack=null;activePeer.close();activePeer=null;}if(activeStream){activeStream.getTracks().forEach(t=>t.stop());activeStream=null;}
- ['localVideo','remoteVideo'].forEach(id=>{const v=document.getElementById(id);if(v)v.srcObject=null;});activeCallId=null;callStatus('Call ended.');
-}
-async function startLiveSession(){
- try{const me=callUser();if(!me)throw new Error('Please log in first.');await endLiveSession(false);activeStream=await getMedia('video');document.getElementById('liveVideo').srcObject=activeStream;liveRoomRef=database.ref('storyverseLoveLive/'+me.uid);await liveRoomRef.set({hostUid:me.uid,status:'live',startedAt:firebase.database.ServerValue.TIMESTAMP});liveStatus('You are live. Share your Firebase UID with a viewer so they can join. Keep this page open.');
- }catch(e){liveStatus(e.message);}
-}
-async function joinLiveSession(){
- try{const host=document.getElementById('liveHostUid').value.trim(),me=callUser();if(!me)throw new Error('Please log in first.');if(!host||host===me.uid)throw new Error('Enter the host UID.');const room=(await database.ref('storyverseLoveLive/'+host).once('value')).val();if(!room||room.status!=='live')throw new Error('That host is not currently live.');
-  // Viewer requests a peer-to-peer live connection; host must accept by starting a video call to this viewer UID.
-  await database.ref('storyverseLoveLive/'+host+'/viewerRequests/'+me.uid).set({uid:me.uid,requestedAt:firebase.database.ServerValue.TIMESTAMP});
-  liveStatus('Join request sent to host. The host must accept by calling your UID with video. Live broadcast to many viewers requires a media server/provider; this prototype supports host-to-viewer peer connections only.');
- }catch(e){liveStatus(e.message);}
-}
-async function endLiveSession(stopTracks=true){const me=callUser();if(liveRoomRef){await liveRoomRef.update({status:'ended',endedAt:firebase.database.ServerValue.TIMESTAMP}).catch(()=>{});liveRoomRef=null;}if(stopTracks&&activeStream){activeStream.getTracks().forEach(t=>t.stop());activeStream=null;document.getElementById('liveVideo').srcObject=null;}liveStatus('Live session ended.');}
-
-</script>
-</body>
-</html>
+</script></body></html>
