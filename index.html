@@ -35,7 +35,7 @@ main{max-width:520px;margin:auto;padding:12px 12px 90px}.card{background:#fff;bo
 <section id="discover" class="page"><div class="card hero"><h1>Meet someone special 💕</h1><p class="muted">Discover members and start meaningful conversations.</p></div><div class="card"><h2>Members</h2><div id="memberList" class="muted">Loading members…</div></div></section>
 <section id="community" class="page hidden"><div class="card"><h2>Community posts</h2><textarea id="postText" class="field" rows="3" maxlength="600" placeholder="Share something…"></textarea><input id="postImage" class="field" type="file" accept="image/*"><button onclick="publishPost()">Publish post</button></div><div class="card"><h2>Latest posts</h2><div id="posts"></div></div></section>
 <section id="messages" class="page hidden"><div class="card"><h2>Messages</h2><div id="limitStatus" class="notice"></div><div id="conversationList"></div></div><div id="activeChat" class="card hidden"><div class="profile-line"><img id="chatAvatar" class="avatar" alt=""><div><strong id="chatName">Chat</strong><div id="chatCountry" class="muted"></div></div><button class="secondary small" style="margin-left:auto" onclick="closeChat()">Back</button></div><div id="chatbox" class="chatbox"></div><div id="limitReached" class="notice hidden">You have reached your free message limit. Subscribe to StoryVerse Love VIP to continue chatting. <button style="margin-top:8px" onclick="openPage('vip')">View VIP plans</button></div><div class="row"><input id="messageInput" class="field" placeholder="Write a message…" onkeydown="if(event.key==='Enter')sendMessage()"><button onclick="sendMessage()">Send</button></div></div></section>
-<section id="vip" class="page hidden"><div class="card"><h2>⭐ VIP Membership</h2><p class="muted">Choose a plan. Your payment request is sent to the StoryVerse Love administrator. VIP is activated only after admin approval.</p><div class="plans"><div class="plan"><strong>7 Days</strong>₦1,000<button onclick="choosePlan('7 Days',1000)">Choose</button></div><div class="plan"><strong>14 Days</strong>₦1,500<button onclick="choosePlan('14 Days',1500)">Choose</button></div><div class="plan"><strong>30 Days</strong>₦3,000<button onclick="choosePlan('30 Days',3000)">Choose</button></div><div class="plan"><strong>90 Days</strong>₦7,000<button onclick="choosePlan('90 Days',7000)">Choose</button></div></div><div id="paymentForm" class="hidden" style="margin-top:15px"><h3 id="planTitle">Selected plan</h3><label class="muted">Payment instructions</label><div id="paymentDetails" class="notice">Contact the administrator for the confirmed payment destination.</div><label class="muted">Payment method</label><select id="payMethod" class="field"><option>Bank transfer</option><option>OPay</option><option>MoMo PSB</option><option>Other</option></select><input id="payReference" class="field" placeholder="Sender name / transaction reference"><label class="muted">Upload payment receipt (image)</label><input id="payProof" type="file" class="field" accept="image/*"><button style="width:100%" onclick="submitPayment()">Send payment to admin for review</button><div id="payStatus" class="muted"></div></div><div id="mySubscription" class="notice"></div></div></section>
+<section id="vip" class="page hidden"><div class="card"><h2>⭐ VIP Membership</h2><p class="muted">Choose a plan. Your payment request is sent to the StoryVerse Love administrator. VIP is activated only after admin approval.</p><div class="plans"><div class="plan"><strong>7 Days</strong>₦1,000<button onclick="choosePlan('7 Days',1000)">Choose</button></div><div class="plan"><strong>14 Days</strong>₦1,500<button onclick="choosePlan('14 Days',1500)">Choose</button></div><div class="plan"><strong>30 Days</strong>₦3,000<button onclick="choosePlan('30 Days',3000)">Choose</button></div><div class="plan"><strong>90 Days</strong>₦7,000<button onclick="choosePlan('90 Days',7000)">Choose</button></div></div><div id="paymentForm" class="hidden" style="margin-top:15px"><h3 id="planTitle">Selected plan</h3><label class="muted">Payment instructions</label><div id="paymentDetails" class="notice">Contact the administrator for the confirmed payment destination.</div><label class="muted">Payment method</label><select id="payMethod" class="field"><option>Bank transfer</option><option>OPay</option><option>MoMo PSB</option><option>Apple / iTunes Gift Card</option><option>Google Play Gift Card</option><option>Steam Gift Card</option><option>Amazon Gift Card</option><option>Razer Gold Gift Card</option><option>Other Gift Card (specify in reference)</option></select><p class="muted">For gift cards, enter the card brand and amount only. Do not enter the redemption code. Upload a clear card/receipt image for manual verification.</p><input id="payReference" class="field" placeholder="Sender name / transaction reference / gift-card amount"><label class="muted">Upload payment receipt (image)</label><input id="payProof" type="file" class="field" accept="image/*"><button style="width:100%" onclick="submitPayment()">Send payment to admin for review</button><div id="payStatus" class="muted"></div></div><div id="mySubscription" class="notice"></div></div></section>
 
 <section id="live" class="page hidden">
  <div class="card hero">
@@ -43,7 +43,7 @@ main{max-width:520px;margin:auto;padding:12px 12px 90px}.card{background:#fff;bo
   <p class="muted">Go live, meet viewers, chat together, send virtual gifts and invite members onto your stage.</p>
   <input id="liveTitle" class="field" maxlength="70" placeholder="What is your live about?">
   <button style="width:100%" onclick="startLoveLive()">Start a live video</button>
-  <p class="muted">Camera and microphone permission will be requested. LiveKit server setup is required.</p>
+  <p class="muted">Powered by ZEGOCLOUD. Camera and microphone permission will be requested when you enter a live room.</p>
  </div>
  <div class="card"><h2>Live now <span class="live-pill">LIVE</span></h2><div id="liveList" class="muted">Loading live rooms…</div></div>
 
@@ -55,7 +55,8 @@ main{max-width:520px;margin:auto;padding:12px 12px 90px}.card{background:#fff;bo
 
  <div id="liveStage" class="card hidden">
   <div class="row" style="justify-content:space-between"><h2 id="liveRoomTitle">Live room</h2><span id="liveViewerCount" class="live-pill">0 connected</span></div>
-  <div id="liveVideoGrid" class="live-grid"><div class="live-tile" id="localLiveTile">📹 Camera preview<span class="tile-label">You</span></div></div>
+  <div id="zegoLiveContainer" style="width:100%;min-height:520px;background:#160f18;border-radius:14px;overflow:hidden"></div>
+  <div id="liveVideoGrid" class="live-grid hidden"></div>
   <div class="live-controls">
    <button class="secondary" onclick="toggleLiveMic()">🎙️ Mic</button>
    <button class="secondary" onclick="toggleLiveCamera()">📷 Camera</button>
@@ -87,13 +88,15 @@ main{max-width:520px;margin:auto;padding:12px 12px 90px}.card{background:#fff;bo
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-functions-compat.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/livekit-client/dist/livekit-client.umd.min.js"></script>
+<script src="https://unpkg.com/@zegocloud/zego-uikit-prebuilt/zego-uikit-prebuilt.js"></script>
 <script>
 /* IMPORTANT: replace ADMIN_EMAIL with the actual owner email before deployment.
    Add confirmed payment destination details below. Never rely on browser-only admin checks:
    enforce admin permissions in Firebase Realtime Database and Storage security rules. */
-const ADMIN_EMAIL='REPLACE_WITH_YOUR_ADMIN_EMAIL';
-const PAYMENT_INSTRUCTIONS='The administrator will provide the confirmed payment account details here. Do not transfer until the beneficiary name and account details have been confirmed.';
+const ADMIN_EMAIL='storyversetvearnhub@gmail.com';
+const ADMIN_UID='Ag5vO5BUUvacj9RsLXpqFxCF3Z02';
+const PAYMENT_INSTRUCTIONS = `NIGERIA\nOPay account: 6587578800\nMoMo PSB account: 7035349951\n\nUNITED STATES (USD)\nAccount name: Anselem Agbom\nBank: Lead Bank\nAccount number: 215635880410\nAccount type: Checking\nRouting number: 101019644\n\nImportant: The OPay and MoMo PSB beneficiary names have not yet been confirmed. Before transferring, contact the administrator to confirm the exact beneficiary name. Gift cards accepted for manual review: Apple/iTunes, Google Play, Steam, Amazon and Razer Gold. Select the correct gift-card brand and upload a clear photo of the card/receipt. Never send or post a gift-card redemption code in chat or publicly. VIP is activated only after admin approval.`;
+function isStoryVerseLoveAdmin(){return !!(user && user.uid===ADMIN_UID && (user.email||'').toLowerCase()===ADMIN_EMAIL.toLowerCase());}
 const firebaseConfig={apiKey:"AIzaSyDNmnq1vHMm8C44dQ6ymu0Ock7iRM6uMLY",authDomain:"stroyverse-dating-website.firebaseapp.com",databaseURL:"https://stroyverse-dating-website-default-rtdb.firebaseio.com",projectId:"stroyverse-dating-website",storageBucket:"stroyverse-dating-website.firebasestorage.app",messagingSenderId:"296312351082",appId:"1:296312351082:web:0c873eb7941d35f3be5d13"};
 let db,auth,storage,user=null,me={},selectedPlan=null,activeUid=null,chatListener=null,chatCount=0,vipActive=false;
 const FREE_LIMIT=10;
@@ -107,8 +110,8 @@ function msg(t,m){document.getElementById('alertTitle').textContent=t;document.g
 let authMode='register';function authFields(){let r=authMode==='register';document.getElementById('newFields').classList.toggle('hidden',!r);document.getElementById('authButton').textContent=r?'Create account':'Log in';document.getElementById('regTab').className=r?'':'secondary';document.getElementById('logTab').className=r?'secondary':''}
 async function authenticate(){let email=document.getElementById('email').value.trim(),pw=document.getElementById('password').value,status=document.getElementById('authStatus');try{if(authMode==='register'){let name=document.getElementById('name').value.trim(),age=Number(document.getElementById('age').value),country=document.getElementById('country').value;if(!name||age<18||age>120)throw Error('Registration is for adults aged 18 and above. Enter your name and valid age.');let c=await auth.createUserWithEmailAndPassword(email,pw);await c.user.updateProfile({displayName:name});await db.ref('svLoveUsers/'+c.user.uid).set({uid:c.user.uid,name,age,country,countryName:names.of(country)||'Other',about:'',createdAt:Date.now()})}else await auth.signInWithEmailAndPassword(email,pw)}catch(e){status.textContent=e.message}}
 async function forgotPassword(){let email=document.getElementById('email').value.trim();if(!email)return msg('Email required','Enter your email first.');try{await auth.sendPasswordResetEmail(email);msg('Email sent','Check your inbox for the password reset link.')}catch(e){msg('Could not send',e.message)}}
-auth.onAuthStateChanged(async u=>{user=u;if(!u){document.getElementById('authGate').classList.remove('hidden');return}try{let s=await db.ref('svLoveUsers/'+u.uid).once('value');me=s.val()||{uid:u.uid,name:u.displayName||'Member',country:'NG',countryName:'Nigeria'};if(!s.exists())await db.ref('svLoveUsers/'+u.uid).set(me);document.getElementById('authGate').classList.add('hidden');document.getElementById('adminNav').classList.toggle('hidden',u.email!==ADMIN_EMAIL);loadProfile();loadMembers();loadPosts();loadConversations();watchSubscription();if(u.email===ADMIN_EMAIL)loadAdminPayments()}catch(e){msg('Database access error',e.message)}});
-function openPage(id){document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));if(id==='messages')loadConversations();if(id==='admin'&&user?.email===ADMIN_EMAIL)loadAdminPayments();window.scrollTo(0,0)}
+auth.onAuthStateChanged(async u=>{user=u;if(!u){document.getElementById('authGate').classList.remove('hidden');return}try{let s=await db.ref('svLoveUsers/'+u.uid).once('value');me=s.val()||{uid:u.uid,name:u.displayName||'Member',country:'NG',countryName:'Nigeria'};if(!s.exists())await db.ref('svLoveUsers/'+u.uid).set(me);document.getElementById('authGate').classList.add('hidden');document.getElementById('adminNav').classList.toggle('hidden',!(u.uid===ADMIN_UID&&(u.email||'').toLowerCase()===ADMIN_EMAIL.toLowerCase()));loadProfile();loadMembers();loadPosts();loadConversations();watchSubscription();if(u.uid===ADMIN_UID&&(u.email||'').toLowerCase()===ADMIN_EMAIL.toLowerCase())loadAdminPayments()}catch(e){msg('Database access error',e.message)}});
+function openPage(id){document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));if(id==='messages')loadConversations();if(id==='admin'&&isStoryVerseLoveAdmin())loadAdminPayments();window.scrollTo(0,0)}
 function logout(){auth.signOut()}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function countryTag(p){return `<span class="country">${flag(p.country||'')} ${esc(p.countryName||'')}</span>`}
@@ -120,8 +123,8 @@ function loadPosts(){db.ref('svLovePosts').limitToLast(40).on('value',snap=>{let
 function watchSubscription(){db.ref('svLoveSubscriptions/'+user.uid).on('value',s=>{let v=s.val();vipActive=!!(v&&v.status==='active'&&v.expiresAt>Date.now());document.getElementById('mySubscription').textContent=vipActive?'VIP active until '+new Date(v.expiresAt).toLocaleDateString():'No active VIP subscription. Your free allowance is 10 messages.';updateLimitText()})}
 function choosePlan(duration,amount){selectedPlan={duration,amount};document.getElementById('planTitle').textContent=duration+' — ₦'+amount.toLocaleString();document.getElementById('paymentDetails').textContent=PAYMENT_INSTRUCTIONS;document.getElementById('paymentForm').classList.remove('hidden')}
 async function submitPayment(){let file=document.getElementById('payProof').files[0];if(!selectedPlan)return msg('Choose a plan','Select a VIP plan first.');if(!file||!file.type.startsWith('image/')||file.size>5*1024*1024)return msg('Receipt required','Upload a valid payment receipt image under 5MB.');try{let requestRef=db.ref('svLovePaymentRequests').push(),path='svLovePaymentProofs/'+user.uid+'/'+requestRef.key;await storage.ref(path).put(file);let proofURL=await storage.ref(path).getDownloadURL();let req={requestId:requestRef.key,uid:user.uid,email:user.email||'',memberName:me.name||'',plan:selectedPlan.duration,amount:selectedPlan.amount,method:document.getElementById('payMethod').value,reference:document.getElementById('payReference').value.trim(),proofURL,proofPath:path,status:'pending',submittedAt:Date.now()};await requestRef.set(req);document.getElementById('payStatus').textContent='Your payment request has been sent to the administrator. Your VIP access remains pending until approval.';msg('Sent to administrator','Your payment proof has been submitted for review. Do not submit another payment unless requested.')}catch(e){msg('Submission failed',e.message)}}
-function loadAdminPayments(){if(user?.email!==ADMIN_EMAIL)return;db.ref('svLovePaymentRequests').orderByChild('submittedAt').on('value',snap=>{let arr=[];snap.forEach(c=>arr.push(c.val()));arr.reverse();document.getElementById('adminPayments').innerHTML=arr.length?arr.map(r=>`<div class="admin-item"><strong>${esc(r.memberName)} — ${esc(r.plan)} (₦${Number(r.amount).toLocaleString()})</strong><p class="muted">${esc(r.email)}<br>${esc(r.method)} · ${esc(r.reference||'No reference')}<br>Status: ${esc(r.status)}</p><img src="${r.proofURL}" alt="Payment proof"><div class="row"><button onclick="reviewPayment('${r.requestId}','approve',${r.uid?JSON.stringify(r.uid):'null'},'${esc(r.plan)}')">Approve</button><button class="secondary" onclick="reviewPayment('${r.requestId}','reject')">Reject</button></div></div>`).join(''):'No payment requests received yet.'})}
-async function reviewPayment(id,decision,uid,plan){if(user?.email!==ADMIN_EMAIL)return msg('Not allowed','Administrator only.');try{let ref=db.ref('svLovePaymentRequests/'+id),snap=await ref.once('value'),r=snap.val();if(!r)return;if(decision==='approve'){let days=parseInt(r.plan,10)||7;let old=(await db.ref('svLoveSubscriptions/'+r.uid).once('value')).val();let start=Math.max(Date.now(),old?.expiresAt||0);await db.ref('svLoveSubscriptions/'+r.uid).set({status:'active',plan:r.plan,approvedAt:Date.now(),expiresAt:start+days*86400000,lastPaymentRequest:id});await ref.update({status:'approved',reviewedAt:Date.now(),reviewedBy:user.uid})}else await ref.update({status:'rejected',reviewedAt:Date.now(),reviewedBy:user.uid});msg('Updated','Payment request status changed to '+decision+'.')}catch(e){msg('Review failed',e.message)}}
+function loadAdminPayments(){if(!isStoryVerseLoveAdmin())return;db.ref('svLovePaymentRequests').orderByChild('submittedAt').on('value',snap=>{let arr=[];snap.forEach(c=>arr.push(c.val()));arr.reverse();document.getElementById('adminPayments').innerHTML=arr.length?arr.map(r=>`<div class="admin-item"><strong>${esc(r.memberName)} — ${esc(r.plan)} (₦${Number(r.amount).toLocaleString()})</strong><p class="muted">${esc(r.email)}<br>${esc(r.method)} · ${esc(r.reference||'No reference')}<br>Status: ${esc(r.status)}</p><img src="${r.proofURL}" alt="Payment proof"><div class="row"><button onclick="reviewPayment('${r.requestId}','approve',${r.uid?JSON.stringify(r.uid):'null'},'${esc(r.plan)}')">Approve</button><button class="secondary" onclick="reviewPayment('${r.requestId}','reject')">Reject</button></div></div>`).join(''):'No payment requests received yet.'})}
+async function reviewPayment(id,decision,uid,plan){if(!isStoryVerseLoveAdmin())return msg('Not allowed','Administrator only.');try{let ref=db.ref('svLovePaymentRequests/'+id),snap=await ref.once('value'),r=snap.val();if(!r)return;if(decision==='approve'){let days=parseInt(r.plan,10)||7;let old=(await db.ref('svLoveSubscriptions/'+r.uid).once('value')).val();let start=Math.max(Date.now(),old?.expiresAt||0);await db.ref('svLoveSubscriptions/'+r.uid).set({status:'active',plan:r.plan,approvedAt:Date.now(),expiresAt:start+days*86400000,lastPaymentRequest:id});await ref.update({status:'approved',reviewedAt:Date.now(),reviewedBy:user.uid})}else await ref.update({status:'rejected',reviewedAt:Date.now(),reviewedBy:user.uid});msg('Updated','Payment request status changed to '+decision+'.')}catch(e){msg('Review failed',e.message)}}
 function updateLimitText(){let n=chatCount;document.getElementById('limitStatus').textContent=vipActive?'VIP active: unlimited messaging during your subscription.':`Free messages used in this account: ${n}/${FREE_LIMIT}. Subscribe when you reach the limit.`}
 function loadConversations(){if(!user)return;db.ref('svLoveChats').once('value').then(s=>{let chats=[];s.forEach(c=>{let v=c.val();if(v.members&&v.members[user.uid]){let other=Object.keys(v.members).find(x=>x!==user.uid);if(other)chats.push({id:c.key,other,last:v.lastMessage||'Start chatting'})}});document.getElementById('conversationList').innerHTML=chats.length?chats.map(c=>`<button class="conversation" onclick="openChat('${c.other}')"><span class="avatar">💬</span><div style="text-align:left"><strong>Conversation</strong><small>${esc(c.last)}</small></div></button>`).join(''):'<p class="muted">No conversations yet. Open Discover and choose a member to start chatting.</p>'})}
 function chatId(a,b){return [a,b].sort().join('_')}
@@ -132,12 +135,7 @@ async function sendMessage(){let input=document.getElementById('messageInput'),t
 
 
 // Admin-only live-room controls. Set this to the exact administrator login email.
-const STORYVERSE_LOVE_ADMIN_EMAIL = "REPLACE_WITH_YOUR_ADMIN_EMAIL";
-function isStoryVerseLoveAdmin(){
-  return !!(user && user.email &&
-    STORYVERSE_LOVE_ADMIN_EMAIL !== "REPLACE_WITH_YOUR_ADMIN_EMAIL" &&
-    user.email.toLowerCase() === STORYVERSE_LOVE_ADMIN_EMAIL.toLowerCase());
-}
+// Admin identity is checked against the configured UID and email above.
 function initAdminLivePanel(){
   const panel=document.getElementById('adminLivePanel');
   if(!panel)return;
@@ -198,104 +196,120 @@ async function adminRemoveStageAccess(roomId,uid){
   }catch(e){msg('Action failed',e.message)}
 }
 
-// STORYVERSE LOVE LIVE — LiveKit media + Firebase room/chat/gift coordination.
-let liveRoom=null, liveRoomId=null, liveIsHost=false, liveDbRefs=[], liveMicOn=true, liveCameraOn=true;
+
+// STORYVERSE LOVE LIVE — ZEGOCLOUD Live Streaming Kit + Firebase room/gift records.
+// The ZEGO ServerSecret is NEVER placed in this HTML. The callable backend returns
+// a short-lived Token04; the browser converts it to a Kit Token using the public AppID.
+const ZEGO_APP_ID = 212762102;
+let zegoUIKit=null, liveRoomId=null, liveIsHost=false, liveDbRefs=[];
 const liveFunctions = firebase.functions ? firebase.functions() : null;
 function liveMessage(text){const el=document.getElementById('liveStageStatus');el.textContent=text;el.classList.remove('hidden')}
 function clearLiveListeners(){liveDbRefs.forEach(r=>r.off());liveDbRefs=[]}
-function safeLiveId(s){return String(s||'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,100)}
-function liveTile(identity,label){
- let id='live_'+safeLiveId(identity),el=document.getElementById(id);
- if(!el){el=document.createElement('div');el.className='live-tile';el.id=id;el.innerHTML='<span class="tile-label"></span>';document.getElementById('liveVideoGrid').appendChild(el)}
- el.querySelector('.tile-label').textContent=label||identity;return el;
-}
-function attachLiveTrack(track,participant){
- const tile=liveTile(participant.identity,participant.name||participant.identity),media=track.attach();
- media.style.width='100%';media.style.height='100%';media.style.objectFit='cover';tile.insertBefore(media,tile.firstChild);
-}
-function removeLiveParticipant(p){const el=document.getElementById('live_'+safeLiveId(p.identity));if(el)el.remove()}
-async function getLoveLiveToken(roomId){
+function safeZegoId(s){return String(s||'').replace(/[^A-Za-z0-9_]/g,'_').slice(0,64)}
+function makeZegoRoomId(id){return 'SVL_'+safeZegoId(id)}
+async function getZegoKitToken(roomId){
  if(!liveFunctions)throw new Error('Firebase Functions is not initialized.');
- const result=await liveFunctions.httpsCallable('getLiveKitToken')({roomId});
- if(!result.data?.serverUrl||!result.data?.token)throw new Error('LiveKit token service returned incomplete details.');
- return result.data;
+ const result=await liveFunctions.httpsCallable('getZegoToken')({
+   roomId: makeZegoRoomId(roomId),
+   roomKey: roomId,
+   userName: String(me?.name||'StoryVerse Member').slice(0,50)
+ });
+ if(!result.data?.token)throw new Error('ZEGOCLOUD token service returned no token.');
+ return result.data.token;
 }
-async function connectLoveLive(roomId,isHost){
- const data=await getLoveLiveToken(roomId);
- if(!window.LivekitClient)throw new Error('LiveKit SDK did not load. Check your internet connection.');
- const room=new LivekitClient.Room({adaptiveStream:true,dynacast:true});liveRoom=room;liveRoomId=roomId;liveIsHost=isHost;
- room.on(LivekitClient.RoomEvent.TrackSubscribed,(track,pub,p)=>attachLiveTrack(track,p));
- room.on(LivekitClient.RoomEvent.TrackUnsubscribed,t=>t.detach());
- room.on(LivekitClient.RoomEvent.ParticipantDisconnected,removeLiveParticipant);
- room.on(LivekitClient.RoomEvent.ParticipantConnected,updateLiveViewerCount);
- room.on(LivekitClient.RoomEvent.ParticipantDisconnected,updateLiveViewerCount);
- await room.connect(data.serverUrl,data.token);
- if(data.role==='host'||data.role==='stage'){
-  await room.localParticipant.enableCameraAndMicrophone();
-  const tile=liveTile(user.uid,'You'+(isHost?' · Host':' · Guest'));
-  room.localParticipant.videoTrackPublications.forEach(p=>{if(p.track){const v=p.track.attach();v.style.width='100%';v.style.height='100%';v.style.objectFit='cover';tile.insertBefore(v,tile.firstChild)}});
- }
+async function openZegoRoom(roomId,isHost){
+ if(!window.ZegoUIKitPrebuilt)throw new Error('ZEGOCLOUD SDK did not load. Check your internet connection.');
+ if(zegoUIKit){try{zegoUIKit.destroy()}catch(e){}zegoUIKit=null}
+ const roomData=(await db.ref('svLoveLives/'+roomId).once('value')).val();
+ if(!roomData||roomData.status!=='live')throw new Error('This live room has ended.');
+ const userId=safeZegoId(user.uid);
+ const zegoRoomId=makeZegoRoomId(roomId);
+ const token=await getZegoKitToken(roomId);
+ const kitToken=ZegoUIKitPrebuilt.generateKitTokenForProduction(
+   ZEGO_APP_ID,token,zegoRoomId,userId,String(me?.name||'StoryVerse Member').slice(0,50)
+ );
+ zegoUIKit=ZegoUIKitPrebuilt.create(kitToken);
+ liveRoomId=roomId;liveIsHost=isHost;
  document.getElementById('liveStage').classList.remove('hidden');
+ document.getElementById('liveRoomTitle').textContent=roomData.title||'StoryVerse Love Live';
  document.getElementById('endLiveButton').classList.toggle('hidden',!isHost);
- document.getElementById('liveRoomTitle').textContent=(await db.ref('svLoveLives/'+roomId+'/title').once('value')).val()||'StoryVerse Love Live';
- watchLiveChat(roomId);watchLiveGifts(roomId);watchStageRequests(roomId);updateLiveViewerCount();
+ document.getElementById('zegoLiveContainer').innerHTML='';
+ await zegoUIKit.joinRoom({
+   container:document.getElementById('zegoLiveContainer'),
+   scenario:{mode:ZegoUIKitPrebuilt.LiveStreaming,config:{role:isHost?ZegoUIKitPrebuilt.Host:ZegoUIKitPrebuilt.Audience}},
+   showPreJoinView:true,
+   turnOnCameraWhenJoining:isHost,
+   turnOnMicrophoneWhenJoining:isHost,
+   showMyCameraToggleButton:true,
+   showMyMicrophoneToggleButton:true,
+   showAudioVideoSettingsButton:true,
+   showTextChat:true,
+   showUserList:true,
+   showInviteToCohostButton:isHost,
+   showRemoveCohostButton:isHost,
+   showRequestToCohostButton:!isHost,
+   showScreenSharingButton:false,
+   showRoomTimer:true,
+   layout:'Grid',
+   maxUsers:20,
+   language:'en',
+   onJoinRoom:()=>liveMessage(isHost?'You are live. Invite viewers to your broadcast.':'You joined the live broadcast.'),
+   onLeaveRoom:()=>{ if(liveRoomId && !liveIsHost) { liveMessage('You left the live room.'); } },
+   onUserJoin:(users)=>{document.getElementById('liveViewerCount').textContent='Live participants: '+users.length;},
+   onUserLeave:(users)=>{document.getElementById('liveViewerCount').textContent='Participants updated';}
+ });
+ watchLiveGifts(roomId);
 }
 async function startLoveLive(){
  if(!user)return msg('Sign in required','Please sign in first.');
  const title=document.getElementById('liveTitle').value.trim()||'StoryVerse Love Live';
- try{const ref=db.ref('svLoveLives').push();liveRoomId=ref.key;
+ try{
+  const ref=db.ref('svLoveLives').push();liveRoomId=ref.key;
   await ref.set({roomId:ref.key,title,hostUid:user.uid,hostName:me.name||'Host',status:'live',createdAt:firebase.database.ServerValue.TIMESTAMP,stageMembers:{}});
-  await connectLoveLive(ref.key,true);msg('You are live','Your live room is open. Invite members to join.');
- }catch(e){if(liveRoomId)await db.ref('svLoveLives/'+liveRoomId).remove().catch(()=>{});liveRoomId=null;msg('Could not start live',e.message)}
+  await openZegoRoom(ref.key,true);
+  msg('Live started','Your ZEGOCLOUD broadcast is open.');
+ }catch(e){
+  if(liveRoomId)await db.ref('svLoveLives/'+liveRoomId).remove().catch(()=>{});
+  liveRoomId=null;msg('Could not start live',e.message);
+ }
 }
 async function joinLoveLive(roomId){
- try{const v=(await db.ref('svLoveLives/'+roomId).once('value')).val();if(!v||v.status!=='live')throw new Error('This live room has ended.');await connectLoveLive(roomId,false)}
+ try{await openZegoRoom(roomId,false)}
  catch(e){msg('Could not join live',e.message)}
 }
 async function leaveLoveLive(){
- clearLiveListeners();if(liveRoom){await liveRoom.disconnect();liveRoom=null}
- liveRoomId=null;liveIsHost=false;document.getElementById('liveStage').classList.add('hidden');
- document.getElementById('liveVideoGrid').innerHTML='<div class="live-tile" id="localLiveTile">📹 Camera preview<span class="tile-label">You</span></div>';
+ clearLiveListeners();
+ if(zegoUIKit){try{zegoUIKit.destroy()}catch(e){}zegoUIKit=null}
+ const oldRoom=liveRoomId;liveRoomId=null;liveIsHost=false;
+ document.getElementById('liveStage').classList.add('hidden');
+ document.getElementById('zegoLiveContainer').innerHTML='';
+ if(oldRoom)loadLiveRooms();
 }
 async function endLoveLive(){
  if(!liveIsHost||!liveRoomId)return;
- await db.ref('svLoveLives/'+liveRoomId).update({status:'ended',endedAt:firebase.database.ServerValue.TIMESTAMP});
- await leaveLoveLive();loadLiveRooms();initAdminLivePanel();
+ const id=liveRoomId;
+ try{
+  await db.ref('svLoveLives/'+id).update({status:'ended',endedAt:firebase.database.ServerValue.TIMESTAMP});
+  await leaveLoveLive();loadLiveRooms();initAdminLivePanel();
+ }catch(e){liveMessage('Could not end broadcast: '+e.message)}
 }
 function loadLiveRooms(){
  db.ref('svLoveLives').orderByChild('status').equalTo('live').on('value',snap=>{
   let a=[];snap.forEach(c=>a.push(c.val()));a.sort((x,y)=>(y.createdAt||0)-(x.createdAt||0));
-  document.getElementById('liveList').innerHTML=a.length?a.map(v=>`<div class="admin-item"><strong>🔴 ${esc(v.title||'Live room')}</strong><p class="muted">Host: ${esc(v.hostName||'Member')}</p><button onclick="joinLoveLive('${v.roomId}')">Join live</button></div>`).join(''):'No one is live right now. Start a live and invite members!';
+  document.getElementById('liveList').innerHTML=a.length?a.map(v=>`<div class="admin-item"><strong>🔴 ${esc(v.title||'Live room')}</strong><p class="muted">Host: ${esc(v.hostName||'Member')}</p><button onclick="joinLoveLive('${v.roomId}')">Watch live</button></div>`).join(''):'No one is live right now. Start a live and invite members!';
  });
 }
-function updateLiveViewerCount(){if(liveRoom)document.getElementById('liveViewerCount').textContent=(liveRoom.remoteParticipants.size+(liveIsHost?1:0))+' connected'}
-function watchLiveChat(id){
- const r=db.ref('svLoveLives/'+id+'/chat').limitToLast(60);liveDbRefs.push(r);
- r.on('value',s=>{let a=[];s.forEach(c=>a.push(c.val()));document.getElementById('liveChat').innerHTML=a.map(m=>`<div class="live-chat-line"><strong>${esc(m.name||'Member')}:</strong> ${esc(m.text||'')}</div>`).join('');document.getElementById('liveChat').scrollTop=99999});
-}
-async function sendLiveChat(){const i=document.getElementById('liveChatInput'),t=i.value.trim();if(!t||!liveRoomId)return;try{await db.ref('svLoveLives/'+liveRoomId+'/chat').push({uid:user.uid,name:me.name||'Member',text:t,createdAt:Date.now()});i.value=''}catch(e){liveMessage(e.message)}}
 function watchLiveGifts(id){
  const r=db.ref('svLoveLives/'+id+'/gifts').limitToLast(30);liveDbRefs.push(r);
  r.on('child_added',s=>{const g=s.val();if(!g)return;const el=document.createElement('span');el.className='gift-float';el.textContent=g.emoji||'❤️';document.getElementById('liveStage').appendChild(el);setTimeout(()=>el.remove(),1900)});
 }
-async function sendLiveGift(emoji,label){if(!liveRoomId)return;try{await db.ref('svLoveLives/'+liveRoomId+'/gifts').push({uid:user.uid,name:me.name||'Member',emoji,label,createdAt:Date.now()})}catch(e){liveMessage(e.message)}}
-function watchStageRequests(id){
- const r=db.ref('svLoveLives/'+id+'/stageRequests');liveDbRefs.push(r);
- r.on('value',s=>{if(!liveIsHost)return;let a=[];s.forEach(c=>{let v=c.val();if(v&&v.status==='pending')a.push({...v,id:c.key})});
-  document.getElementById('stageRequestsBox').classList.toggle('hidden',!a.length);
-  document.getElementById('stageRequests').innerHTML=a.map(v=>`<div class="row" style="margin-top:6px"><span style="flex:1">${esc(v.name||'Member')} wants to join</span><button class="small" onclick="approveStageRequest('${v.id}','${v.uid}')">Bring up</button><button class="secondary small" onclick="rejectStageRequest('${v.id}')">Decline</button></div>`).join('');
- });
+async function sendLiveGift(emoji,label){
+ if(!liveRoomId||!user)return;
+ try{await db.ref('svLoveLives/'+liveRoomId+'/gifts').push({uid:user.uid,name:me.name||'Member',emoji,label,createdAt:Date.now()})}
+ catch(e){liveMessage(e.message)}
 }
-async function requestLiveStage(){if(!liveRoomId)return;try{await db.ref('svLoveLives/'+liveRoomId+'/stageRequests/'+user.uid).set({uid:user.uid,name:me.name||'Member',status:'pending',createdAt:Date.now()});liveMessage('Your request has been sent to the host.')}catch(e){liveMessage(e.message)}}
-async function approveStageRequest(id,uid){if(!liveIsHost||!liveRoomId)return;try{await db.ref('svLoveLives/'+liveRoomId+'/stageMembers/'+uid).set(true);await db.ref('svLoveLives/'+liveRoomId+'/stageRequests/'+id).update({status:'approved'});liveMessage('Approved. The guest can now tap Join stage.')}catch(e){liveMessage(e.message)}}
-async function rejectStageRequest(id){if(liveIsHost&&liveRoomId)await db.ref('svLoveLives/'+liveRoomId+'/stageRequests/'+id).update({status:'declined'})}
-async function joinLiveStage(){
- if(!liveRoomId)return;
- try{const ok=(await db.ref('svLoveLives/'+liveRoomId+'/stageMembers/'+user.uid).once('value')).val()===true;if(!ok)throw new Error('The host has not approved your request yet.');
-  if(liveRoom){await liveRoom.disconnect();liveRoom=null}await connectLoveLive(liveRoomId,false);liveMessage('You joined the stage. Your camera and microphone are on.');
- }catch(e){liveMessage(e.message)}
-}
-async function toggleLiveMic(){if(liveRoom){liveMicOn=!liveMicOn;await liveRoom.localParticipant.setMicrophoneEnabled(liveMicOn)}}
-async function toggleLiveCamera(){if(liveRoom){liveCameraOn=!liveCameraOn;await liveRoom.localParticipant.setCameraEnabled(liveCameraOn)}}
-
+// Co-host requests, invitations, and removal are provided by ZEGOCLOUD Live Streaming Kit.
+// Firebase records remain responsible for StoryVerse live-room discovery and free gift reactions.
+async function toggleLiveMic(){liveMessage('Use the microphone control inside the ZEGOCLOUD live window.')}
+async function toggleLiveCamera(){liveMessage('Use the camera control inside the ZEGOCLOUD live window.')}
 </script></body></html>
