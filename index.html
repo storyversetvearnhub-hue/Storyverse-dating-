@@ -108,10 +108,13 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:25px 15px 35p
 // Replace every placeholder below with your Firebase project's Web App configuration.
 // In Firebase Console, enable Authentication > Sign-in method > Phone.
 const firebaseConfig = {
-  apiKey: "PASTE_YOUR_FIREBASE_API_KEY",
-  authDomain: "PASTE_YOUR_PROJECT.firebaseapp.com",
-  projectId: "PASTE_YOUR_PROJECT_ID",
-  appId: "PASTE_YOUR_FIREBASE_APP_ID"
+  apiKey: "AIzaSyDNmnq1vHMm8C44dQ6ymu0Ock7iRM6uMLY",
+  authDomain: "stroyverse-dating-website.firebaseapp.com",
+  projectId: "stroyverse-dating-website",
+  storageBucket: "stroyverse-dating-website.firebasestorage.app",
+  messagingSenderId: "296312351082",
+  appId: "1:296312351082:web:0c873eb7941d35f3be5d13",
+  measurementId: "G-VDFK7RSPGY"
 };
 let phoneAuthReady = false, phoneConfirmation = null, recaptchaVerifier = null, phoneInput = null;
 try {
@@ -128,7 +131,7 @@ try {
 window.addEventListener('load', () => {
   const phoneEl = document.getElementById('phone');
   phoneInput = window.intlTelInput(phoneEl, {
-    initialCountry: 'auto',
+    initialCountry: 'ng',
     separateDialCode: true,
     nationalMode: true,
     allowDropdown: true,
