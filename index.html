@@ -96,7 +96,7 @@ async function logout(){await supabaseClient.auth.signOut();location.reload()}
 // Existing page design is intentionally preserved. Other database features need their
 // Supabase table/storage policies connected before they can operate.
 ["publishPost","saveProfile","addGalleryPhoto","submitPaymentProof","sendMessage","sendSupportMessage","loadChatList","loadPaymentHistory","loadNotifications","markAllRead"].forEach(name=>{if(!window[name])window[name]=()=>toast("This feature is awaiting its Supabase connection.")});
-supabaseClient.auth.getSession().then(({data})=>{if(data.session){$("authScreen")?.classList.add("hidden");$("app")?.classList.remove("hidden");$("logoutBtn")?.classList.remove("hidden")}});
+supabaseClient.auth.getSession().then(({data})=>{if(data.session){$("authScreen")?.classList.add("hidden");$("app")?.classList.remove("hidden");$("logoutBtn")?.classList.remove("hidden");$("bottomNav")?.classList.remove("hidden");openPage("home",document.querySelector("#bottomNav button"));}else{$("bottomNav")?.classList.add("hidden");}});
 </script>
 </body>
 </html>
