@@ -106,24 +106,30 @@ async function loadDiscover(){const {data,error}=await supabaseClient.from("prof
 async function publishPost(){try{const text=$("postText").value.trim(),file=$("postImage").files[0];if(!text&&!file)return toast("Write something or choose a photo/video.");const media_url=file?await uploadFile("posts",file):null;const {error}=await supabaseClient.from("posts").insert({user_id:currentUser.id,content:text,media_url});if(error)throw error;$("postText").value="";$("postImage").value="";toast("Post published.");loadPosts()}catch(e){toast(e.message)}}
 async function loadPosts(){
  const box=$("communityPosts");
- const {data:posts,error}=await supabaseClient.from("posts").select("*,profiles(full_name,photo_url)").order("created_at",{ascending:false}).limit(50);
+ const {data:posts,error}=await supabaseClient.from("posts").select("*").order("created_at",{ascending:false}).limit(50);
  if(error){box.innerHTML='<div class="card">Could not load posts: '+esc(error.message)+'</div>';return}
  if(!posts?.length){box.innerHTML='<div class="card">No posts yet. Be the first to share.</div>';return}
  const ids=posts.map(p=>p.id);
  const [{data:likes,error:likeErr},{data:comments,error:commentErr}]=await Promise.all([
   supabaseClient.from("post_likes").select("id,post_id,user_id").in("post_id",ids),
-  supabaseClient.from("post_comments").select("id,post_id,user_id,content,created_at,profiles(full_name)").in("post_id",ids).order("created_at",{ascending:true})
+  supabaseClient.from("post_comments").select("id,post_id,user_id,content,created_at,parent_comment_id").in("post_id",ids).order("created_at",{ascending:true})
  ]);
  if(likeErr)console.warn("Post likes could not be loaded:",likeErr.message);
  if(commentErr)console.warn("Post comments could not be loaded:",commentErr.message);
+ const userIds=[...new Set([...(posts||[]).map(x=>x.user_id),...(comments||[]).map(x=>x.user_id)])];
+ let profileMap={};
+ if(userIds.length){const {data:profiles,error:profileErr}=await supabaseClient.from("profiles").select("id,full_name,photo_url").in("id",userIds);if(profileErr)console.warn("Profile names could not be loaded:",profileErr.message);(profiles||[]).forEach(x=>profileMap[x.id]=x)}
  box.innerHTML=posts.map(p=>{
   const postLikes=(likes||[]).filter(x=>x.post_id===p.id);
   const postComments=(comments||[]).filter(x=>x.post_id===p.id);
+  const topComments=postComments.filter(c=>!c.parent_comment_id);
   const liked=postLikes.some(x=>x.user_id===currentUser.id);
-  return `<div class="card"><b>${esc(p.profiles?.full_name||"Member")}</b><p>${esc(p.content||"")}</p>${p.media_url?`<img class="post-image" src="${esc(p.media_url)}">`:""}
-   <div class="post-actions"><button onclick="toggleLike('${p.id}')">${liked?"💗 Liked":"❤️ Like"} · ${postLikes.length}</button><button onclick="commentPost('${p.id}')">💬 Comment · ${postComments.length}</button>${p.user_id===currentUser.id?`<button onclick="deletePost('${p.id}')">Delete</button>`:""}</div>
-   <div class="post-comments">${postComments.map(c=>`<div style="background:#faf6f8;border-radius:10px;padding:9px;margin-top:7px"><b>${esc(c.profiles?.full_name||"Member")}</b><div>${esc(c.content||"")}</div><small class="muted">${c.created_at?new Date(c.created_at).toLocaleString():""}</small></div>`).join("")}${commentErr?'<small class="status-rejected">Comments unavailable: '+esc(commentErr.message)+'</small>':""}</div></div>`;
- }).join("");
+  const renderComment=c=>{const replies=postComments.filter(r=>r.parent_comment_id===c.id);const profile=profileMap[c.user_id]||{};return `<div class="sv-comment" style="background:#faf6f8;border-radius:12px;padding:10px;margin-top:8px"><div class="row" style="align-items:flex-start"><img class="avatar" style="width:34px;height:34px" src="${esc(profile.photo_url||'')}" onerror="this.style.visibility='hidden'"><div style="flex:1;min-width:0"><b>${esc(profile.full_name||'Member')}</b><div style="overflow-wrap:anywhere;margin:4px 0">${esc(c.content||'')}</div><small class="muted">${c.created_at?new Date(c.created_at).toLocaleString():''}</small><div style="margin-top:6px"><button class="secondary" onclick="replyToComment('${c.id}')">↩️ Reply${replies.length?' · '+replies.length:''}</button>${c.user_id===currentUser.id?` <button class="secondary" onclick="deleteComment('${c.id}')">Delete</button>`:''}</div></div></div>${replies.length?`<div style="margin-left:25px;border-left:2px solid #f3c4d5;padding-left:9px">${replies.map(r=>{const rp=profileMap[r.user_id]||{};return `<div class="sv-reply" style="background:#fff;border-radius:10px;padding:9px;margin-top:7px"><b>${esc(rp.full_name||'Member')}</b><div style="overflow-wrap:anywhere;margin:4px 0">${esc(r.content||'')}</div><small class="muted">${r.created_at?new Date(r.created_at).toLocaleString():''}</small>${r.user_id===currentUser.id?` <button class="secondary" onclick="deleteComment('${r.id}')">Delete</button>`:''}</div>`}).join('')}</div>`:''}</div>`};
+  const author=profileMap[p.user_id]||{};
+  return `<div class="card"><div class="row"><img class="avatar" style="width:38px;height:38px" src="${esc(author.photo_url||'')}" onerror="this.style.visibility='hidden'"><b>${esc(author.full_name||'Member')}</b></div><p>${esc(p.content||'')}</p>${p.media_url?`<img class="post-image" src="${esc(p.media_url)}">`:''}
+   <div class="post-actions"><button onclick="toggleLike('${p.id}')">${liked?'💗 Liked':'❤️ Like'} · ${postLikes.length}</button><button onclick="commentPost('${p.id}')">💬 Comment · ${topComments.length}</button>${p.user_id===currentUser.id?`<button onclick="deletePost('${p.id}')">Delete</button>`:''}</div>
+   <div class="post-comments">${topComments.map(renderComment).join('')}${commentErr?'<small class="status-rejected">Comments unavailable: '+esc(commentErr.message)+'</small>':''}</div></div>`;
+ }).join('');
 }
 async function toggleLike(postId){
  const {data,error}=await supabaseClient.from("post_likes").select("id").eq("post_id",postId).eq("user_id",currentUser.id).maybeSingle();
@@ -133,8 +139,23 @@ async function toggleLike(postId){
 }
 async function commentPost(postId){
  const content=prompt("Write your comment:");if(!content?.trim())return;
- const {error}=await supabaseClient.from("post_comments").insert({post_id:postId,user_id:currentUser.id,content:content.trim()});
+ const {error}=await supabaseClient.from("post_comments").insert({post_id:postId,user_id:currentUser.id,content:content.trim(),parent_comment_id:null});
  if(error)toast("Comment failed: "+error.message);else{toast("Comment added.");await loadPosts()}
+}
+async function replyToComment(commentId){
+ const content=prompt("Write your reply:");if(!content?.trim())return;
+ const {data:parent,error:parentError}=await supabaseClient.from("post_comments").select("id,post_id,user_id,content").eq("id",commentId).single();
+ if(parentError)return toast("Could not open comment: "+parentError.message);
+ const {error}=await supabaseClient.from("post_comments").insert({post_id:parent.post_id,user_id:currentUser.id,parent_comment_id:parent.id,content:content.trim()});
+ if(error)return toast("Reply failed: "+error.message);
+ if(parent.user_id!==currentUser.id)await createNotification(parent.user_id,"New reply to your comment",(currentProfile.full_name||"Someone")+" replied: "+content.trim().slice(0,120));
+ toast("Reply added.");await loadPosts();
+}
+async function deleteComment(commentId){
+ if(!confirm("Delete this comment or reply?"))return;
+ const {error}=await supabaseClient.from("post_comments").delete().eq("id",commentId).eq("user_id",currentUser.id);
+ if(error)return toast("Could not delete: "+error.message);
+ toast("Comment deleted.");await loadPosts();
 }
 async function deletePost(id){if(!confirm("Delete this post?"))return;const {error}=await supabaseClient.from("posts").delete().eq("id",id).eq("user_id",currentUser.id);if(error)toast(error.message);else loadPosts()}
 async function loadFollowCounts(){const a=await supabaseClient.from("follows").select("*",{count:"exact",head:true}).eq("following_id",currentUser.id);const b=await supabaseClient.from("follows").select("*",{count:"exact",head:true}).eq("follower_id",currentUser.id);$("followerCount").textContent=a.count||0;$("followingCount").textContent=b.count||0}
