@@ -104,9 +104,38 @@ async function loadProfile(){let {data,error}=await supabaseClient.from("profile
 async function saveProfile(){try{const file=$("editPhoto").files[0];let photo=currentProfile.photo_url||null;if(file)photo=await uploadFile("avatars",file);const payload={id:currentUser.id,full_name:$("editName").value.trim(),age:Number($("editAge").value),location:$("editLocation").value.trim(),bio:$("editBio").value.trim(),interests:$("editInterests").value.split(",").map(x=>x.trim()).filter(Boolean),photo_url:photo};if(payload.age<18)return toast("You must be 18 or older.");const {error}=await supabaseClient.from("profiles").upsert(payload);if(error)throw error;toast("Profile saved.");loadProfile()}catch(e){toast(e.message)}}
 async function loadDiscover(){const {data,error}=await supabaseClient.from("profiles").select("id,full_name,age,country,location,bio,photo_url").neq("id",currentUser.id).order("created_at",{ascending:false}).limit(60);if(error)return toast(error.message);$("discoverList").innerHTML=(data||[]).map(p=>`<div class="card row"><img class="avatar" src="${esc(p.photo_url||"")}" onerror="this.style.visibility='hidden'"><div style="flex:1"><b>${esc(p.full_name||"Member")}, ${esc(p.age||"")}</b><p class="muted">${esc(p.country||"")} · ${esc(p.location||"")}<br>${esc(p.bio||"")}</p><button class="primary" onclick="startChat('${p.id}')">Message</button></div></div>`).join("")||'<div class="card">No other members found yet.</div>'}
 async function publishPost(){try{const text=$("postText").value.trim(),file=$("postImage").files[0];if(!text&&!file)return toast("Write something or choose a photo/video.");const media_url=file?await uploadFile("posts",file):null;const {error}=await supabaseClient.from("posts").insert({user_id:currentUser.id,content:text,media_url});if(error)throw error;$("postText").value="";$("postImage").value="";toast("Post published.");loadPosts()}catch(e){toast(e.message)}}
-async function loadPosts(){const {data,error}=await supabaseClient.from("posts").select("*,profiles(full_name,photo_url)").order("created_at",{ascending:false}).limit(50);if(error)return toast(error.message);$("communityPosts").innerHTML=(data||[]).map(p=>`<div class="card"><b>${esc(p.profiles?.full_name||"Member")}</b><p>${esc(p.content||"")}</p>${p.media_url?`<img class="post-image" src="${esc(p.media_url)}">`:""}<div class="post-actions"><button onclick="toggleLike('${p.id}')">❤️ Like</button><button onclick="commentPost('${p.id}')">💬 Comment</button>${p.user_id===currentUser.id?`<button onclick="deletePost('${p.id}')">Delete</button>`:""}</div></div>`).join("")||'<div class="card">No posts yet. Be the first to share.</div>'}
-async function toggleLike(postId){const {data}=await supabaseClient.from("post_likes").select("id").eq("post_id",postId).eq("user_id",currentUser.id).maybeSingle();let r=data?await supabaseClient.from("post_likes").delete().eq("id",data.id):await supabaseClient.from("post_likes").insert({post_id:postId,user_id:currentUser.id});if(r.error)toast(r.error.message);else loadPosts()}
-async function commentPost(postId){const content=prompt("Write your comment:");if(!content?.trim())return;const {error}=await supabaseClient.from("post_comments").insert({post_id:postId,user_id:currentUser.id,content:content.trim()});if(error)toast(error.message);else toast("Comment added.")}
+async function loadPosts(){
+ const box=$("communityPosts");
+ const {data:posts,error}=await supabaseClient.from("posts").select("*,profiles(full_name,photo_url)").order("created_at",{ascending:false}).limit(50);
+ if(error){box.innerHTML='<div class="card">Could not load posts: '+esc(error.message)+'</div>';return}
+ if(!posts?.length){box.innerHTML='<div class="card">No posts yet. Be the first to share.</div>';return}
+ const ids=posts.map(p=>p.id);
+ const [{data:likes,error:likeErr},{data:comments,error:commentErr}]=await Promise.all([
+  supabaseClient.from("post_likes").select("id,post_id,user_id").in("post_id",ids),
+  supabaseClient.from("post_comments").select("id,post_id,user_id,content,created_at,profiles(full_name)").in("post_id",ids).order("created_at",{ascending:true})
+ ]);
+ if(likeErr)console.warn("Post likes could not be loaded:",likeErr.message);
+ if(commentErr)console.warn("Post comments could not be loaded:",commentErr.message);
+ box.innerHTML=posts.map(p=>{
+  const postLikes=(likes||[]).filter(x=>x.post_id===p.id);
+  const postComments=(comments||[]).filter(x=>x.post_id===p.id);
+  const liked=postLikes.some(x=>x.user_id===currentUser.id);
+  return `<div class="card"><b>${esc(p.profiles?.full_name||"Member")}</b><p>${esc(p.content||"")}</p>${p.media_url?`<img class="post-image" src="${esc(p.media_url)}">`:""}
+   <div class="post-actions"><button onclick="toggleLike('${p.id}')">${liked?"💗 Liked":"❤️ Like"} · ${postLikes.length}</button><button onclick="commentPost('${p.id}')">💬 Comment · ${postComments.length}</button>${p.user_id===currentUser.id?`<button onclick="deletePost('${p.id}')">Delete</button>`:""}</div>
+   <div class="post-comments">${postComments.map(c=>`<div style="background:#faf6f8;border-radius:10px;padding:9px;margin-top:7px"><b>${esc(c.profiles?.full_name||"Member")}</b><div>${esc(c.content||"")}</div><small class="muted">${c.created_at?new Date(c.created_at).toLocaleString():""}</small></div>`).join("")}${commentErr?'<small class="status-rejected">Comments unavailable: '+esc(commentErr.message)+'</small>':""}</div></div>`;
+ }).join("");
+}
+async function toggleLike(postId){
+ const {data,error}=await supabaseClient.from("post_likes").select("id").eq("post_id",postId).eq("user_id",currentUser.id).maybeSingle();
+ if(error)return toast("Could not check like: "+error.message);
+ const result=data?await supabaseClient.from("post_likes").delete().eq("id",data.id):await supabaseClient.from("post_likes").insert({post_id:postId,user_id:currentUser.id});
+ if(result.error)toast("Like failed: "+result.error.message);else await loadPosts();
+}
+async function commentPost(postId){
+ const content=prompt("Write your comment:");if(!content?.trim())return;
+ const {error}=await supabaseClient.from("post_comments").insert({post_id:postId,user_id:currentUser.id,content:content.trim()});
+ if(error)toast("Comment failed: "+error.message);else{toast("Comment added.");await loadPosts()}
+}
 async function deletePost(id){if(!confirm("Delete this post?"))return;const {error}=await supabaseClient.from("posts").delete().eq("id",id).eq("user_id",currentUser.id);if(error)toast(error.message);else loadPosts()}
 async function loadFollowCounts(){const a=await supabaseClient.from("follows").select("*",{count:"exact",head:true}).eq("following_id",currentUser.id);const b=await supabaseClient.from("follows").select("*",{count:"exact",head:true}).eq("follower_id",currentUser.id);$("followerCount").textContent=a.count||0;$("followingCount").textContent=b.count||0}
 async function loadGallery(){const {data,error}=await supabaseClient.from("gallery_photos").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false});if(error)return;const rows=data||[];$("galleryCount").textContent=rows.length;$("myGallery").innerHTML=rows.map(x=>`<img src="${esc(x.photo_url)}" alt="Gallery photo">`).join("")}
