@@ -1,46 +1,38 @@
-name: Build StoryVerse Love Android APK
+name: StoryVerse Love APK
 
-on:
-workflow_dispatch:
-
-push:
-branches:
-- main
+'on':
+  workflow_dispatch:
+  push:
+    branches:
+      - main
 
 jobs:
-build-android:
-runs-on: ubuntu-latest
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
 
-steps:
-  - name: Checkout repository
-    uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
 
-  - name: Set up Node.js
-    uses: actions/setup-node@v4
-    with:
-      node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
 
-  - name: Set up Java
-    uses: actions/setup-java@v4
-    with:
-      distribution: temurin
-      java-version: 21
+      - run: npm install
 
-  - name: Install dependencies
-    run: npm install
+      - run: npx cap add android
 
-  - name: Add Android platform
-    run: npx cap add android
+      - run: npx cap sync android
 
-  - name: Sync app files
-    run: npx cap sync android
+      - name: Build APK
+        working-directory: android
+        run: chmod +x gradlew && ./gradlew assembleDebug
 
-  - name: Build APK
-    working-directory: android
-    run: chmod +x gradlew && ./gradlew assembleDebug
-
-  - name: Upload APK
-    uses: actions/upload-artifact@v4
-    with:
-      name: StoryVerse-Love-Android-APK
-      path: android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: StoryVerse-Love-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
