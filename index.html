@@ -14,6 +14,7 @@ header h2{margin:0;font-size:20px}.container{max-width:750px;margin:auto;padding
 .card{background:#fff;border-radius:17px;padding:16px;margin-bottom:14px;box-shadow:0 2px 12px #0000000b}
 input,textarea,select{width:100%;padding:13px;border:1px solid #ddd;border-radius:11px;margin:7px 0;background:#fff;outline:none}textarea{resize:vertical;min-height:80px}
 .primary{background:linear-gradient(120deg,var(--pink),var(--purple));color:#fff;padding:12px 17px;border-radius:11px;font-weight:bold}
+.primary:disabled{opacity:.6;cursor:not-allowed}
 .secondary{background:#fce4ec;color:#c2185b;padding:10px 14px;border-radius:10px}.danger{background:#ffebee;color:#c62828;padding:10px;border-radius:10px}
 .hidden{display:none!important}.muted{color:var(--muted);font-size:13px}.row{display:flex;align-items:center;gap:10px}.space{justify-content:space-between}
 .avatar{width:55px;height:55px;border-radius:50%;object-fit:cover;background:#f8bbd0;flex-shrink:0}.avatar.big{width:100px;height:100px}
@@ -32,7 +33,6 @@ input,textarea,select{width:100%;padding:13px;border:1px solid #ddd;border-radiu
 #callModal{position:fixed;inset:0;background:#17121eee;z-index:1000;display:flex;align-items:center;justify-content:center;padding:15px}.call-box{background:#fff;border-radius:18px;padding:18px;width:100%;max-width:450px;text-align:center}
 .call-video{width:100%;max-height:300px;background:#222;border-radius:12px;object-fit:contain}.local-video{width:110px;height:140px;object-fit:cover;background:#333;border-radius:12px;margin-top:8px}
 .progress{height:5px;background:#eee;border-radius:9px;overflow:hidden;margin:8px 0}.progress>i{display:block;height:100%;width:0;background:var(--pink)}
-/* Member profile viewer */
 #memberProfileModal{position:fixed;inset:0;background:#17121eaa;z-index:900;overflow:auto;padding:18px}
 .member-profile-box{max-width:520px;margin:25px auto;background:#fff;border-radius:18px;padding:18px;position:relative}
 .member-profile-box .close-profile{position:absolute;right:14px;top:12px}
@@ -45,47 +45,228 @@ input,textarea,select{width:100%;padding:13px;border:1px solid #ddd;border-radiu
 </style>
 </head>
 <body>
-<header><div><h2>💗 StoryVerse Love</h2><small>Meet • Connect • Chat</small></div><button onclick="logout()" class="secondary hidden" id="logoutBtn">Logout</button></header>
+
+<header>
+<div><h2>💗 StoryVerse Love</h2><small>Meet • Connect • Chat</small></div>
+<button onclick="logout()" class="secondary hidden" id="logoutBtn">Logout</button>
+</header>
 
 <section id="authScreen">
- <div class="card">
-  <h1>Welcome to StoryVerse Love 💕</h1><p class="muted" style="text-align:center">An 18+ community to meet people and build meaningful connections.</p>
-  <div id="loginForm"><h3>Login</h3><input id="loginEmail" type="email" placeholder="Email address"><input id="loginPassword" type="password" placeholder="Password"><button class="primary" style="width:100%" onclick="login()">Login</button><p class="muted">No account? <a href="#" onclick="showRegister();return false">Create account</a></p></div>
-  <div id="registerForm" class="hidden"><h3>Create your account</h3><input id="regName" placeholder="Full name"><input id="regAge" type="number" min="18" placeholder="Age"><input id="regCountry" placeholder="Country"><input id="regEmail" type="email" placeholder="Email"><input id="regPassword" type="password" placeholder="Password (at least 6 characters)"><button class="primary" style="width:100%" onclick="register()">Register</button><p class="muted">Already registered? <a href="#" onclick="showLogin();return false">Login</a></p></div>
- </div>
+<div class="card">
+<h1>Welcome to StoryVerse Love 💕</h1>
+<p class="muted" style="text-align:center">An 18+ community to meet people and build meaningful connections.</p>
+
+<div id="loginForm">
+<h3>Login</h3>
+<input id="loginEmail" type="email" placeholder="Email address">
+<input id="loginPassword" type="password" placeholder="Password">
+<button class="primary" style="width:100%" onclick="login()">Login</button>
+<p class="muted">No account? <a href="#" onclick="showRegister();return false">Create account</a></p>
+</div>
+
+<div id="registerForm" class="hidden">
+<h3>Create your account</h3>
+<input id="regName" placeholder="Full name">
+<input id="regAge" type="number" min="18" placeholder="Age">
+<input id="regCountry" placeholder="Country">
+<input id="regEmail" type="email" placeholder="Email">
+<input id="regPassword" type="password" placeholder="Password (at least 6 characters)">
+<button class="primary" id="registerButton" style="width:100%" onclick="register()">Register</button>
+<p class="muted">Already registered? <a href="#" onclick="showLogin();return false">Login</a></p>
+</div>
+</div>
 </section>
 
-<main id="app" class="hidden"><div class="container">
+<main id="app" class="hidden">
+<div class="container">
+
 <section id="home" class="page active">
- <div class="card"><h2>Welcome to StoryVerse Love 💗</h2><p>Discover people, make friends and connect.</p><button class="primary" onclick="openPage('discover')">Discover People</button></div>
- <div class="card"><h3>💬 Your Messages</h3><button class="primary" onclick="openPage('messages')">Open Messages</button></div>
- <div class="card"><h3>🔔 Notifications</h3><p id="homeNotificationCount" class="muted">No new notifications.</p><button class="secondary" onclick="openPage('notifications')">View Notifications</button></div>
- <div class="card"><h3>🎧 Customer Support</h3><button class="secondary" onclick="openPage('support')">Contact Support</button></div>
- <div class="card"><h3>Community updates</h3><button class="secondary" onclick="openPage('community')">Visit Community</button></div>
- <div class="card row"><img id="homeAvatar" class="avatar" alt="Profile"><div><strong id="homeName">Member</strong><p class="muted">Welcome back!</p></div></div>
+<div class="card">
+<h2>Welcome to StoryVerse Love 💗</h2>
+<p>Discover people, make friends and connect.</p>
+<button class="primary" onclick="openPage('discover')">Discover People</button>
+</div>
+<div class="card"><h3>💬 Your Messages</h3><button class="primary" onclick="openPage('messages')">Open Messages</button></div>
+<div class="card"><h3>🔔 Notifications</h3><p id="homeNotificationCount" class="muted">No new notifications.</p><button class="secondary" onclick="openPage('notifications')">View Notifications</button></div>
+<div class="card"><h3>🎧 Customer Support</h3><button class="secondary" onclick="openPage('support')">Contact Support</button></div>
+<div class="card"><h3>Community updates</h3><button class="secondary" onclick="openPage('community')">Visit Community</button></div>
+<div class="card row"><img id="homeAvatar" class="avatar" alt="Profile"><div><strong id="homeName">Member</strong><p class="muted">Welcome back!</p></div></div>
 </section>
+
 <section id="discover" class="page"><h2>Discover People ❤️</h2><div id="discoverList"></div></section>
-<section id="community" class="page"><h2>Community</h2><div class="card"><h3>Create a post</h3><textarea id="postText" placeholder="What would you like to share?"></textarea><input id="postImage" type="file" accept="image/*,video/*"><button class="primary" onclick="publishPost()">Publish Post</button><div class="progress hidden" id="postProgress"><i></i></div></div><div id="communityPosts"></div></section>
-<section id="profile" class="page"><h2>My Profile</h2><div class="card" style="text-align:center"><img id="profileAvatar" class="avatar big" alt="Profile"><h2 id="profileName">Your Name</h2><span id="vipBadge" class="badge hidden">⭐ VIP MEMBER</span><p id="profileAbout" class="muted"></p><div class="row" style="margin-top:20px"><div class="stat"><strong id="followerCount">0</strong><small>Followers</small></div><div class="stat"><strong id="followingCount">0</strong><small>Following</small></div><div class="stat"><strong id="galleryCount">0</strong><small>Photos</small></div></div></div>
- <div class="card"><h3>Edit profile</h3><input id="editName" placeholder="Full name"><input id="editAge" type="number" min="18" placeholder="Age"><input id="editLocation" placeholder="Location"><textarea id="editBio" placeholder="Your bio"></textarea><input id="editInterests" placeholder="Interests and hobbies"><label>Profile picture</label><input id="editPhoto" type="file" accept="image/*"><button class="primary" onclick="saveProfile()">Save Profile</button><div class="progress hidden" id="profileProgress"><i></i></div></div>
- <div class="card"><h3>My photo gallery</h3><input id="galleryPhoto" type="file" accept="image/*"><button class="secondary" onclick="addGalleryPhoto()">Add Photo</button><div id="myGallery" class="profile-grid" style="margin-top:12px"></div></div>
+
+<section id="community" class="page">
+<h2>Community</h2>
+<div class="card">
+<h3>Create a post</h3>
+<textarea id="postText" placeholder="What would you like to share?"></textarea>
+<input id="postImage" type="file" accept="image/*,video/*">
+<button class="primary" onclick="publishPost()">Publish Post</button>
+<div class="progress hidden" id="postProgress"><i></i></div>
+</div>
+<div id="communityPosts"></div>
 </section>
-<section id="messages" class="page"><h2>Messages 💬</h2><div class="card"><h3>💎 Your Chat Subscription</h3><div id="subscriptionInfo">Checking subscription...</div><button class="primary" onclick="openPage('wallet')">Subscribe Now</button></div><div class="card" id="conversationCard"><div class="row space"><h3>My Conversations</h3><button class="secondary" onclick="loadChatList()">↻ Refresh</button></div><div id="chatList">Loading...</div></div>
- <div class="card hidden" id="chatWindow"><div class="row space"><div class="row"><img id="chatAvatar" class="avatar" alt=""><strong id="chatTitle">Conversation</strong></div><button class="secondary" onclick="closeChat()">Close</button></div><div id="chatSubscriptionLock" class="hidden"><p class="status-rejected">Chat subscription required.</p><button class="primary" onclick="openPage('wallet')">Subscribe</button></div><div id="chatActiveArea"><div id="chatMessages" style="height:330px;overflow:auto;margin:12px 0"></div><div class="row"><input id="chatInput" placeholder="Write a message..." onkeydown="if(event.key==='Enter')sendMessage()"><button class="primary" onclick="sendMessage()">Send</button></div><div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="secondary" onclick="$('chatFile').click()">📷 Photo/video</button><input type="file" id="chatFile" accept="image/*,video/*" hidden onchange="sendChatFile()"><button class="secondary" onclick="startCall('audio')">📞 Voice</button><button class="secondary" onclick="startCall('video')">🎥 Video</button></div></div></div>
+
+<section id="profile" class="page">
+<h2>My Profile</h2>
+<div class="card" style="text-align:center">
+<img id="profileAvatar" class="avatar big" alt="Profile">
+<h2 id="profileName">Your Name</h2>
+<span id="vipBadge" class="badge hidden">⭐ VIP MEMBER</span>
+<p id="profileAbout" class="muted"></p>
+<div class="row" style="margin-top:20px">
+<div class="stat"><strong id="followerCount">0</strong><small>Followers</small></div>
+<div class="stat"><strong id="followingCount">0</strong><small>Following</small></div>
+<div class="stat"><strong id="galleryCount">0</strong><small>Photos</small></div>
+</div>
+</div>
+<div class="card">
+<h3>Edit profile</h3>
+<input id="editName" placeholder="Full name">
+<input id="editAge" type="number" min="18" placeholder="Age">
+<input id="editLocation" placeholder="Location">
+<textarea id="editBio" placeholder="Your bio"></textarea>
+<input id="editInterests" placeholder="Interests and hobbies">
+<label>Profile picture</label>
+<input id="editPhoto" type="file" accept="image/*">
+<button class="primary" onclick="saveProfile()">Save Profile</button>
+<div class="progress hidden" id="profileProgress"><i></i></div>
+</div>
+<div class="card">
+<h3>My photo gallery</h3>
+<input id="galleryPhoto" type="file" accept="image/*">
+<button class="secondary" onclick="addGalleryPhoto()">Add Photo</button>
+<div id="myGallery" class="profile-grid" style="margin-top:12px"></div>
+</div>
 </section>
-<section id="wallet" class="page"><h2>Wallet & VIP ⭐</h2><div class="card"><h3>Your Subscription</h3><div id="walletSubscriptionInfo">Loading...</div></div><div class="card"><h3>VIP Membership</h3><select id="vipPlan"><option value="1000" data-days="7">7 Days — ₦1,000/$10</option><option value="1500" data-days="14">14 Days — ₦1,500/$15</option><option value="3000" data-days="30">30 Days — ₦3,000/$20</option><option value="7000" data-days="90">90 Days — ₦7,000/$25</option></select><button class="primary" onclick="selectPlan()">Continue to Payment</button></div>
- <div class="card hidden" id="paymentBox"><h3>Payment Information</h3><label>Payment method</label><select id="paymentMethod" onchange="switchPaymentMethod()"><option value="opay">OPay Nigeria</option><option value="momo">MoMo PSB Nigeria</option><option value="raenest">Raenest USD</option><option value="giftcard">Gift Card</option></select><div id="paymentDetails"></div><label>Upload payment proof</label><input id="paymentProof" type="file" accept="image/*"><button class="primary" onclick="submitPaymentProof()">Submit Payment Proof</button><div class="progress hidden" id="paymentProgress"><i></i></div><p class="muted">Payment remains pending until an administrator verifies it.</p></div>
- <div class="card"><h3>My Payment History</h3><div id="myPaymentHistory">Loading...</div></div>
+
+<section id="messages" class="page">
+<h2>Messages 💬</h2>
+<div class="card">
+<h3>💎 Your Chat Subscription</h3>
+<div id="subscriptionInfo">Checking subscription...</div>
+<button class="primary" onclick="openPage('wallet')">Subscribe Now</button>
+</div>
+<div class="card" id="conversationCard">
+<div class="row space"><h3>My Conversations</h3><button class="secondary" onclick="loadChatList()">↻ Refresh</button></div>
+<div id="chatList">Loading...</div>
+</div>
+<div class="card hidden" id="chatWindow">
+<div class="row space">
+<div class="row"><img id="chatAvatar" class="avatar" alt=""><strong id="chatTitle">Conversation</strong></div>
+<button class="secondary" onclick="closeChat()">Close</button>
+</div>
+<div id="chatSubscriptionLock" class="hidden">
+<p class="status-rejected">Chat subscription required.</p>
+<button class="primary" onclick="openPage('wallet')">Subscribe</button>
+</div>
+<div id="chatActiveArea">
+<div id="chatMessages" style="height:330px;overflow:auto;margin:12px 0"></div>
+<div class="row">
+<input id="chatInput" placeholder="Write a message..." onkeydown="if(event.key==='Enter')sendMessage()">
+<button class="primary" onclick="sendMessage()">Send</button>
+</div>
+<div class="row" style="margin-top:8px;flex-wrap:wrap">
+<button class="secondary" onclick="$('chatFile').click()">📷 Photo/video</button>
+<input type="file" id="chatFile" accept="image/*,video/*" hidden onchange="sendChatFile()">
+<button class="secondary" onclick="startCall('audio')">📞 Voice</button>
+<button class="secondary" onclick="startCall('video')">🎥 Video</button>
+</div>
+</div>
+</div>
 </section>
-<section id="calls" class="page"><h2>Calls 📞</h2><div class="card">Open a conversation with a member to start a voice or video call.<button class="primary" onclick="openPage('discover')">Find Someone</button></div></section>
-<section id="notifications" class="page"><h2>Notifications 🔔</h2><div class="card"><div class="row space"><p class="muted">Your latest activities.</p><button class="secondary" onclick="markAllNotificationsRead()">Mark all read</button></div><div id="notificationList">Loading...</div></div></section>
-<section id="support" class="page"><h2>Customer Service Support 🎧</h2><div class="card"><p class="muted">Send a message to our support team.</p><div id="supportHistory" style="max-height:400px;overflow:auto;margin:12px 0">Loading...</div><textarea id="supportMessage" placeholder="Write your message..."></textarea><button class="primary" style="width:100%" onclick="sendSupport()">Send Message</button></div></section>
-</div></main>
+
+<section id="wallet" class="page">
+<h2>Wallet & VIP ⭐</h2>
+<div class="card"><h3>Your Subscription</h3><div id="walletSubscriptionInfo">Loading...</div></div>
+<div class="card">
+<h3>VIP Membership</h3>
+<select id="vipPlan">
+<option value="1000" data-days="7">7 Days — ₦1,000/$10</option>
+<option value="1500" data-days="14">14 Days — ₦1,500/$15</option>
+<option value="3000" data-days="30">30 Days — ₦3,000/$20</option>
+<option value="7000" data-days="90">90 Days — ₦7,000/$25</option>
+</select>
+<button class="primary" onclick="selectPlan()">Continue to Payment</button>
+</div>
+<div class="card hidden" id="paymentBox">
+<h3>Payment Information</h3>
+<label>Payment method</label>
+<select id="paymentMethod" onchange="switchPaymentMethod()">
+<option value="opay">OPay Nigeria</option>
+<option value="momo">MoMo PSB Nigeria</option>
+<option value="raenest">Raenest USD</option>
+<option value="giftcard">Gift Card</option>
+</select>
+<div id="paymentDetails"></div>
+<label>Upload payment proof</label>
+<input id="paymentProof" type="file" accept="image/*">
+<button class="primary" onclick="submitPaymentProof()">Submit Payment Proof</button>
+<div class="progress hidden" id="paymentProgress"><i></i></div>
+<p class="muted">Payment remains pending until an administrator verifies it.</p>
+</div>
+<div class="card"><h3>My Payment History</h3><div id="myPaymentHistory">Loading...</div></div>
+</section>
+
+<section id="calls" class="page">
+<h2>Calls 📞</h2>
+<div class="card">Open a conversation with a member to start a voice or video call.<button class="primary" onclick="openPage('discover')">Find Someone</button></div>
+</section>
+
+<section id="notifications" class="page">
+<h2>Notifications 🔔</h2>
+<div class="card">
+<div class="row space"><p class="muted">Your latest activities.</p><button class="secondary" onclick="markAllNotificationsRead()">Mark all read</button></div>
+<div id="notificationList">Loading...</div>
+</div>
+</section>
+
+<section id="support" class="page">
+<h2>Customer Service Support 🎧</h2>
+<div class="card">
+<p class="muted">Send a message to our support team.</p>
+<div id="supportHistory" style="max-height:400px;overflow:auto;margin:12px 0">Loading...</div>
+<textarea id="supportMessage" placeholder="Write your message..."></textarea>
+<button class="primary" style="width:100%" onclick="sendSupport()">Send Message</button>
+</div>
+</section>
+
+</div>
+</main>
+
 <nav class="tabs hidden" id="bottomNav">
-<button class="active" onclick="openPage('home',this)"><span>🏠</span>Home</button><button onclick="openPage('discover',this)"><span>❤️</span>Discover</button><button onclick="openPage('community',this)"><span>🌍</span>Community</button><button onclick="openPage('messages',this)"><span>💬</span>Messages<span id="messageBadge" class="unread-badge hidden"></span></button><button onclick="openPage('notifications',this)"><span>🔔</span>Alerts<span id="notificationBadge" class="unread-badge hidden"></span></button><button onclick="openPage('support',this)"><span>🎧</span>Support</button><button onclick="openPage('profile',this)"><span>👤</span>Profile</button><button onclick="openPage('wallet',this)"><span>⭐</span>VIP</button>
+<button class="active" onclick="openPage('home',this)"><span>🏠</span>Home</button>
+<button onclick="openPage('discover',this)"><span>❤️</span>Discover</button>
+<button onclick="openPage('community',this)"><span>🌍</span>Community</button>
+<button onclick="openPage('messages',this)"><span>💬</span>Messages<span id="messageBadge" class="unread-badge hidden"></span></button>
+<button onclick="openPage('notifications',this)"><span>🔔</span>Alerts<span id="notificationBadge" class="unread-badge hidden"></span></button>
+<button onclick="openPage('support',this)"><span>🎧</span>Support</button>
+<button onclick="openPage('profile',this)"><span>👤</span>Profile</button>
+<button onclick="openPage('wallet',this)"><span>⭐</span>VIP</button>
 </nav>
-<div id="memberProfileModal" class="hidden" onclick="if(event.target===this)closeMemberProfile()"><div class="member-profile-box"><button class="secondary close-profile" onclick="closeMemberProfile()">✕</button><div id="memberProfileContent">Loading profile...</div></div></div>
-<div id="callModal" class="hidden"><div class="call-box"><h2 id="callTitle">StoryVerse Love Call</h2><p id="callStatus" class="muted">Connecting...</p><video id="remoteVideo" class="call-video" autoplay playsinline></video><video id="localVideo" class="local-video" autoplay muted playsinline></video><audio id="remoteAudio" autoplay></audio><div id="incomingCallActions" class="hidden"><button class="primary" onclick="answerCall()">📞 Answer</button><button class="danger" onclick="declineCall()">Decline</button></div><div id="activeCallActions"><button class="danger" onclick="endCall()">📴 End Call</button></div></div></div>
+
+<div id="memberProfileModal" class="hidden" onclick="if(event.target===this)closeMemberProfile()">
+<div class="member-profile-box">
+<button class="secondary close-profile" onclick="closeMemberProfile()">✕</button>
+<div id="memberProfileContent">Loading profile...</div>
+</div>
+</div>
+
+<div id="callModal" class="hidden">
+<div class="call-box">
+<h2 id="callTitle">StoryVerse Love Call</h2>
+<p id="callStatus" class="muted">Connecting...</p>
+<video id="remoteVideo" class="call-video" autoplay playsinline></video>
+<video id="localVideo" class="local-video" autoplay muted playsinline></video>
+<audio id="remoteAudio" autoplay></audio>
+<div id="incomingCallActions" class="hidden">
+<button class="primary" onclick="answerCall()">📞 Answer</button>
+<button class="danger" onclick="declineCall()">Decline</button>
+</div>
+<div id="activeCallActions"><button class="danger" onclick="endCall()">📴 End Call</button></div>
+</div>
+</div>
+
 <div id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -94,121 +275,1636 @@ input,textarea,select{width:100%;padding:13px;border:1px solid #ddd;border-radiu
 const SUPABASE_URL = "https://uisjgxkxbejltfjybhbv.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_mGNv9zSpx9d7qUaqgOIZ5g_DGbrMjID";
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
 const $ = id => document.getElementById(id);
 let currentUser=null, currentProfile={}, currentChat=null, currentSubscription=null, viewedMemberId=null;
 const CHAT_TRIAL_MS = 2 * 24 * 60 * 60 * 1000;
 let chatTrialTimer = null;
 let chatChannel=null, postChannel=null, notificationChannel=null, supportChannel=null;
 let pc=null, localStream=null, activeCallId=null, callChannel=null, incomingCall=null;
+
 const money=n=>"₦"+Number(n||0).toLocaleString("en-NG");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-function toast(m){const e=$("toast");if(!e){alert(m);return}e.textContent=m;e.style.display="block";clearTimeout(toast.timer);toast.timer=setTimeout(()=>e.style.display="none",3500)}
-function showRegister(){$("loginForm").classList.add("hidden");$("registerForm").classList.remove("hidden")}
-function showLogin(){$("registerForm").classList.add("hidden");$("loginForm").classList.remove("hidden")}
-function openPage(p,b){document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));$(p)?.classList.add("active");document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("active"));if(b)b.classList.add("active");if(p==="discover")loadDiscover();if(p==="community")loadPosts();if(p==="messages"){loadChatList();updateChatAccess();}if(p==="wallet"){renderSubscription();loadPaymentHistory()}if(p==="notifications")loadNotifications();if(p==="support")loadSupport()}
-async function login(){const email=$("loginEmail").value.trim(),password=$("loginPassword").value;if(!email||!password)return toast("Enter your email and password.");const {error}=await supabaseClient.auth.signInWithPassword({email,password});if(error)return toast(error.message);location.reload()}
-async function register(){const name=$("regName").value.trim(),age=Number($("regAge").value),country=$("regCountry").value.trim(),email=$("regEmail").value.trim(),password=$("regPassword").value;if(!name||!country||!email||!password)return toast("Complete all fields.");if(age<18)return toast("StoryVerse Love is for adults aged 18 and above.");if(password.length<6)return toast("Password must be at least 6 characters.");const {data,error}=await supabaseClient.auth.signUp({email,password,options:{data:{full_name:name,age,country}}});if(error)return toast(error.message);if(data.user){const {error:e}=await supabaseClient.from("profiles").upsert({id:data.user.id,full_name:name,age,country});if(e)toast("Account created; profile setup: "+e.message);else toast("Account created. Verify your email if requested.")}}
-async function logout(){await supabaseClient.auth.signOut();location.reload()}
-async function uploadFile(bucket,file){if(!file) return null;const ext=(file.name.split(".").pop()||"bin").replace(/[^a-z0-9]/gi,"");const path=`${currentUser.id}/${Date.now()}-${crypto.randomUUID()}.${ext}`;const {error}=await supabaseClient.storage.from(bucket).upload(path,file,{upsert:false,contentType:file.type||"application/octet-stream"});if(error)throw error;const {data}=supabaseClient.storage.from(bucket).getPublicUrl(path);return data.publicUrl}
-async function loadProfile(){let {data,error}=await supabaseClient.from("profiles").select("*").eq("id",currentUser.id).maybeSingle();if(error){toast(error.message);return}currentProfile=data||{};const p=currentProfile;$("profileName").textContent=p.full_name||"Member";$("profileAbout").textContent=p.bio||"";$("editName").value=p.full_name||"";$("editAge").value=p.age||"";$("editLocation").value=p.location||"";$("editBio").value=p.bio||"";$("editInterests").value=Array.isArray(p.interests)?p.interests.join(", "):(p.interests||"");if(p.photo_url){$("profileAvatar").src=p.photo_url;$("homeAvatar").src=p.photo_url} $("homeName").textContent=p.full_name||"Member";$("vipBadge").classList.toggle("hidden",!await hasActiveSubscription());loadGallery();loadFollowCounts()}
-async function saveProfile(){try{const file=$("editPhoto").files[0];let photo=currentProfile.photo_url||null;if(file)photo=await uploadFile("avatars",file);const payload={id:currentUser.id,full_name:$("editName").value.trim(),age:Number($("editAge").value),location:$("editLocation").value.trim(),bio:$("editBio").value.trim(),interests:$("editInterests").value.split(",").map(x=>x.trim()).filter(Boolean),photo_url:photo};if(payload.age<18)return toast("You must be 18 or older.");const {error}=await supabaseClient.from("profiles").upsert(payload);if(error)throw error;toast("Profile saved.");loadProfile()}catch(e){toast(e.message)}}
-async function loadDiscover(){const {data,error}=await supabaseClient.from("profiles").select("id,full_name,age,country,location,bio,interests,photo_url").neq("id",currentUser.id).order("created_at",{ascending:false}).limit(60);if(error)return toast(error.message);$("discoverList").innerHTML=(data||[]).map(p=>`<div class="card row" style="align-items:flex-start"><img class="avatar" src="${esc(p.photo_url||"")}" onerror="this.style.visibility='hidden'"><div style="flex:1;min-width:0"><b>${esc(p.full_name||"Member")}${p.age?`, ${esc(p.age)}`:""}</b><p class="muted">${esc(p.country||"")} ${p.location?"· "+esc(p.location):""}<br>${esc(p.bio||"")}</p><div class="row" style="flex-wrap:wrap"><button class="primary" onclick="viewMemberProfile('${p.id}')">View Profile</button><button class="secondary" onclick="startChat('${p.id}')">Message</button></div></div></div>`).join("")||'<div class="card">No other members found yet.</div>'}
-async function viewMemberProfile(memberId){try{if(memberId===currentUser.id){openPage("profile");return}viewedMemberId=memberId;$("memberProfileModal").classList.remove("hidden");$("memberProfileContent").innerHTML="Loading profile...";const {data:p,error}=await supabaseClient.from("profiles").select("id,full_name,age,gender,country,location,bio,interests,photo_url").eq("id",memberId).maybeSingle();if(error)throw error;if(!p)throw new Error("This member profile is unavailable.");const [{count:followers},{count:following},{data:followRow},{data:photos}] = await Promise.all([supabaseClient.from("follows").select("id",{count:"exact",head:true}).eq("following_id",memberId),supabaseClient.from("follows").select("id",{count:"exact",head:true}).eq("follower_id",memberId),supabaseClient.from("follows").select("id").eq("follower_id",currentUser.id).eq("following_id",memberId).maybeSingle(),supabaseClient.from("gallery_photos").select("photo_url").eq("user_id",memberId).order("created_at",{ascending:false}).limit(12)]);const isFollowing=!!followRow;const interests=Array.isArray(p.interests)?p.interests.join(", "):(p.interests||"");$("memberProfileContent").innerHTML=`<div class="member-cover"><img src="${esc(p.photo_url||"")}" onerror="this.style.visibility='hidden'"><h2>${esc(p.full_name||"Member")}${p.age?", "+esc(p.age):""}</h2><p class="muted">${esc(p.gender||"")} ${p.country?"· "+esc(p.country):""} ${p.location?"· "+esc(p.location):""}</p></div><div class="member-stats"><div class="member-stat"><strong>${followers||0}</strong><small>Followers</small></div><div class="member-stat"><strong>${following||0}</strong><small>Following</small></div><div class="member-stat"><strong>${(photos||[]).length}</strong><small>Photos</small></div></div><div class="member-details"><h3>About</h3><p>${esc(p.bio||"This member has not added a bio yet.")}</p><p><b>Interests:</b> ${esc(interests||"Not added")}</p></div><div class="member-actions"><button id="memberFollowBtn" class="${isFollowing?"following-btn":"primary"}" onclick="toggleMemberFollow('${memberId}')">${isFollowing?"✓ Following":"＋ Follow"}</button><button class="secondary" onclick="closeMemberProfile();startChat('${memberId}')">💬 Message</button></div><h3>Photo Gallery</h3><div class="profile-grid">${(photos||[]).map(x=>`<img src="${esc(x.photo_url)}" alt="Member photo">`).join("")||'<p class="muted">No gallery photos yet.</p>'}</div>`}catch(e){$("memberProfileContent").innerHTML=`<p class="status-rejected">${esc(e.message)}</p>`}}
-function closeMemberProfile(){$("memberProfileModal").classList.add("hidden");viewedMemberId=null}
-async function toggleMemberFollow(memberId){try{const {data:existing,error:checkError}=await supabaseClient.from("follows").select("id").eq("follower_id",currentUser.id).eq("following_id",memberId).maybeSingle();if(checkError)throw checkError;if(existing){const {error}=await supabaseClient.from("follows").delete().eq("id",existing.id);if(error)throw error;toast("You unfollowed this member.")}else{const {error}=await supabaseClient.from("follows").insert({follower_id:currentUser.id,following_id:memberId});if(error)throw error;toast("You are now following this member.");await createNotification(memberId,"New follower",(currentProfile.full_name||"Someone")+" started following you.")}await viewMemberProfile(memberId);await loadFollowCounts()}catch(e){toast("Follow action failed: "+e.message)}}
-async function publishPost(){try{const text=$("postText").value.trim(),file=$("postImage").files[0];if(!text&&!file)return toast("Write something or choose a photo/video.");const media_url=file?await uploadFile("posts",file):null;const {error}=await supabaseClient.from("posts").insert({user_id:currentUser.id,content:text,media_url});if(error)throw error;$("postText").value="";$("postImage").value="";toast("Post published.");loadPosts()}catch(e){toast(e.message)}}
+
+function toast(m){
+ const e=$("toast");
+ if(!e){alert(m);return}
+ e.textContent=m;
+ e.style.display="block";
+ clearTimeout(toast.timer);
+ toast.timer=setTimeout(()=>e.style.display="none",3500);
+}
+
+function showRegister(){
+ $("loginForm").classList.add("hidden");
+ $("registerForm").classList.remove("hidden");
+}
+
+function showLogin(){
+ $("registerForm").classList.add("hidden");
+ $("loginForm").classList.remove("hidden");
+}
+
+function openPage(p,b){
+ document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+ $(p)?.classList.add("active");
+ document.querySelectorAll(".tabs button").forEach(x=>x.classList.remove("active"));
+ if(b)b.classList.add("active");
+ if(p==="discover")loadDiscover();
+ if(p==="community")loadPosts();
+ if(p==="messages"){loadChatList();updateChatAccess();}
+ if(p==="wallet"){renderSubscription();loadPaymentHistory();}
+ if(p==="notifications")loadNotifications();
+ if(p==="support")loadSupport();
+}
+
+async function login(){
+ const email=$("loginEmail").value.trim();
+ const password=$("loginPassword").value;
+
+ if(!email||!password)return toast("Enter your email and password.");
+
+ const {error}=await supabaseClient.auth.signInWithPassword({email,password});
+
+ if(error)return toast(error.message);
+
+ location.reload();
+}
+
+/* UPDATED REGISTRATION FUNCTION */
+async function register(){
+
+ const button=$("registerButton");
+
+ const name=$("regName").value.trim();
+ const age=Number($("regAge").value);
+ const country=$("regCountry").value.trim();
+ const email=$("regEmail").value.trim().toLowerCase();
+ const password=$("regPassword").value;
+
+ if(!name||!country||!email||!password){
+  return toast("Please complete all registration fields.");
+ }
+
+ if(!age||age<18){
+  return toast("StoryVerse Love is for adults aged 18 and above.");
+ }
+
+ if(password.length<6){
+  return toast("Password must contain at least 6 characters.");
+ }
+
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+  return toast("Please enter a valid email address.");
+ }
+
+ button.disabled=true;
+ button.textContent="Creating account...";
+
+ try{
+
+  const {data,error}=await supabaseClient.auth.signUp({
+   email:email,
+   password:password,
+   options:{
+    data:{
+     full_name:name,
+     age:age,
+     country:country
+    }
+   }
+  });
+
+  if(error)throw error;
+
+  if(!data.session){
+
+   toast("Account created, but no login session was returned. Check that email confirmation is OFF in Supabase.");
+
+   return;
+  }
+
+  currentUser=data.user;
+
+  const {error:profileError}=await supabaseClient
+   .from("profiles")
+   .upsert({
+    id:data.user.id,
+    full_name:name,
+    age:age,
+    country:country
+   });
+
+  if(profileError){
+
+   console.error("Profile creation error:",profileError);
+
+   toast("Account created. Opening dashboard; some profile details may need updating.");
+
+  }else{
+
+   toast("Welcome to StoryVerse Love! Opening your dashboard...");
+
+  }
+
+  await showAppAfterRegistration();
+
+ }catch(error){
+
+  console.error("Registration error:",error);
+
+  toast(error.message||"Registration failed. Please try again.");
+
+ }finally{
+
+  button.disabled=false;
+  button.textContent="Register";
+
+ }
+
+}
+
+/* OPEN DASHBOARD AFTER SUCCESSFUL REGISTRATION */
+async function showAppAfterRegistration(){
+
+ try{
+
+  const {data,error}=await supabaseClient.auth.getSession();
+
+  if(error)throw error;
+
+  if(!data.session){
+
+   toast("Please log in to continue.");
+   showLogin();
+   return;
+
+  }
+
+  currentUser=data.session.user;
+
+  $("authScreen").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  $("logoutBtn").classList.remove("hidden");
+  $("bottomNav").classList.remove("hidden");
+
+  await initApp();
+
+ }catch(error){
+
+  console.error("Dashboard opening error:",error);
+
+  toast("Could not open dashboard: "+error.message);
+
+ }
+
+}
+
+async function logout(){
+ await supabaseClient.auth.signOut();
+ location.reload();
+}
+
+async function uploadFile(bucket,file){
+ if(!file)return null;
+
+ const ext=(file.name.split(".").pop()||"bin").replace(/[^a-z0-9]/gi,"");
+ const path=`${currentUser.id}/${Date.now()}-${crypto.randomUUID()}.${ext}`;
+
+ const {error}=await supabaseClient.storage.from(bucket).upload(path,file,{
+  upsert:false,
+  contentType:file.type||"application/octet-stream"
+ });
+
+ if(error)throw error;
+
+ const {data}=supabaseClient.storage.from(bucket).getPublicUrl(path);
+
+ return data.publicUrl;
+}
+
+async function loadProfile(){
+
+ let {data,error}=await supabaseClient
+  .from("profiles")
+  .select("*")
+  .eq("id",currentUser.id)
+  .maybeSingle();
+
+ if(error){
+  toast(error.message);
+  return;
+ }
+
+ currentProfile=data||{};
+
+ const p=currentProfile;
+
+ $("profileName").textContent=p.full_name||"Member";
+ $("profileAbout").textContent=p.bio||"";
+ $("editName").value=p.full_name||"";
+ $("editAge").value=p.age||"";
+ $("editLocation").value=p.location||"";
+ $("editBio").value=p.bio||"";
+
+ $("editInterests").value=Array.isArray(p.interests)
+  ?p.interests.join(", ")
+  :(p.interests||"");
+
+ if(p.photo_url){
+  $("profileAvatar").src=p.photo_url;
+  $("homeAvatar").src=p.photo_url;
+ }
+
+ $("homeName").textContent=p.full_name||"Member";
+
+ $("vipBadge").classList.toggle("hidden",!await hasActiveSubscription());
+
+ loadGallery();
+ loadFollowCounts();
+}
+
+async function saveProfile(){
+
+ try{
+
+  const file=$("editPhoto").files[0];
+
+  let photo=currentProfile.photo_url||null;
+
+  if(file)photo=await uploadFile("avatars",file);
+
+  const payload={
+   id:currentUser.id,
+   full_name:$("editName").value.trim(),
+   age:Number($("editAge").value),
+   location:$("editLocation").value.trim(),
+   bio:$("editBio").value.trim(),
+   interests:$("editInterests").value.split(",").map(x=>x.trim()).filter(Boolean),
+   photo_url:photo
+  };
+
+  if(payload.age<18)return toast("You must be 18 or older.");
+
+  const {error}=await supabaseClient.from("profiles").upsert(payload);
+
+  if(error)throw error;
+
+  toast("Profile saved.");
+
+  loadProfile();
+
+ }catch(e){
+
+  toast(e.message);
+
+ }
+
+}
+
+async function loadDiscover(){
+
+ const {data,error}=await supabaseClient
+  .from("profiles")
+  .select("id,full_name,age,country,location,bio,interests,photo_url")
+  .neq("id",currentUser.id)
+  .order("created_at",{ascending:false})
+  .limit(60);
+
+ if(error)return toast(error.message);
+
+ $("discoverList").innerHTML=(data||[]).map(p=>`
+ <div class="card row" style="align-items:flex-start">
+ <img class="avatar" src="${esc(p.photo_url||"")}" onerror="this.style.visibility='hidden'">
+ <div style="flex:1;min-width:0">
+ <b>${esc(p.full_name||"Member")}${p.age?`, ${esc(p.age)}`:""}</b>
+ <p class="muted">${esc(p.country||"")} ${p.location?"· "+esc(p.location):""}<br>${esc(p.bio||"")}</p>
+ <div class="row" style="flex-wrap:wrap">
+ <button class="primary" onclick="viewMemberProfile('${p.id}')">View Profile</button>
+ <button class="secondary" onclick="startChat('${p.id}')">Message</button>
+ </div>
+ </div>
+ </div>
+ `).join("")||'<div class="card">No other members found yet.</div>';
+
+}
+
+async function viewMemberProfile(memberId){
+
+ try{
+
+  if(memberId===currentUser.id){
+   openPage("profile");
+   return;
+  }
+
+  viewedMemberId=memberId;
+
+  $("memberProfileModal").classList.remove("hidden");
+  $("memberProfileContent").innerHTML="Loading profile...";
+
+  const {data:p,error}=await supabaseClient
+   .from("profiles")
+   .select("id,full_name,age,gender,country,location,bio,interests,photo_url")
+   .eq("id",memberId)
+   .maybeSingle();
+
+  if(error)throw error;
+  if(!p)throw new Error("This member profile is unavailable.");
+
+  const [
+   {count:followers},
+   {count:following},
+   {data:followRow},
+   {data:photos}
+  ]=await Promise.all([
+
+   supabaseClient.from("follows").select("id",{count:"exact",head:true}).eq("following_id",memberId),
+
+   supabaseClient.from("follows").select("id",{count:"exact",head:true}).eq("follower_id",memberId),
+
+   supabaseClient.from("follows").select("id").eq("follower_id",currentUser.id).eq("following_id",memberId).maybeSingle(),
+
+   supabaseClient.from("gallery_photos").select("photo_url").eq("user_id",memberId).order("created_at",{ascending:false}).limit(12)
+
+  ]);
+
+  const isFollowing=!!followRow;
+
+  const interests=Array.isArray(p.interests)?p.interests.join(", "):(p.interests||"");
+
+  $("memberProfileContent").innerHTML=`
+  <div class="member-cover">
+  <img src="${esc(p.photo_url||"")}" onerror="this.style.visibility='hidden'">
+  <h2>${esc(p.full_name||"Member")}${p.age?", "+esc(p.age):""}</h2>
+  <p class="muted">${esc(p.gender||"")} ${p.country?"· "+esc(p.country):""} ${p.location?"· "+esc(p.location):""}</p>
+  </div>
+
+  <div class="member-stats">
+  <div class="member-stat"><strong>${followers||0}</strong><small>Followers</small></div>
+  <div class="member-stat"><strong>${following||0}</strong><small>Following</small></div>
+  <div class="member-stat"><strong>${(photos||[]).length}</strong><small>Photos</small></div>
+  </div>
+
+  <div class="member-details">
+  <h3>About</h3>
+  <p>${esc(p.bio||"This member has not added a bio yet.")}</p>
+  <p><b>Interests:</b> ${esc(interests||"Not added")}</p>
+  </div>
+
+  <div class="member-actions">
+  <button id="memberFollowBtn" class="${isFollowing?"following-btn":"primary"}" onclick="toggleMemberFollow('${memberId}')">${isFollowing?"✓ Following":"＋ Follow"}</button>
+  <button class="secondary" onclick="closeMemberProfile();startChat('${memberId}')">💬 Message</button>
+  </div>
+
+  <h3>Photo Gallery</h3>
+  <div class="profile-grid">
+  ${(photos||[]).map(x=>`<img src="${esc(x.photo_url)}" alt="Member photo">`).join("")||'<p class="muted">No gallery photos yet.</p>'}
+  </div>
+  `;
+
+ }catch(e){
+
+  $("memberProfileContent").innerHTML=`<p class="status-rejected">${esc(e.message)}</p>`;
+
+ }
+
+}
+
+function closeMemberProfile(){
+ $("memberProfileModal").classList.add("hidden");
+ viewedMemberId=null;
+}
+
+async function toggleMemberFollow(memberId){
+
+ try{
+
+  const {data:existing,error:checkError}=await supabaseClient
+   .from("follows")
+   .select("id")
+   .eq("follower_id",currentUser.id)
+   .eq("following_id",memberId)
+   .maybeSingle();
+
+  if(checkError)throw checkError;
+
+  if(existing){
+
+   const {error}=await supabaseClient.from("follows").delete().eq("id",existing.id);
+
+   if(error)throw error;
+
+   toast("You unfollowed this member.");
+
+  }else{
+
+   const {error}=await supabaseClient.from("follows").insert({
+    follower_id:currentUser.id,
+    following_id:memberId
+   });
+
+   if(error)throw error;
+
+   toast("You are now following this member.");
+
+   await createNotification(
+    memberId,
+    "New follower",
+    (currentProfile.full_name||"Someone")+" started following you."
+   );
+
+  }
+
+  await viewMemberProfile(memberId);
+  await loadFollowCounts();
+
+ }catch(e){
+
+  toast("Follow action failed: "+e.message);
+
+ }
+
+}
+
+async function publishPost(){
+
+ try{
+
+  const text=$("postText").value.trim();
+  const file=$("postImage").files[0];
+
+  if(!text&&!file)return toast("Write something or choose a photo/video.");
+
+  const media_url=file?await uploadFile("posts",file):null;
+
+  const {error}=await supabaseClient.from("posts").insert({
+   user_id:currentUser.id,
+   content:text,
+   media_url
+  });
+
+  if(error)throw error;
+
+  $("postText").value="";
+  $("postImage").value="";
+
+  toast("Post published.");
+
+  loadPosts();
+
+ }catch(e){
+
+  toast(e.message);
+
+ }
+
+}
+
 async function loadPosts(){
+
  const box=$("communityPosts");
- const {data:posts,error}=await supabaseClient.from("posts").select("*").order("created_at",{ascending:false}).limit(50);
- if(error){box.innerHTML='<div class="card">Could not load posts: '+esc(error.message)+'</div>';return}
- if(!posts?.length){box.innerHTML='<div class="card">No posts yet. Be the first to share.</div>';return}
+
+ const {data:posts,error}=await supabaseClient
+  .from("posts")
+  .select("*")
+  .order("created_at",{ascending:false})
+  .limit(50);
+
+ if(error){
+  box.innerHTML='<div class="card">Could not load posts: '+esc(error.message)+'</div>';
+  return;
+ }
+
+ if(!posts?.length){
+  box.innerHTML='<div class="card">No posts yet. Be the first to share.</div>';
+  return;
+ }
+
  const ids=posts.map(p=>p.id);
- const [{data:likes,error:likeErr},{data:comments,error:commentErr}]=await Promise.all([
+
+ const [
+  {data:likes,error:likeErr},
+  {data:comments,error:commentErr}
+ ]=await Promise.all([
+
   supabaseClient.from("post_likes").select("id,post_id,user_id").in("post_id",ids),
+
   supabaseClient.from("post_comments").select("id,post_id,user_id,content,created_at,parent_comment_id").in("post_id",ids).order("created_at",{ascending:true})
+
  ]);
+
  if(likeErr)console.warn("Post likes could not be loaded:",likeErr.message);
  if(commentErr)console.warn("Post comments could not be loaded:",commentErr.message);
- const userIds=[...new Set([...(posts||[]).map(x=>x.user_id),...(comments||[]).map(x=>x.user_id)])];
+
+ const userIds=[...new Set([
+  ...(posts||[]).map(x=>x.user_id),
+  ...(comments||[]).map(x=>x.user_id)
+ ])];
+
  let profileMap={};
- if(userIds.length){const {data:profiles,error:profileErr}=await supabaseClient.from("profiles").select("id,full_name,photo_url").in("id",userIds);if(profileErr)console.warn("Profile names could not be loaded:",profileErr.message);(profiles||[]).forEach(x=>profileMap[x.id]=x)}
+
+ if(userIds.length){
+
+  const {data:profiles,error:profileErr}=await supabaseClient
+   .from("profiles")
+   .select("id,full_name,photo_url")
+   .in("id",userIds);
+
+  if(profileErr)console.warn("Profile names could not be loaded:",profileErr.message);
+
+  (profiles||[]).forEach(x=>profileMap[x.id]=x);
+
+ }
+
  box.innerHTML=posts.map(p=>{
+
   const postLikes=(likes||[]).filter(x=>x.post_id===p.id);
   const postComments=(comments||[]).filter(x=>x.post_id===p.id);
   const topComments=postComments.filter(c=>!c.parent_comment_id);
   const liked=postLikes.some(x=>x.user_id===currentUser.id);
-  const renderComment=c=>{const replies=postComments.filter(r=>r.parent_comment_id===c.id);const profile=profileMap[c.user_id]||{};return `<div class="sv-comment" style="background:#faf6f8;border-radius:12px;padding:10px;margin-top:8px"><div class="row" style="align-items:flex-start"><img class="avatar" style="width:34px;height:34px" src="${esc(profile.photo_url||'')}" onerror="this.style.visibility='hidden'"><div style="flex:1;min-width:0"><b>${esc(profile.full_name||'Member')}</b><div style="overflow-wrap:anywhere;margin:4px 0">${esc(c.content||'')}</div><small class="muted">${c.created_at?new Date(c.created_at).toLocaleString():''}</small><div style="margin-top:6px"><button class="secondary" onclick="replyToComment('${c.id}')">↩️ Reply${replies.length?' · '+replies.length:''}</button>${c.user_id===currentUser.id?` <button class="secondary" onclick="deleteComment('${c.id}')">Delete</button>`:''}</div></div></div>${replies.length?`<div style="margin-left:25px;border-left:2px solid #f3c4d5;padding-left:9px">${replies.map(r=>{const rp=profileMap[r.user_id]||{};return `<div class="sv-reply" style="background:#fff;border-radius:10px;padding:9px;margin-top:7px"><b>${esc(rp.full_name||'Member')}</b><div style="overflow-wrap:anywhere;margin:4px 0">${esc(r.content||'')}</div><small class="muted">${r.created_at?new Date(r.created_at).toLocaleString():''}</small>${r.user_id===currentUser.id?` <button class="secondary" onclick="deleteComment('${r.id}')">Delete</button>`:''}</div>`}).join('')}</div>`:''}</div>`};
+
+  const renderComment=c=>{
+
+   const replies=postComments.filter(r=>r.parent_comment_id===c.id);
+   const profile=profileMap[c.user_id]||{};
+
+   return `
+   <div class="sv-comment" style="background:#faf6f8;border-radius:12px;padding:10px;margin-top:8px">
+   <div class="row" style="align-items:flex-start">
+   <img class="avatar" style="width:34px;height:34px" src="${esc(profile.photo_url||'')}" onerror="this.style.visibility='hidden'">
+   <div style="flex:1;min-width:0">
+   <b>${esc(profile.full_name||'Member')}</b>
+   <div style="overflow-wrap:anywhere;margin:4px 0">${esc(c.content||'')}</div>
+   <small class="muted">${c.created_at?new Date(c.created_at).toLocaleString():''}</small>
+   <div style="margin-top:6px">
+   <button class="secondary" onclick="replyToComment('${c.id}')">↩️ Reply${replies.length?' · '+replies.length:''}</button>
+   ${c.user_id===currentUser.id?` <button class="secondary" onclick="deleteComment('${c.id}')">Delete</button>`:''}
+   </div>
+   </div>
+   </div>
+
+   ${replies.length?`
+   <div style="margin-left:25px;border-left:2px solid #f3c4d5;padding-left:9px">
+   ${replies.map(r=>{
+    const rp=profileMap[r.user_id]||{};
+    return `
+    <div class="sv-reply" style="background:#fff;border-radius:10px;padding:9px;margin-top:7px">
+    <b>${esc(rp.full_name||'Member')}</b>
+    <div style="overflow-wrap:anywhere;margin:4px 0">${esc(r.content||'')}</div>
+    <small class="muted">${r.created_at?new Date(r.created_at).toLocaleString():''}</small>
+    ${r.user_id===currentUser.id?` <button class="secondary" onclick="deleteComment('${r.id}')">Delete</button>`:''}
+    </div>`;
+   }).join('')}
+   </div>`:''}
+
+   </div>`;
+
+  };
+
   const author=profileMap[p.user_id]||{};
-  return `<div class="card"><div class="row"><img class="avatar" style="width:38px;height:38px" src="${esc(author.photo_url||'')}" onerror="this.style.visibility='hidden'"><b>${esc(author.full_name||'Member')}</b></div><p>${esc(p.content||'')}</p>${p.media_url?`<img class="post-image" src="${esc(p.media_url)}">`:''}
-   <div class="post-actions"><button onclick="toggleLike('${p.id}')">${liked?'💗 Liked':'❤️ Like'} · ${postLikes.length}</button><button onclick="commentPost('${p.id}')">💬 Comment · ${topComments.length}</button>${p.user_id===currentUser.id?`<button onclick="deletePost('${p.id}')">Delete</button>`:''}</div>
-   <div class="post-comments">${topComments.map(renderComment).join('')}${commentErr?'<small class="status-rejected">Comments unavailable: '+esc(commentErr.message)+'</small>':''}</div></div>`;
+
+  return `
+  <div class="card">
+  <div class="row">
+  <img class="avatar" style="width:38px;height:38px" src="${esc(author.photo_url||'')}" onerror="this.style.visibility='hidden'">
+  <b>${esc(author.full_name||'Member')}</b>
+  </div>
+
+  <p>${esc(p.content||'')}</p>
+
+  ${p.media_url?`<img class="post-image" src="${esc(p.media_url)}">`:''}
+
+  <div class="post-actions">
+  <button onclick="toggleLike('${p.id}')">${liked?'💗 Liked':'❤️ Like'} · ${postLikes.length}</button>
+  <button onclick="commentPost('${p.id}')">💬 Comment · ${topComments.length}</button>
+  ${p.user_id===currentUser.id?`<button onclick="deletePost('${p.id}')">Delete</button>`:''}
+  </div>
+
+  <div class="post-comments">
+  ${topComments.map(renderComment).join('')}
+  ${commentErr?'<small class="status-rejected">Comments unavailable: '+esc(commentErr.message)+'</small>':''}
+  </div>
+
+  </div>`;
+
  }).join('');
+
 }
+
 async function toggleLike(postId){
- const {data,error}=await supabaseClient.from("post_likes").select("id").eq("post_id",postId).eq("user_id",currentUser.id).maybeSingle();
+
+ const {data,error}=await supabaseClient
+  .from("post_likes")
+  .select("id")
+  .eq("post_id",postId)
+  .eq("user_id",currentUser.id)
+  .maybeSingle();
+
  if(error)return toast("Could not check like: "+error.message);
- const result=data?await supabaseClient.from("post_likes").delete().eq("id",data.id):await supabaseClient.from("post_likes").insert({post_id:postId,user_id:currentUser.id});
- if(result.error)toast("Like failed: "+result.error.message);else await loadPosts();
+
+ const result=data
+  ?await supabaseClient.from("post_likes").delete().eq("id",data.id)
+  :await supabaseClient.from("post_likes").insert({post_id:postId,user_id:currentUser.id});
+
+ if(result.error)toast("Like failed: "+result.error.message);
+ else await loadPosts();
+
 }
+
 async function commentPost(postId){
- const content=prompt("Write your comment:");if(!content?.trim())return;
- const {error}=await supabaseClient.from("post_comments").insert({post_id:postId,user_id:currentUser.id,content:content.trim(),parent_comment_id:null});
- if(error)toast("Comment failed: "+error.message);else{toast("Comment added.");await loadPosts()}
+
+ const content=prompt("Write your comment:");
+
+ if(!content?.trim())return;
+
+ const {error}=await supabaseClient.from("post_comments").insert({
+  post_id:postId,
+  user_id:currentUser.id,
+  content:content.trim(),
+  parent_comment_id:null
+ });
+
+ if(error)toast("Comment failed: "+error.message);
+ else{
+  toast("Comment added.");
+  await loadPosts();
+ }
+
 }
+
 async function replyToComment(commentId){
- const content=prompt("Write your reply:");if(!content?.trim())return;
- const {data:parent,error:parentError}=await supabaseClient.from("post_comments").select("id,post_id,user_id,content").eq("id",commentId).single();
+
+ const content=prompt("Write your reply:");
+
+ if(!content?.trim())return;
+
+ const {data:parent,error:parentError}=await supabaseClient
+  .from("post_comments")
+  .select("id,post_id,user_id,content")
+  .eq("id",commentId)
+  .single();
+
  if(parentError)return toast("Could not open comment: "+parentError.message);
- const {error}=await supabaseClient.from("post_comments").insert({post_id:parent.post_id,user_id:currentUser.id,parent_comment_id:parent.id,content:content.trim()});
+
+ const {error}=await supabaseClient.from("post_comments").insert({
+  post_id:parent.post_id,
+  user_id:currentUser.id,
+  parent_comment_id:parent.id,
+  content:content.trim()
+ });
+
  if(error)return toast("Reply failed: "+error.message);
- if(parent.user_id!==currentUser.id)await createNotification(parent.user_id,"New reply to your comment",(currentProfile.full_name||"Someone")+" replied: "+content.trim().slice(0,120));
- toast("Reply added.");await loadPosts();
+
+ if(parent.user_id!==currentUser.id){
+
+  await createNotification(
+   parent.user_id,
+   "New reply to your comment",
+   (currentProfile.full_name||"Someone")+" replied: "+content.trim().slice(0,120)
+  );
+
+ }
+
+ toast("Reply added.");
+
+ await loadPosts();
+
 }
+
 async function deleteComment(commentId){
+
  if(!confirm("Delete this comment or reply?"))return;
- const {error}=await supabaseClient.from("post_comments").delete().eq("id",commentId).eq("user_id",currentUser.id);
+
+ const {error}=await supabaseClient
+  .from("post_comments")
+  .delete()
+  .eq("id",commentId)
+  .eq("user_id",currentUser.id);
+
  if(error)return toast("Could not delete: "+error.message);
- toast("Comment deleted.");await loadPosts();
+
+ toast("Comment deleted.");
+
+ await loadPosts();
+
 }
-async function deletePost(id){if(!confirm("Delete this post?"))return;const {error}=await supabaseClient.from("posts").delete().eq("id",id).eq("user_id",currentUser.id);if(error)toast(error.message);else loadPosts()}
-async function loadFollowCounts(){const a=await supabaseClient.from("follows").select("*",{count:"exact",head:true}).eq("following_id",currentUser.id);const b=await supabaseClient.from("follows").select("*",{count:"exact",head:true}).eq("follower_id",currentUser.id);$("followerCount").textContent=a.count||0;$("followingCount").textContent=b.count||0}
-async function loadGallery(){const {data,error}=await supabaseClient.from("gallery_photos").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false});if(error)return;const rows=data||[];$("galleryCount").textContent=rows.length;$("myGallery").innerHTML=rows.map(x=>`<img src="${esc(x.photo_url)}" alt="Gallery photo">`).join("")}
-async function addGalleryPhoto(){try{const f=$("galleryPhoto").files[0];if(!f)return toast("Choose a photo.");const url=await uploadFile("gallery",f);const {error}=await supabaseClient.from("gallery_photos").insert({user_id:currentUser.id,photo_url:url});if(error)throw error;$("galleryPhoto").value="";loadGallery();toast("Photo added.")}catch(e){toast(e.message)}}
-async function ensureConversation(other){const {data:existing}=await supabaseClient.from("conversation_participants").select("conversation_id").eq("user_id",currentUser.id);const ids=(existing||[]).map(x=>x.conversation_id);if(ids.length){const {data}=await supabaseClient.from("conversation_participants").select("conversation_id").eq("user_id",other).in("conversation_id",ids).limit(1);if(data?.length)return data[0].conversation_id}const {data:c,error}=await supabaseClient.from("conversations").insert({created_by:currentUser.id}).select().single();if(error)throw error;const {error:e}=await supabaseClient.from("conversation_participants").insert([{conversation_id:c.id,user_id:currentUser.id},{conversation_id:c.id,user_id:other}]);if(e)throw e;return c.id}
-async function startChat(other){try{if(!(await hasChatAccess())){openPage("messages");toast("Your 2-day free chat trial has ended. Subscribe to continue chatting.");return}const id=await ensureConversation(other);currentChat=id;const {data:p}=await supabaseClient.from("profiles").select("full_name,photo_url").eq("id",other).maybeSingle();$("chatTitle").textContent=p?.full_name||"Member";$("chatAvatar").src=p?.photo_url||"";$("chatWindow").classList.remove("hidden");await loadMessages();subscribeMessages();openPage("messages")}catch(e){toast(e.message)}}
-function closeChat(){currentChat=null;$("chatWindow").classList.add("hidden");if(chatChannel)supabaseClient.removeChannel(chatChannel)}
-async function loadChatList(){const {data:parts,error}=await supabaseClient.from("conversation_participants").select("conversation_id").eq("user_id",currentUser.id);if(error)return toast(error.message);const ids=(parts||[]).map(x=>x.conversation_id);if(!ids.length){$("chatList").textContent="No conversations yet. Discover someone to start chatting.";return}const {data:members}=await supabaseClient.from("conversation_participants").select("conversation_id,user_id").in("conversation_id",ids).neq("user_id",currentUser.id);$("chatList").innerHTML=await Promise.all((members||[]).map(async m=>{const {data:p}=await supabaseClient.from("profiles").select("full_name,photo_url").eq("id",m.user_id).maybeSingle();return `<div class="chat-person" onclick="startChat('${m.user_id}')"><img class="avatar" src="${esc(p?.photo_url||"")}"><div class="chat-person-info"><b>${esc(p?.full_name||"Member")}</b><div class="chat-preview">Open conversation</div></div></div>`})).then(x=>x.join(""))}
-async function loadMessages(){if(!currentChat)return;const {data,error}=await supabaseClient.from("messages").select("*").eq("conversation_id",currentChat).order("created_at");if(error)return toast(error.message);$("chatMessages").innerHTML=(data||[]).map(m=>`<div class="chat-bubble ${m.sender_id===currentUser.id?"mine":"theirs"}">${m.file_url?`<a href="${esc(m.file_url)}" target="_blank">Open attachment</a><br>`:""}${esc(m.content||"")}<div class="message-time">${new Date(m.created_at).toLocaleString()}</div></div>`).join("");$("chatMessages").scrollTop=$("chatMessages").scrollHeight}
-function subscribeMessages(){if(chatChannel)supabaseClient.removeChannel(chatChannel);chatChannel=supabaseClient.channel("messages-"+currentChat).on("postgres_changes",{event:"*",schema:"public",table:"messages",filter:"conversation_id=eq."+currentChat},loadMessages).subscribe()}
-async function sendMessage(){if(!(await hasChatAccess())){await updateChatAccess();return toast("Your free chat trial has ended. Subscribe to continue chatting.")}const content=$("chatInput").value.trim();if(!content||!currentChat)return;const {error}=await supabaseClient.from("messages").insert({conversation_id:currentChat,sender_id:currentUser.id,content});if(error)return toast(error.message);$("chatInput").value=""}
-async function sendChatFile(){try{if(!(await hasChatAccess())){await updateChatAccess();return toast("Your free chat trial has ended. Subscribe to continue chatting.")}const f=$("chatFile").files[0];if(!f||!currentChat)return;const url=await uploadFile("chat-files",f);const {error}=await supabaseClient.from("messages").insert({conversation_id:currentChat,sender_id:currentUser.id,file_url:url,content:f.name});if(error)throw error;$("chatFile").value=""}catch(e){toast(e.message)}}
-async function hasActiveSubscription(){const {data,error}=await supabaseClient.from("subscriptions").select("*").eq("user_id",currentUser.id).eq("status","active").gt("expires_at",new Date().toISOString()).order("expires_at",{ascending:false}).limit(1).maybeSingle();if(error){console.error("Subscription check:",error);currentSubscription=null;return false}currentSubscription=data;return !!data}
-async function hasChatAccess(){if(await hasActiveSubscription())return true;const created=currentProfile?.created_at;if(!created)return false;const start=new Date(created).getTime();return Number.isFinite(start)&&Date.now()<start+CHAT_TRIAL_MS}
-async function updateChatAccess(){const allowed=await hasChatAccess();const lock=$("chatSubscriptionLock"),area=$("chatActiveArea");if(lock)lock.classList.toggle("hidden",allowed);if(area)area.classList.toggle("hidden",!allowed);const info=$("subscriptionInfo");if(currentSubscription){if(info)info.innerHTML=`<span class="status-approved">VIP active until ${new Date(currentSubscription.expires_at).toLocaleDateString()}</span>`}else if(currentProfile?.created_at){const end=new Date(currentProfile.created_at).getTime()+CHAT_TRIAL_MS;const remaining=Math.max(0,end-Date.now());if(info)info.innerHTML=allowed?`<span class="status-approved">Your 2-day free chat trial is active. Approximately ${Math.ceil(remaining/3600000)} hour(s) remaining.</span>`:`<span class="status-rejected">Your 2-day free chat trial has ended. Subscribe to continue chatting.</span>`}else if(info){info.innerHTML=`<span class="status-rejected">Your trial start date is unavailable. Please contact support.</span>`}clearTimeout(chatTrialTimer);if(allowed&&!currentSubscription&&currentProfile?.created_at){const end=new Date(currentProfile.created_at).getTime()+CHAT_TRIAL_MS;chatTrialTimer=setTimeout(updateChatAccess,Math.max(0,end-Date.now())+1000)}return allowed}
-async function renderSubscription(){const active=await hasActiveSubscription();const html=active?`VIP active until ${new Date(currentSubscription.expires_at).toLocaleDateString()}`:"No verified active subscription.";if($("walletSubscriptionInfo"))$("walletSubscriptionInfo").textContent=html;$("vipBadge").classList.toggle("hidden",!active);await updateChatAccess()}
-function selectPlan(){const s=$("vipPlan"),o=s.options[s.selectedIndex];window.selectedPlan={amount:Number(o.value),days:Number(o.dataset.days)};$("paymentBox").classList.remove("hidden");switchPaymentMethod()}
-function switchPaymentMethod(){const m=$("paymentMethod").value;const details={opay:"<b>OPay Nigeria</b><br>Account Number: 6587578800<br>Account Name: ANSELEM CHUKWUEBUKA AGBOM",momo:"<b>MoMo PSB Nigeria</b><br>Account Number: 7035349951",raenest:"<b>Raenest USD / Lead Bank</b><br>Account Name: Anselem Agbom<br>Account Number: 215635880410<br>Routing Number: 101019644<br>Account Type: Checking<br>Bank Address: 1801 Main St, Kansas City, MO 64108, USA",giftcard:"Submit a supported gift card for manual review. Never share a gift-card PIN in public."};$("paymentDetails").innerHTML=`<div class="card">${details[m]}${m==="giftcard"?'<textarea id="giftDetails" placeholder="Gift card brand and relevant details (do not enter PIN here)"></textarea>':""}</div>`}
-async function submitPaymentProof(){try{if(!window.selectedPlan)return toast("Choose a VIP plan first.");const f=$("paymentProof").files[0];if(!f)return toast("Upload your payment proof.");const url=await uploadFile("payment-proofs",f);const {error}=await supabaseClient.from("payment_submissions").insert({user_id:currentUser.id,plan:window.selectedPlan.days+" days",amount:window.selectedPlan.amount,payment_method:$("paymentMethod").value,proof_url:url,status:"pending",gift_card_details:$("giftDetails")?.value||null});if(error)throw error;toast("Payment proof submitted. Await admin verification.");loadPaymentHistory()}catch(e){toast(e.message)}}
-async function loadPaymentHistory(){const {data,error}=await supabaseClient.from("payment_submissions").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false});if(error)return toast(error.message);$("myPaymentHistory").innerHTML=(data||[]).map(p=>`<div class="payment-record">${esc(p.plan)} · ${money(p.amount)}<br><span class="status-${esc(p.status)}">${esc(p.status)}</span><br><small>${new Date(p.created_at).toLocaleString()}</small></div>`).join("")||"No payment submissions yet."}
-async function createNotification(userId,title,body){await supabaseClient.from("notifications").insert({user_id:userId,title,body})}
-async function loadNotifications(){const {data,error}=await supabaseClient.from("notifications").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(50);if(error)return toast(error.message);const rows=data||[];$("notificationList").innerHTML=rows.map(n=>`<div class="notification-item ${n.is_read?"":"unread"}"><div><b>${esc(n.title||"Update")}</b><p>${esc(n.body||"")}</p><small>${new Date(n.created_at).toLocaleString()}</small></div></div>`).join("")||"No notifications yet.";$("homeNotificationCount").textContent=rows.filter(x=>!x.is_read).length+" unread notifications.";$("notificationBadge").classList.toggle("hidden",!rows.some(x=>!x.is_read))}
-async function markAllNotificationsRead(){const {error}=await supabaseClient.from("notifications").update({is_read:true}).eq("user_id",currentUser.id);if(error)toast(error.message);else loadNotifications()}
-async function loadSupport(){const {data,error}=await supabaseClient.from("support_messages").select("*").eq("user_id",currentUser.id).order("created_at");if(error)return toast(error.message);$("supportHistory").innerHTML=(data||[]).map(m=>`<div class="chat-bubble ${m.sender_role==="admin"?"theirs":"mine"}">${esc(m.message||m.content||"")}<div class="message-time">${new Date(m.created_at).toLocaleString()}</div></div>`).join("")||"No support messages yet."}
-async function sendSupport(){const message=$("supportMessage").value.trim();if(!message)return toast("Write your message.");const {error}=await supabaseClient.from("support_messages").insert({user_id:currentUser.id,message,sender_role:"user"});if(error)return toast(error.message);$("supportMessage").value="";loadSupport();toast("Message sent to support.")}
-function showCallWindow(){ $("callModal").classList.remove("hidden") }
-function hideCallWindow(){ $("callModal").classList.add("hidden") }
-async function sendSignal(type,payload,receiver){const {error}=await supabaseClient.from("call_signals").insert({conversation_id:currentChat,caller_id:currentUser.id,receiver_id:receiver,call_type:window.callType||"audio",signal_type:type,payload});if(error)throw error}
-async function listenIncomingCalls(){callChannel=supabaseClient.channel("calls-"+currentUser.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"call_signals",filter:"receiver_id=eq."+currentUser.id},async p=>{const s=p.new;if(s.signal_type!=="offer")return;incomingCall=s;activeCallId=s.id;window.callType=s.call_type;$("callTitle").textContent="Incoming "+s.call_type+" call";$("callStatus").textContent="Someone is calling you";$("incomingCallActions").classList.remove("hidden");$("activeCallActions").classList.add("hidden");showCallWindow()}).subscribe()}
-async function startCall(type){if(!(await hasChatAccess())){await updateChatAccess();return toast("Your free chat trial has ended. Subscribe to continue chatting.")}if(!currentChat)return toast("Open a conversation first.");try{const {data:parts}=await supabaseClient.from("conversation_participants").select("user_id").eq("conversation_id",currentChat).neq("user_id",currentUser.id).limit(1);const receiver=parts?.[0]?.user_id;if(!receiver)return toast("Could not find the other member.");window.callType=type;activeCallId=crypto.randomUUID();await setupPeer(type);const offer=await pc.createOffer();await pc.setLocalDescription(offer);await sendSignal("offer",{sdp:offer},receiver);window.callReceiver=receiver;$("callTitle").textContent=type==="video"?"Video call":"Voice call";$("callStatus").textContent="Calling...";$("incomingCallActions").classList.add("hidden");$("activeCallActions").classList.remove("hidden");showCallWindow();listenForCallAnswer()}catch(e){toast("Call error: "+e.message)}}
-async function setupPeer(type){pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]});localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:type==="video"});$("localVideo").srcObject=localStream;$("localVideo").classList.toggle("hidden",type!=="video");localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));pc.ontrack=e=>{const stream=e.streams[0];if(type==="video")$("remoteVideo").srcObject=stream;else $("remoteAudio").srcObject=stream};pc.onicecandidate=e=>{if(e.candidate&&window.callReceiver)sendSignal("ice",{candidate:e.candidate},window.callReceiver).catch(()=>{})}}
-function listenForCallAnswer(){const ch=supabaseClient.channel("call-answer-"+currentUser.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"call_signals",filter:"receiver_id=eq."+currentUser.id},async p=>{const s=p.new;if(s.signal_type==="answer"&&pc)await pc.setRemoteDescription(s.payload.sdp);if(s.signal_type==="ice"&&pc)await pc.addIceCandidate(s.payload.candidate)}).subscribe();window.answerChannel=ch}
-async function answerCall(){try{if(!(await hasChatAccess())){await updateChatAccess();return toast("Your free chat trial has ended. Subscribe to continue chatting.")}if(!incomingCall)return;window.callReceiver=incomingCall.caller_id;await setupPeer(incomingCall.call_type);await pc.setRemoteDescription(incomingCall.payload.sdp);const answer=await pc.createAnswer();await pc.setLocalDescription(answer);await sendSignal("answer",{sdp:answer},window.callReceiver);$("incomingCallActions").classList.add("hidden");$("activeCallActions").classList.remove("hidden");$("callStatus").textContent="Connected";listenForCallAnswer()}catch(e){toast(e.message)}}
-async function declineCall(){if(incomingCall)await sendSignal("decline",{},incomingCall.caller_id).catch(()=>{});finishCall()}
-async function endCall(){if(window.callReceiver)await sendSignal("end",{},window.callReceiver).catch(()=>{});finishCall()}
-function finishCall(){if(pc){pc.close();pc=null}if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null}$("localVideo").srcObject=null;$("remoteVideo").srcObject=null;$("remoteAudio").srcObject=null;incomingCall=null;window.callReceiver=null;hideCallWindow()}
-async function initApp(){const {data:{session}}=await supabaseClient.auth.getSession();if(!session){$("bottomNav").classList.add("hidden");return}currentUser=session.user;$("authScreen").classList.add("hidden");$("app").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");$("bottomNav").classList.remove("hidden");await loadProfile();await renderSubscription();loadDiscover();loadPosts();loadChatList();loadNotifications();loadSupport();listenIncomingCalls();supabaseClient.channel("sv-post-feed").on("postgres_changes",{event:"*",schema:"public",table:"posts"},loadPosts).subscribe();supabaseClient.channel("sv-notifications").on("postgres_changes",{event:"*",schema:"public",table:"notifications",filter:"user_id=eq."+currentUser.id},loadNotifications).subscribe()}
-supabaseClient.auth.onAuthStateChange((_event,session)=>{if(session&&!currentUser){currentUser=session.user;initApp()}});
+
+async function deletePost(id){
+
+ if(!confirm("Delete this post?"))return;
+
+ const {error}=await supabaseClient
+  .from("posts")
+  .delete()
+  .eq("id",id)
+  .eq("user_id",currentUser.id);
+
+ if(error)toast(error.message);
+ else loadPosts();
+
+}
+
+async function loadFollowCounts(){
+
+ const a=await supabaseClient.from("follows").select("*",{count:"exact",head:true}).eq("following_id",currentUser.id);
+
+ const b=await supabaseClient.from("follows").select("*",{count:"exact",head:true}).eq("follower_id",currentUser.id);
+
+ $("followerCount").textContent=a.count||0;
+ $("followingCount").textContent=b.count||0;
+
+}
+
+async function loadGallery(){
+
+ const {data,error}=await supabaseClient
+  .from("gallery_photos")
+  .select("*")
+  .eq("user_id",currentUser.id)
+  .order("created_at",{ascending:false});
+
+ if(error)return;
+
+ const rows=data||[];
+
+ $("galleryCount").textContent=rows.length;
+
+ $("myGallery").innerHTML=rows.map(x=>`
+ <img src="${esc(x.photo_url)}" alt="Gallery photo">
+ `).join("");
+
+}
+
+async function addGalleryPhoto(){
+
+ try{
+
+  const f=$("galleryPhoto").files[0];
+
+  if(!f)return toast("Choose a photo.");
+
+  const url=await uploadFile("gallery",f);
+
+  const {error}=await supabaseClient.from("gallery_photos").insert({
+   user_id:currentUser.id,
+   photo_url:url
+  });
+
+  if(error)throw error;
+
+  $("galleryPhoto").value="";
+
+  loadGallery();
+
+  toast("Photo added.");
+
+ }catch(e){
+
+  toast(e.message);
+
+ }
+
+}
+
+async function ensureConversation(other){
+
+ const {data:existing}=await supabaseClient
+  .from("conversation_participants")
+  .select("conversation_id")
+  .eq("user_id",currentUser.id);
+
+ const ids=(existing||[]).map(x=>x.conversation_id);
+
+ if(ids.length){
+
+  const {data}=await supabaseClient
+   .from("conversation_participants")
+   .select("conversation_id")
+   .eq("user_id",other)
+   .in("conversation_id",ids)
+   .limit(1);
+
+  if(data?.length)return data[0].conversation_id;
+
+ }
+
+ const {data:c,error}=await supabaseClient
+  .from("conversations")
+  .insert({created_by:currentUser.id})
+  .select()
+  .single();
+
+ if(error)throw error;
+
+ const {error:e}=await supabaseClient
+  .from("conversation_participants")
+  .insert([
+   {conversation_id:c.id,user_id:currentUser.id},
+   {conversation_id:c.id,user_id:other}
+  ]);
+
+ if(e)throw e;
+
+ return c.id;
+
+}
+
+async function startChat(other){
+
+ try{
+
+  if(!(await hasChatAccess())){
+   openPage("messages");
+   toast("Your 2-day free chat trial has ended. Subscribe to continue chatting.");
+   return;
+  }
+
+  const id=await ensureConversation(other);
+
+  currentChat=id;
+
+  const {data:p}=await supabaseClient
+   .from("profiles")
+   .select("full_name,photo_url")
+   .eq("id",other)
+   .maybeSingle();
+
+  $("chatTitle").textContent=p?.full_name||"Member";
+  $("chatAvatar").src=p?.photo_url||"";
+
+  $("chatWindow").classList.remove("hidden");
+
+  await loadMessages();
+
+  subscribeMessages();
+
+  openPage("messages");
+
+ }catch(e){
+
+  toast(e.message);
+
+ }
+
+}
+
+function closeChat(){
+
+ currentChat=null;
+
+ $("chatWindow").classList.add("hidden");
+
+ if(chatChannel)supabaseClient.removeChannel(chatChannel);
+
+}
+
+async function loadChatList(){
+
+ const {data:parts,error}=await supabaseClient
+  .from("conversation_participants")
+  .select("conversation_id")
+  .eq("user_id",currentUser.id);
+
+ if(error)return toast(error.message);
+
+ const ids=(parts||[]).map(x=>x.conversation_id);
+
+ if(!ids.length){
+  $("chatList").textContent="No conversations yet. Discover someone to start chatting.";
+  return;
+ }
+
+ const {data:members}=await supabaseClient
+  .from("conversation_participants")
+  .select("conversation_id,user_id")
+  .in("conversation_id",ids)
+  .neq("user_id",currentUser.id);
+
+ $("chatList").innerHTML=await Promise.all((members||[]).map(async m=>{
+
+  const {data:p}=await supabaseClient
+   .from("profiles")
+   .select("full_name,photo_url")
+   .eq("id",m.user_id)
+   .maybeSingle();
+
+  return `
+  <div class="chat-person" onclick="startChat('${m.user_id}')">
+  <img class="avatar" src="${esc(p?.photo_url||"")}">
+  <div class="chat-person-info">
+  <b>${esc(p?.full_name||"Member")}</b>
+  <div class="chat-preview">Open conversation</div>
+  </div>
+  </div>`;
+
+ })).then(x=>x.join(""));
+
+}
+
+async function loadMessages(){
+
+ if(!currentChat)return;
+
+ const {data,error}=await supabaseClient
+  .from("messages")
+  .select("*")
+  .eq("conversation_id",currentChat)
+  .order("created_at");
+
+ if(error)return toast(error.message);
+
+ $("chatMessages").innerHTML=(data||[]).map(m=>`
+ <div class="chat-bubble ${m.sender_id===currentUser.id?"mine":"theirs"}">
+ ${m.file_url?`<a href="${esc(m.file_url)}" target="_blank">Open attachment</a><br>`:""}
+ ${esc(m.content||"")}
+ <div class="message-time">${new Date(m.created_at).toLocaleString()}</div>
+ </div>
+ `).join("");
+
+ $("chatMessages").scrollTop=$("chatMessages").scrollHeight;
+
+}
+
+function subscribeMessages(){
+
+ if(chatChannel)supabaseClient.removeChannel(chatChannel);
+
+ chatChannel=supabaseClient
+  .channel("messages-"+currentChat)
+  .on("postgres_changes",{
+   event:"*",
+   schema:"public",
+   table:"messages",
+   filter:"conversation_id=eq."+currentChat
+  },loadMessages)
+  .subscribe();
+
+}
+
+async function sendMessage(){
+
+ if(!(await hasChatAccess())){
+  await updateChatAccess();
+  return toast("Your free chat trial has ended. Subscribe to continue chatting.");
+ }
+
+ const content=$("chatInput").value.trim();
+
+ if(!content||!currentChat)return;
+
+ const {error}=await supabaseClient.from("messages").insert({
+  conversation_id:currentChat,
+  sender_id:currentUser.id,
+  content
+ });
+
+ if(error)return toast(error.message);
+
+ $("chatInput").value="";
+
+}
+
+async function sendChatFile(){
+
+ try{
+
+  if(!(await hasChatAccess())){
+   await updateChatAccess();
+   return toast("Your free chat trial has ended. Subscribe to continue chatting.");
+  }
+
+  const f=$("chatFile").files[0];
+
+  if(!f||!currentChat)return;
+
+  const url=await uploadFile("chat-files",f);
+
+  const {error}=await supabaseClient.from("messages").insert({
+   conversation_id:currentChat,
+   sender_id:currentUser.id,
+   file_url:url,
+   content:f.name
+  });
+
+  if(error)throw error;
+
+  $("chatFile").value="";
+
+ }catch(e){
+
+  toast(e.message);
+
+ }
+
+}
+
+async function hasActiveSubscription(){
+
+ const {data,error}=await supabaseClient
+  .from("subscriptions")
+  .select("*")
+  .eq("user_id",currentUser.id)
+  .eq("status","active")
+  .gt("expires_at",new Date().toISOString())
+  .order("expires_at",{ascending:false})
+  .limit(1)
+  .maybeSingle();
+
+ if(error){
+  console.error("Subscription check:",error);
+  currentSubscription=null;
+  return false;
+ }
+
+ currentSubscription=data;
+
+ return !!data;
+
+}
+
+async function hasChatAccess(){
+
+ if(await hasActiveSubscription())return true;
+
+ const created=currentProfile?.created_at;
+
+ if(!created)return false;
+
+ const start=new Date(created).getTime();
+
+ return Number.isFinite(start)&&Date.now()<start+CHAT_TRIAL_MS;
+
+}
+
+async function updateChatAccess(){
+
+ const allowed=await hasChatAccess();
+
+ const lock=$("chatSubscriptionLock");
+ const area=$("chatActiveArea");
+
+ if(lock)lock.classList.toggle("hidden",allowed);
+ if(area)area.classList.toggle("hidden",!allowed);
+
+ const info=$("subscriptionInfo");
+
+ if(currentSubscription){
+
+  if(info)info.innerHTML=`<span class="status-approved">VIP active until ${new Date(currentSubscription.expires_at).toLocaleDateString()}</span>`;
+
+ }else if(currentProfile?.created_at){
+
+  const end=new Date(currentProfile.created_at).getTime()+CHAT_TRIAL_MS;
+  const remaining=Math.max(0,end-Date.now());
+
+  if(info)info.innerHTML=allowed
+   ?`<span class="status-approved">Your 2-day free chat trial is active. Approximately ${Math.ceil(remaining/3600000)} hour(s) remaining.</span>`
+   :`<span class="status-rejected">Your 2-day free chat trial has ended. Subscribe to continue chatting.</span>`;
+
+ }else if(info){
+
+  info.innerHTML=`<span class="status-rejected">Your trial start date is unavailable. Please contact support.</span>`;
+
+ }
+
+ clearTimeout(chatTrialTimer);
+
+ if(allowed&&!currentSubscription&&currentProfile?.created_at){
+
+  const end=new Date(currentProfile.created_at).getTime()+CHAT_TRIAL_MS;
+
+  chatTrialTimer=setTimeout(updateChatAccess,Math.max(0,end-Date.now())+1000);
+
+ }
+
+ return allowed;
+
+}
+
+async function renderSubscription(){
+
+ const active=await hasActiveSubscription();
+
+ const html=active
+  ?`VIP active until ${new Date(currentSubscription.expires_at).toLocaleDateString()}`
+  :"No verified active subscription.";
+
+ if($("walletSubscriptionInfo"))$("walletSubscriptionInfo").textContent=html;
+
+ $("vipBadge").classList.toggle("hidden",!active);
+
+ await updateChatAccess();
+
+}
+
+function selectPlan(){
+
+ const s=$("vipPlan");
+ const o=s.options[s.selectedIndex];
+
+ window.selectedPlan={
+  amount:Number(o.value),
+  days:Number(o.dataset.days)
+ };
+
+ $("paymentBox").classList.remove("hidden");
+
+ switchPaymentMethod();
+
+}
+
+function switchPaymentMethod(){
+
+ const m=$("paymentMethod").value;
+
+ const details={
+  opay:"<b>OPay Nigeria</b><br>Account Number: 6587578800<br>Account Name: ANSELEM CHUKWUEBUKA AGBOM",
+
+  momo:"<b>MoMo PSB Nigeria</b><br>Account Number: 7035349951",
+
+  raenest:"<b>Raenest USD / Lead Bank</b><br>Account Name: Anselem Agbom<br>Account Number: 215635880410<br>Routing Number: 101019644<br>Account Type: Checking<br>Bank Address: 1801 Main St, Kansas City, MO 64108, USA",
+
+  giftcard:"Submit a supported gift card for manual review. Never share a gift-card PIN in public."
+ };
+
+ $("paymentDetails").innerHTML=`
+ <div class="card">
+ ${details[m]}
+ ${m==="giftcard"?'<textarea id="giftDetails" placeholder="Gift card brand and relevant details (do not enter PIN here)"></textarea>':""}
+ </div>`;
+
+}
+
+async function submitPaymentProof(){
+
+ try{
+
+  if(!window.selectedPlan)return toast("Choose a VIP plan first.");
+
+  const f=$("paymentProof").files[0];
+
+  if(!f)return toast("Upload your payment proof.");
+
+  const url=await uploadFile("payment-proofs",f);
+
+  const {error}=await supabaseClient.from("payment_submissions").insert({
+   user_id:currentUser.id,
+   plan:window.selectedPlan.days+" days",
+   amount:window.selectedPlan.amount,
+   payment_method:$("paymentMethod").value,
+   proof_url:url,
+   status:"pending",
+   gift_card_details:$("giftDetails")?.value||null
+  });
+
+  if(error)throw error;
+
+  toast("Payment proof submitted. Await admin verification.");
+
+  loadPaymentHistory();
+
+ }catch(e){
+
+  toast(e.message);
+
+ }
+
+}
+
+async function loadPaymentHistory(){
+
+ const {data,error}=await supabaseClient
+  .from("payment_submissions")
+  .select("*")
+  .eq("user_id",currentUser.id)
+  .order("created_at",{ascending:false});
+
+ if(error)return toast(error.message);
+
+ $("myPaymentHistory").innerHTML=(data||[]).map(p=>`
+ <div class="payment-record">
+ ${esc(p.plan)} · ${money(p.amount)}<br>
+ <span class="status-${esc(p.status)}">${esc(p.status)}</span><br>
+ <small>${new Date(p.created_at).toLocaleString()}</small>
+ </div>
+ `).join("")||"No payment submissions yet.";
+
+}
+
+async function createNotification(userId,title,body){
+
+ await supabaseClient.from("notifications").insert({
+  user_id:userId,
+  title,
+  body
+ });
+
+}
+
+async function loadNotifications(){
+
+ const {data,error}=await supabaseClient
+  .from("notifications")
+  .select("*")
+  .eq("user_id",currentUser.id)
+  .order("created_at",{ascending:false})
+  .limit(50);
+
+ if(error)return toast(error.message);
+
+ const rows=data||[];
+
+ $("notificationList").innerHTML=rows.map(n=>`
+ <div class="notification-item ${n.is_read?"":"unread"}">
+ <div>
+ <b>${esc(n.title||"Update")}</b>
+ <p>${esc(n.body||"")}</p>
+ <small>${new Date(n.created_at).toLocaleString()}</small>
+ </div>
+ </div>
+ `).join("")||"No notifications yet.";
+
+ $("homeNotificationCount").textContent=rows.filter(x=>!x.is_read).length+" unread notifications.";
+
+ $("notificationBadge").classList.toggle("hidden",!rows.some(x=>!x.is_read));
+
+}
+
+async function markAllNotificationsRead(){
+
+ const {error}=await supabaseClient
+  .from("notifications")
+  .update({is_read:true})
+  .eq("user_id",currentUser.id);
+
+ if(error)toast(error.message);
+ else loadNotifications();
+
+}
+
+async function loadSupport(){
+
+ const {data,error}=await supabaseClient
+  .from("support_messages")
+  .select("*")
+  .eq("user_id",currentUser.id)
+  .order("created_at");
+
+ if(error)return toast(error.message);
+
+ $("supportHistory").innerHTML=(data||[]).map(m=>`
+ <div class="chat-bubble ${m.sender_role==="admin"?"theirs":"mine"}">
+ ${esc(m.message||m.content||"")}
+ <div class="message-time">${new Date(m.created_at).toLocaleString()}</div>
+ </div>
+ `).join("")||"No support messages yet.";
+
+}
+
+async function sendSupport(){
+
+ const message=$("supportMessage").value.trim();
+
+ if(!message)return toast("Write your message.");
+
+ const {error}=await supabaseClient.from("support_messages").insert({
+  user_id:currentUser.id,
+  message,
+  sender_role:"user"
+ });
+
+ if(error)return toast(error.message);
+
+ $("supportMessage").value="";
+
+ loadSupport();
+
+ toast("Message sent to support.");
+
+}
+
+function showCallWindow(){
+ $("callModal").classList.remove("hidden");
+}
+
+function hideCallWindow(){
+ $("callModal").classList.add("hidden");
+}
+
+async function sendSignal(type,payload,receiver){
+
+ const {error}=await supabaseClient.from("call_signals").insert({
+  conversation_id:currentChat,
+  caller_id:currentUser.id,
+  receiver_id:receiver,
+  call_type:window.callType||"audio",
+  signal_type:type,
+  payload
+ });
+
+ if(error)throw error;
+
+}
+
+async function listenIncomingCalls(){
+
+ callChannel=supabaseClient
+  .channel("calls-"+currentUser.id)
+  .on("postgres_changes",{
+   event:"INSERT",
+   schema:"public",
+   table:"call_signals",
+   filter:"receiver_id=eq."+currentUser.id
+  },async p=>{
+
+   const s=p.new;
+
+   if(s.signal_type!=="offer")return;
+
+   incomingCall=s;
+   activeCallId=s.id;
+   window.callType=s.call_type;
+
+   $("callTitle").textContent="Incoming "+s.call_type+" call";
+   $("callStatus").textContent="Someone is calling you";
+
+   $("incomingCallActions").classList.remove("hidden");
+   $("activeCallActions").classList.add("hidden");
+
+   showCallWindow();
+
+  })
+  .subscribe();
+
+}
+
+async function startCall(type){
+
+ if(!(await hasChatAccess())){
+  await updateChatAccess();
+  return toast("Your free chat trial has ended. Subscribe to continue chatting.");
+ }
+
+ if(!currentChat)return toast("Open a conversation first.");
+
+ try{
+
+  const {data:parts}=await supabaseClient
+   .from("conversation_participants")
+   .select("user_id")
+   .eq("conversation_id",currentChat)
+   .neq("user_id",currentUser.id)
+   .limit(1);
+
+  const receiver=parts?.[0]?.user_id;
+
+  if(!receiver)return toast("Could not find the other member.");
+
+  window.callType=type;
+
+  activeCallId=crypto.randomUUID();
+
+  await setupPeer(type);
+
+  const offer=await pc.createOffer();
+
+  await pc.setLocalDescription(offer);
+
+  await sendSignal("offer",{sdp:offer},receiver);
+
+  window.callReceiver=receiver;
+
+  $("callTitle").textContent=type==="video"?"Video call":"Voice call";
+  $("callStatus").textContent="Calling...";
+
+  $("incomingCallActions").classList.add("hidden");
+  $("activeCallActions").classList.remove("hidden");
+
+  showCallWindow();
+
+  listenForCallAnswer();
+
+ }catch(e){
+
+  toast("Call error: "+e.message);
+
+ }
+
+}
+
+async function setupPeer(type){
+
+ pc=new RTCPeerConnection({
+  iceServers:[{urls:"stun:stun.l.google.com:19302"}]
+ });
+
+ localStream=await navigator.mediaDevices.getUserMedia({
+  audio:true,
+  video:type==="video"
+ });
+
+ $("localVideo").srcObject=localStream;
+
+ $("localVideo").classList.toggle("hidden",type!=="video");
+
+ localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));
+
+ pc.ontrack=e=>{
+
+  const stream=e.streams[0];
+
+  if(type==="video")$("remoteVideo").srcObject=stream;
+  else $("remoteAudio").srcObject=stream;
+
+ };
+
+ pc.onicecandidate=e=>{
+
+  if(e.candidate&&window.callReceiver){
+
+   sendSignal("ice",{candidate:e.candidate},window.callReceiver).catch(()=>{});
+
+  }
+
+ };
+
+}
+
+function listenForCallAnswer(){
+
+ const ch=supabaseClient
+  .channel("call-answer-"+currentUser.id)
+  .on("postgres_changes",{
+   event:"INSERT",
+   schema:"public",
+   table:"call_signals",
+   filter:"receiver_id=eq."+currentUser.id
+  },async p=>{
+
+   const s=p.new;
+
+   if(s.signal_type==="answer"&&pc){
+    await pc.setRemoteDescription(s.payload.sdp);
+   }
+
+   if(s.signal_type==="ice"&&pc){
+    await pc.addIceCandidate(s.payload.candidate);
+   }
+
+  })
+  .subscribe();
+
+ window.answerChannel=ch;
+
+}
+
+async function answerCall(){
+
+ try{
+
+  if(!(await hasChatAccess())){
+   await updateChatAccess();
+   return toast("Your free chat trial has ended. Subscribe to continue chatting.");
+  }
+
+  if(!incomingCall)return;
+
+  window.callReceiver=incomingCall.caller_id;
+
+  await setupPeer(incomingCall.call_type);
+
+  await pc.setRemoteDescription(incomingCall.payload.sdp);
+
+  const answer=await pc.createAnswer();
+
+  await pc.setLocalDescription(answer);
+
+  await sendSignal("answer",{sdp:answer},window.callReceiver);
+
+  $("incomingCallActions").classList.add("hidden");
+  $("activeCallActions").classList.remove("hidden");
+
+  $("callStatus").textContent="Connected";
+
+  listenForCallAnswer();
+
+ }catch(e){
+
+  toast(e.message);
+
+ }
+
+}
+
+async function declineCall(){
+
+ if(incomingCall){
+  await sendSignal("decline",{},incomingCall.caller_id).catch(()=>{});
+ }
+
+ finishCall();
+
+}
+
+async function endCall(){
+
+ if(window.callReceiver){
+  await sendSignal("end",{},window.callReceiver).catch(()=>{});
+ }
+
+ finishCall();
+
+}
+
+function finishCall(){
+
+ if(pc){
+  pc.close();
+  pc=null;
+ }
+
+ if(localStream){
+  localStream.getTracks().forEach(t=>t.stop());
+  localStream=null;
+ }
+
+ $("localVideo").srcObject=null;
+ $("remoteVideo").srcObject=null;
+ $("remoteAudio").srcObject=null;
+
+ incomingCall=null;
+ window.callReceiver=null;
+
+ hideCallWindow();
+
+}
+
+/* APP INITIALIZATION */
+async function initApp(){
+
+ const {data:{session}}=await supabaseClient.auth.getSession();
+
+ if(!session){
+
+  $("bottomNav").classList.add("hidden");
+
+  return;
+
+ }
+
+ currentUser=session.user;
+
+ $("authScreen").classList.add("hidden");
+ $("app").classList.remove("hidden");
+ $("logoutBtn").classList.remove("hidden");
+ $("bottomNav").classList.remove("hidden");
+
+ await loadProfile();
+
+ await renderSubscription();
+
+ loadDiscover();
+ loadPosts();
+ loadChatList();
+ loadNotifications();
+ loadSupport();
+
+ listenIncomingCalls();
+
+ supabaseClient.channel("sv-post-feed")
+  .on("postgres_changes",{
+   event:"*",
+   schema:"public",
+   table:"posts"
+  },loadPosts)
+  .subscribe();
+
+ supabaseClient.channel("sv-notifications")
+  .on("postgres_changes",{
+   event:"*",
+   schema:"public",
+   table:"notifications",
+   filter:"user_id=eq."+currentUser.id
+  },loadNotifications)
+  .subscribe();
+
+}
+
+supabaseClient.auth.onAuthStateChange((_event,session)=>{
+
+ if(session&&!currentUser){
+
+  currentUser=session.user;
+
+  initApp();
+
+ }
+
+});
+
 initApp();
+
 </script>
 </body>
 </html>
