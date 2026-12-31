@@ -43,13 +43,6 @@ input,textarea,select{width:100%;padding:13px;border:1px solid #ddd;border-radiu
 .following-btn{background:#eee;color:#444;padding:12px 17px;border-radius:11px;font-weight:bold}
 @media(min-width:700px){.container{padding:20px}}
 </style>
-
-<link rel="manifest" href="manifest.json">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="StoryVerse Love">
-<link rel="apple-touch-icon" href="icons/icon-192.svg">
-
 </head>
 <body>
 <header><div><h2>💗 StoryVerse Love</h2><small>Meet • Connect • Chat</small></div><button onclick="logout()" class="secondary hidden" id="logoutBtn">Logout</button></header>
@@ -106,7 +99,7 @@ let currentUser=null, currentProfile={}, currentChat=null, currentSubscription=n
 const CHAT_TRIAL_MS = 2 * 24 * 60 * 60 * 1000;
 let chatTrialTimer = null;
 let chatChannel=null, postChannel=null, notificationChannel=null, supportChannel=null;
-let pc=null, localStream=null, activeCallId=null, callChannel=null, incomingCall=null, incomingCallTimer=null;
+let pc=null, localStream=null, activeCallId=null, callChannel=null, incomingCall=null;
 const money=n=>"₦"+Number(n||0).toLocaleString("en-NG");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(m){const e=$("toast");if(!e){alert(m);return}e.textContent=m;e.style.display="block";clearTimeout(toast.timer);toast.timer=setTimeout(()=>e.style.display="none",3500)}
@@ -198,60 +191,24 @@ function switchPaymentMethod(){const m=$("paymentMethod").value;const details={o
 async function submitPaymentProof(){try{if(!window.selectedPlan)return toast("Choose a VIP plan first.");const f=$("paymentProof").files[0];if(!f)return toast("Upload your payment proof.");const url=await uploadFile("payment-proofs",f);const {error}=await supabaseClient.from("payment_submissions").insert({user_id:currentUser.id,plan:window.selectedPlan.days+" days",amount:window.selectedPlan.amount,payment_method:$("paymentMethod").value,proof_url:url,status:"pending",gift_card_details:$("giftDetails")?.value||null});if(error)throw error;toast("Payment proof submitted. Await admin verification.");loadPaymentHistory()}catch(e){toast(e.message)}}
 async function loadPaymentHistory(){const {data,error}=await supabaseClient.from("payment_submissions").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false});if(error)return toast(error.message);$("myPaymentHistory").innerHTML=(data||[]).map(p=>`<div class="payment-record">${esc(p.plan)} · ${money(p.amount)}<br><span class="status-${esc(p.status)}">${esc(p.status)}</span><br><small>${new Date(p.created_at).toLocaleString()}</small></div>`).join("")||"No payment submissions yet."}
 async function createNotification(userId,title,body){await supabaseClient.from("notifications").insert({user_id:userId,title,body})}
-async function loadNotifications(){const {data,error}=await supabaseClient.from("notifications").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(50);if(error)return toast(error.message);const rows=data||[];$("notificationList").innerHTML=rows.map(n=>{const match=(n.body||"").match(/\\[CALLBACK:([^:]+):([^\\]]+)\\]/);const callback=match?`<button class="primary" style="margin-top:8px" onclick="returnMissedCall('${match[1]}','${match[2]}')">📞 Call back</button>`:"";const clean=(n.body||"").replace(/\\[CALLBACK:[^\\]]+\\]/,"").trim();return `<div class="notification-item ${n.is_read?"":"unread"}"><div><b>${esc(n.title||"Update")}</b><p>${esc(clean)}</p><small>${new Date(n.created_at).toLocaleString()}</small>${callback}</div></div>`}).join("")||"No notifications yet.";$("homeNotificationCount").textContent=rows.filter(x=>!x.is_read).length+" unread notifications.";$("notificationBadge").classList.toggle("hidden",!rows.some(x=>!x.is_read))}
+async function loadNotifications(){const {data,error}=await supabaseClient.from("notifications").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(50);if(error)return toast(error.message);const rows=data||[];$("notificationList").innerHTML=rows.map(n=>`<div class="notification-item ${n.is_read?"":"unread"}"><div><b>${esc(n.title||"Update")}</b><p>${esc(n.body||"")}</p><small>${new Date(n.created_at).toLocaleString()}</small></div></div>`).join("")||"No notifications yet.";$("homeNotificationCount").textContent=rows.filter(x=>!x.is_read).length+" unread notifications.";$("notificationBadge").classList.toggle("hidden",!rows.some(x=>!x.is_read))}
 async function markAllNotificationsRead(){const {error}=await supabaseClient.from("notifications").update({is_read:true}).eq("user_id",currentUser.id);if(error)toast(error.message);else loadNotifications()}
 async function loadSupport(){const {data,error}=await supabaseClient.from("support_messages").select("*").eq("user_id",currentUser.id).order("created_at");if(error)return toast(error.message);$("supportHistory").innerHTML=(data||[]).map(m=>`<div class="chat-bubble ${m.sender_role==="admin"?"theirs":"mine"}">${esc(m.message||m.content||"")}<div class="message-time">${new Date(m.created_at).toLocaleString()}</div></div>`).join("")||"No support messages yet."}
 async function sendSupport(){const message=$("supportMessage").value.trim();if(!message)return toast("Write your message.");const {error}=await supabaseClient.from("support_messages").insert({user_id:currentUser.id,message,sender_role:"user"});if(error)return toast(error.message);$("supportMessage").value="";loadSupport();toast("Message sent to support.")}
 function showCallWindow(){ $("callModal").classList.remove("hidden") }
 function hideCallWindow(){ $("callModal").classList.add("hidden") }
 async function sendSignal(type,payload,receiver){const {error}=await supabaseClient.from("call_signals").insert({conversation_id:currentChat,caller_id:currentUser.id,receiver_id:receiver,call_type:window.callType||"audio",signal_type:type,payload});if(error)throw error}
-async function listenIncomingCalls(){if(callChannel)await supabaseClient.removeChannel(callChannel);callChannel=supabaseClient.channel("calls-"+currentUser.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"call_signals",filter:"receiver_id=eq."+currentUser.id},async p=>{const s=p.new;if(s.signal_type!=="offer")return;incomingCall=s;activeCallId=s.id;window.callType=s.call_type;$("callTitle").textContent="Incoming "+s.call_type+" call";$("callStatus").textContent="Someone is calling you";$("incomingCallActions").classList.remove("hidden");$("activeCallActions").classList.add("hidden");showCallWindow();clearTimeout(incomingCallTimer);incomingCallTimer=setTimeout(()=>recordMissedCall(s),35000)}).subscribe()}
-async function recordMissedCall(s){if(!s||!currentUser)return;try{const {data}=await supabaseClient.from("call_signals").select("id,signal_type").eq("conversation_id",s.conversation_id).eq("receiver_id",s.caller_id).in("signal_type",["answer","decline"]).gte("created_at",s.created_at);if(data?.length)return;const {data:person}=await supabaseClient.from("profiles").select("full_name").eq("id",s.caller_id).maybeSingle();const name=person?.full_name||"A member";const body=`You missed a ${s.call_type||"voice"} call from ${name}. [CALLBACK:${s.caller_id}:${s.conversation_id}]`;await createNotification(currentUser.id,"Missed call",body);if(incomingCall?.id===s.id){incomingCall=null;hideCallWindow();$("callStatus").textContent="Missed call"}await loadNotifications()}catch(e){console.error("Could not save missed call",e)}}
-async function returnMissedCall(userId,conversationId){try{if(!(await hasChatAccess())){openPage("messages");return toast("Your free chat trial has ended. Subscribe to call.")}currentChat=conversationId;await startChat(userId);await startCall("audio")}catch(e){toast("Could not call back: "+e.message)}}
+async function listenIncomingCalls(){callChannel=supabaseClient.channel("calls-"+currentUser.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"call_signals",filter:"receiver_id=eq."+currentUser.id},async p=>{const s=p.new;if(s.signal_type!=="offer")return;incomingCall=s;activeCallId=s.id;window.callType=s.call_type;$("callTitle").textContent="Incoming "+s.call_type+" call";$("callStatus").textContent="Someone is calling you";$("incomingCallActions").classList.remove("hidden");$("activeCallActions").classList.add("hidden");showCallWindow()}).subscribe()}
 async function startCall(type){if(!(await hasChatAccess())){await updateChatAccess();return toast("Your free chat trial has ended. Subscribe to continue chatting.")}if(!currentChat)return toast("Open a conversation first.");try{const {data:parts}=await supabaseClient.from("conversation_participants").select("user_id").eq("conversation_id",currentChat).neq("user_id",currentUser.id).limit(1);const receiver=parts?.[0]?.user_id;if(!receiver)return toast("Could not find the other member.");window.callType=type;activeCallId=crypto.randomUUID();await setupPeer(type);const offer=await pc.createOffer();await pc.setLocalDescription(offer);await sendSignal("offer",{sdp:offer},receiver);window.callReceiver=receiver;$("callTitle").textContent=type==="video"?"Video call":"Voice call";$("callStatus").textContent="Calling...";$("incomingCallActions").classList.add("hidden");$("activeCallActions").classList.remove("hidden");showCallWindow();listenForCallAnswer()}catch(e){toast("Call error: "+e.message)}}
 async function setupPeer(type){pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]});localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:type==="video"});$("localVideo").srcObject=localStream;$("localVideo").classList.toggle("hidden",type!=="video");localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));pc.ontrack=e=>{const stream=e.streams[0];if(type==="video")$("remoteVideo").srcObject=stream;else $("remoteAudio").srcObject=stream};pc.onicecandidate=e=>{if(e.candidate&&window.callReceiver)sendSignal("ice",{candidate:e.candidate},window.callReceiver).catch(()=>{})}}
 async function listenForCallAnswer(){try{if(window.answerChannel){await supabaseClient.removeChannel(window.answerChannel);window.answerChannel=null}const topic="call-answer-"+currentUser.id+"-"+(activeCallId||crypto.randomUUID());const ch=supabaseClient.channel(topic);ch.on("postgres_changes",{event:"INSERT",schema:"public",table:"call_signals",filter:"receiver_id=eq."+currentUser.id},async p=>{const s=p.new;if(s.signal_type==="answer"&&pc)await pc.setRemoteDescription(s.payload.sdp);if(s.signal_type==="ice"&&pc)await pc.addIceCandidate(s.payload.candidate)});window.answerChannel=ch;await ch.subscribe()}catch(e){toast("Call connection error: "+e.message)}}
-async function answerCall(){try{clearTimeout(incomingCallTimer);if(!(await hasChatAccess())){await updateChatAccess();return toast("Your free chat trial has ended. Subscribe to continue chatting.")}if(!incomingCall)return;window.callReceiver=incomingCall.caller_id;await setupPeer(incomingCall.call_type);await pc.setRemoteDescription(incomingCall.payload.sdp);const answer=await pc.createAnswer();await pc.setLocalDescription(answer);await sendSignal("answer",{sdp:answer},window.callReceiver);$("incomingCallActions").classList.add("hidden");$("activeCallActions").classList.remove("hidden");$("callStatus").textContent="Connected";listenForCallAnswer()}catch(e){toast(e.message)}}
-async function declineCall(){clearTimeout(incomingCallTimer);if(incomingCall)await sendSignal("decline",{},incomingCall.caller_id).catch(()=>{});finishCall()}
+async function answerCall(){try{if(!(await hasChatAccess())){await updateChatAccess();return toast("Your free chat trial has ended. Subscribe to continue chatting.")}if(!incomingCall)return;window.callReceiver=incomingCall.caller_id;await setupPeer(incomingCall.call_type);await pc.setRemoteDescription(incomingCall.payload.sdp);const answer=await pc.createAnswer();await pc.setLocalDescription(answer);await sendSignal("answer",{sdp:answer},window.callReceiver);$("incomingCallActions").classList.add("hidden");$("activeCallActions").classList.remove("hidden");$("callStatus").textContent="Connected";listenForCallAnswer()}catch(e){toast(e.message)}}
+async function declineCall(){if(incomingCall)await sendSignal("decline",{},incomingCall.caller_id).catch(()=>{});finishCall()}
 async function endCall(){if(window.callReceiver)await sendSignal("end",{},window.callReceiver).catch(()=>{});finishCall()}
-function finishCall(){clearTimeout(incomingCallTimer);if(pc){pc.close();pc=null}if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null}$("localVideo").srcObject=null;$("remoteVideo").srcObject=null;$("remoteAudio").srcObject=null;incomingCall=null;window.callReceiver=null;hideCallWindow()}
+function finishCall(){if(pc){pc.close();pc=null}if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null}$("localVideo").srcObject=null;$("remoteVideo").srcObject=null;$("remoteAudio").srcObject=null;incomingCall=null;window.callReceiver=null;hideCallWindow()}
 async function initApp(){const {data:{session}}=await supabaseClient.auth.getSession();if(!session){$("bottomNav").classList.add("hidden");return}currentUser=session.user;$("authScreen").classList.add("hidden");$("app").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");$("bottomNav").classList.remove("hidden");await loadProfile();await renderSubscription();loadDiscover();loadPosts();loadChatList();loadNotifications();loadSupport();listenIncomingCalls();supabaseClient.channel("sv-post-feed").on("postgres_changes",{event:"*",schema:"public",table:"posts"},loadPosts).subscribe();supabaseClient.channel("sv-notifications").on("postgres_changes",{event:"*",schema:"public",table:"notifications",filter:"user_id=eq."+currentUser.id},loadNotifications).subscribe()}
 supabaseClient.auth.onAuthStateChange((_event,session)=>{if(session&&!currentUser){currentUser=session.user;initApp()}});
 initApp();
 </script>
-<button id="storyverse-install-app" onclick="installStoryVerseLove()" style="display:none;position:fixed;right:12px;bottom:82px;z-index:9999;background:#e91e63;color:#fff;padding:12px 16px;border-radius:25px;box-shadow:0 3px 12px #0003;font-weight:bold">📲 Install App</button>
-
-<script>
-/* StoryVerse Love PWA installation support */
-let storyVerseInstallPrompt = null;
-window.addEventListener('beforeinstallprompt', (event) => {
-  event.preventDefault();
-  storyVerseInstallPrompt = event;
-  let button = document.getElementById('storyverse-install-app');
-  if (button) button.style.display = 'inline-block';
-});
-window.addEventListener('appinstalled', () => {
-  const button = document.getElementById('storyverse-install-app');
-  if (button) button.style.display = 'none';
-  storyVerseInstallPrompt = null;
-});
-async function installStoryVerseLove() {
-  if (storyVerseInstallPrompt) {
-    storyVerseInstallPrompt.prompt();
-    await storyVerseInstallPrompt.userChoice;
-    storyVerseInstallPrompt = null;
-  } else {
-    alert('To install StoryVerse Love:\\n\\nAndroid: Open this site in Chrome, tap ⋮, then choose Install app or Add to Home screen.\\n\\niPhone: Open this site in Safari, tap Share, then Add to Home Screen.');
-  }
-}
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./service-worker.js').catch(err =>
-      console.warn('StoryVerse Love service worker registration failed:', err)
-    );
-  });
-}
-</script>
-
 </body>
 </html>
