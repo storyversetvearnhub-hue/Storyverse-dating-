@@ -43,6 +43,13 @@ input,textarea,select{width:100%;padding:13px;border:1px solid #ddd;border-radiu
 .following-btn{background:#eee;color:#444;padding:12px 17px;border-radius:11px;font-weight:bold}
 @media(min-width:700px){.container{padding:20px}}
 </style>
+
+<link rel="manifest" href="manifest.json">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="StoryVerse Love">
+<link rel="apple-touch-icon" href="icons/icon-192.svg">
+
 </head>
 <body>
 <header><div><h2>💗 StoryVerse Love</h2><small>Meet • Connect • Chat</small></div><button onclick="logout()" class="secondary hidden" id="logoutBtn">Logout</button></header>
@@ -212,5 +219,39 @@ async function initApp(){const {data:{session}}=await supabaseClient.auth.getSes
 supabaseClient.auth.onAuthStateChange((_event,session)=>{if(session&&!currentUser){currentUser=session.user;initApp()}});
 initApp();
 </script>
+<button id="storyverse-install-app" onclick="installStoryVerseLove()" style="display:none;position:fixed;right:12px;bottom:82px;z-index:9999;background:#e91e63;color:#fff;padding:12px 16px;border-radius:25px;box-shadow:0 3px 12px #0003;font-weight:bold">📲 Install App</button>
+
+<script>
+/* StoryVerse Love PWA installation support */
+let storyVerseInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', (event) => {
+  event.preventDefault();
+  storyVerseInstallPrompt = event;
+  let button = document.getElementById('storyverse-install-app');
+  if (button) button.style.display = 'inline-block';
+});
+window.addEventListener('appinstalled', () => {
+  const button = document.getElementById('storyverse-install-app');
+  if (button) button.style.display = 'none';
+  storyVerseInstallPrompt = null;
+});
+async function installStoryVerseLove() {
+  if (storyVerseInstallPrompt) {
+    storyVerseInstallPrompt.prompt();
+    await storyVerseInstallPrompt.userChoice;
+    storyVerseInstallPrompt = null;
+  } else {
+    alert('To install StoryVerse Love:\\n\\nAndroid: Open this site in Chrome, tap ⋮, then choose Install app or Add to Home screen.\\n\\niPhone: Open this site in Safari, tap Share, then Add to Home Screen.');
+  }
+}
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js').catch(err =>
+      console.warn('StoryVerse Love service worker registration failed:', err)
+    );
+  });
+}
+</script>
+
 </body>
 </html>
