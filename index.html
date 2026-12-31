@@ -198,23 +198,89 @@ function switchPaymentMethod(){const m=$("paymentMethod").value;const details={o
 async function submitPaymentProof(){try{if(!window.selectedPlan)return toast("Choose a VIP plan first.");const f=$("paymentProof").files[0];if(!f)return toast("Upload your payment proof.");const url=await uploadFile("payment-proofs",f);const {error}=await supabaseClient.from("payment_submissions").insert({user_id:currentUser.id,plan:window.selectedPlan.days+" days",amount:window.selectedPlan.amount,payment_method:$("paymentMethod").value,proof_url:url,status:"pending",gift_card_details:$("giftDetails")?.value||null});if(error)throw error;toast("Payment proof submitted. Await admin verification.");loadPaymentHistory()}catch(e){toast(e.message)}}
 async function loadPaymentHistory(){const {data,error}=await supabaseClient.from("payment_submissions").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false});if(error)return toast(error.message);$("myPaymentHistory").innerHTML=(data||[]).map(p=>`<div class="payment-record">${esc(p.plan)} · ${money(p.amount)}<br><span class="status-${esc(p.status)}">${esc(p.status)}</span><br><small>${new Date(p.created_at).toLocaleString()}</small></div>`).join("")||"No payment submissions yet."}
 async function createNotification(userId,title,body){await supabaseClient.from("notifications").insert({user_id:userId,title,body})}
-async function loadNotifications(){const {data,error}=await supabaseClient.from("notifications").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(50);if(error)return toast(error.message);const rows=data||[];$("notificationList").innerHTML=rows.map(n=>{const match=(n.body||"").match(/\\[CALLBACK:([^:]+):([^\\]]+)\\]/);const callback=match?`<button class="primary" style="margin-top:8px" onclick="returnMissedCall('${match[1]}','${match[2]}')">📞 Call back</button>`:"";const clean=(n.body||"").replace(/\\[CALLBACK:[^\\]]+\\]/,"").trim();return `<div class="notification-item ${n.is_read?"":"unread"}"><div><b>${esc(n.title||"Update")}</b><p>${esc(clean)}</p><small>${new Date(n.created_at).toLocaleString()}</small>${callback}</div></div>`}).join("")||"No notifications yet.";$("homeNotificationCount").textContent=rows.filter(x=>!x.is_read).length+" unread notifications.";$("notificationBadge").classList.toggle("hidden",!rows.some(x=>!x.is_read))}
+async function loadNotifications(){const {data,error}=await supabaseClient.from("notifications").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(50);if(error)return toast(error.message);const rows=data||[];$("notificationList").innerHTML=rows.map(n=>{const match=(n.body||"").match(/\[CALLBACK:([^:]+):([^\]]+)\]/);const callback=match?`<button class="primary" style="margin-top:8px" onclick="returnMissedCall('${match[1]}','${match[2]}')">📞 Call back</button>`:"";const clean=(n.body||"").replace(/\[CALLBACK:[^\]]+\]/,"").trim();return `<div class="notification-item ${n.is_read?"":"unread"}"><div><b>${esc(n.title||"Update")}</b><p>${esc(clean)}</p><small>${new Date(n.created_at).toLocaleString()}</small>${callback}</div></div>`}).join("")||"No notifications yet.";$("homeNotificationCount").textContent=rows.filter(x=>!x.is_read).length+" unread notifications.";$("notificationBadge").classList.toggle("hidden",!rows.some(x=>!x.is_read))}
 async function markAllNotificationsRead(){const {error}=await supabaseClient.from("notifications").update({is_read:true}).eq("user_id",currentUser.id);if(error)toast(error.message);else loadNotifications()}
 async function loadSupport(){const {data,error}=await supabaseClient.from("support_messages").select("*").eq("user_id",currentUser.id).order("created_at");if(error)return toast(error.message);$("supportHistory").innerHTML=(data||[]).map(m=>`<div class="chat-bubble ${m.sender_role==="admin"?"theirs":"mine"}">${esc(m.message||m.content||"")}<div class="message-time">${new Date(m.created_at).toLocaleString()}</div></div>`).join("")||"No support messages yet."}
 async function sendSupport(){const message=$("supportMessage").value.trim();if(!message)return toast("Write your message.");const {error}=await supabaseClient.from("support_messages").insert({user_id:currentUser.id,message,sender_role:"user"});if(error)return toast(error.message);$("supportMessage").value="";loadSupport();toast("Message sent to support.")}
 function showCallWindow(){ $("callModal").classList.remove("hidden") }
 function hideCallWindow(){ $("callModal").classList.add("hidden") }
-async function sendSignal(type,payload,receiver){const {error}=await supabaseClient.from("call_signals").insert({conversation_id:currentChat,caller_id:currentUser.id,receiver_id:receiver,call_type:window.callType||"audio",signal_type:type,payload});if(error)throw error}
-async function listenIncomingCalls(){if(callChannel)await supabaseClient.removeChannel(callChannel);callChannel=supabaseClient.channel("calls-"+currentUser.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"call_signals",filter:"receiver_id=eq."+currentUser.id},async p=>{const s=p.new;if(s.signal_type!=="offer")return;incomingCall=s;activeCallId=s.id;window.callType=s.call_type;$("callTitle").textContent="Incoming "+s.call_type+" call";$("callStatus").textContent="Someone is calling you";$("incomingCallActions").classList.remove("hidden");$("activeCallActions").classList.add("hidden");showCallWindow();clearTimeout(incomingCallTimer);incomingCallTimer=setTimeout(()=>recordMissedCall(s),35000)}).subscribe()}
+async function sendSignal(type,payload,receiver){
+  if(!currentChat)throw new Error("Call conversation is missing. Close the call and reopen the conversation.");
+  if(!receiver)throw new Error("The other member could not be identified.");
+  const {error}=await supabaseClient.from("call_signals").insert({conversation_id:currentChat,caller_id:currentUser.id,receiver_id:receiver,call_type:window.callType||"audio",signal_type:type,payload});
+  if(error)throw error;
+}
+async function listenIncomingCalls(){
+  if(callChannel)await supabaseClient.removeChannel(callChannel);
+  callChannel=supabaseClient.channel("calls-"+currentUser.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"call_signals",filter:"receiver_id=eq."+currentUser.id},async p=>{
+    const s=p.new;if(s.signal_type!=="offer")return;
+    if(incomingCall&&incomingCall.id===s.id)return;
+    incomingCall=s;activeCallId=s.id;window.callType=s.call_type||"audio";
+    $("callTitle").textContent="Incoming "+window.callType+" call";$("callStatus").textContent="Someone is calling you";
+    $("incomingCallActions").classList.remove("hidden");$("activeCallActions").classList.add("hidden");showCallWindow();
+    clearTimeout(incomingCallTimer);incomingCallTimer=setTimeout(()=>recordMissedCall(s),35000);
+  }).subscribe();
+}
 async function recordMissedCall(s){if(!s||!currentUser)return;try{const {data}=await supabaseClient.from("call_signals").select("id,signal_type").eq("conversation_id",s.conversation_id).eq("receiver_id",s.caller_id).in("signal_type",["answer","decline"]).gte("created_at",s.created_at);if(data?.length)return;const {data:person}=await supabaseClient.from("profiles").select("full_name").eq("id",s.caller_id).maybeSingle();const name=person?.full_name||"A member";const body=`You missed a ${s.call_type||"voice"} call from ${name}. [CALLBACK:${s.caller_id}:${s.conversation_id}]`;await createNotification(currentUser.id,"Missed call",body);if(incomingCall?.id===s.id){incomingCall=null;hideCallWindow();$("callStatus").textContent="Missed call"}await loadNotifications()}catch(e){console.error("Could not save missed call",e)}}
 async function returnMissedCall(userId,conversationId){try{if(!(await hasChatAccess())){openPage("messages");return toast("Your free chat trial has ended. Subscribe to call.")}currentChat=conversationId;await startChat(userId);await startCall("audio")}catch(e){toast("Could not call back: "+e.message)}}
-async function startCall(type){if(!(await hasChatAccess())){await updateChatAccess();return toast("Your free chat trial has ended. Subscribe to continue chatting.")}if(!currentChat)return toast("Open a conversation first.");try{const {data:parts}=await supabaseClient.from("conversation_participants").select("user_id").eq("conversation_id",currentChat).neq("user_id",currentUser.id).limit(1);const receiver=parts?.[0]?.user_id;if(!receiver)return toast("Could not find the other member.");window.callType=type;activeCallId=crypto.randomUUID();await setupPeer(type);const offer=await pc.createOffer();await pc.setLocalDescription(offer);await sendSignal("offer",{sdp:offer},receiver);window.callReceiver=receiver;$("callTitle").textContent=type==="video"?"Video call":"Voice call";$("callStatus").textContent="Calling...";$("incomingCallActions").classList.add("hidden");$("activeCallActions").classList.remove("hidden");showCallWindow();listenForCallAnswer()}catch(e){toast("Call error: "+e.message)}}
-async function setupPeer(type){pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]});localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:type==="video"});$("localVideo").srcObject=localStream;$("localVideo").classList.toggle("hidden",type!=="video");localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));pc.ontrack=e=>{const stream=e.streams[0];if(type==="video")$("remoteVideo").srcObject=stream;else $("remoteAudio").srcObject=stream};pc.onicecandidate=e=>{if(e.candidate&&window.callReceiver)sendSignal("ice",{candidate:e.candidate},window.callReceiver).catch(()=>{})}}
-async function listenForCallAnswer(){try{if(window.answerChannel){await supabaseClient.removeChannel(window.answerChannel);window.answerChannel=null}const topic="call-answer-"+currentUser.id+"-"+(activeCallId||crypto.randomUUID());const ch=supabaseClient.channel(topic);ch.on("postgres_changes",{event:"INSERT",schema:"public",table:"call_signals",filter:"receiver_id=eq."+currentUser.id},async p=>{const s=p.new;if(s.signal_type==="answer"&&pc)await pc.setRemoteDescription(s.payload.sdp);if(s.signal_type==="ice"&&pc)await pc.addIceCandidate(s.payload.candidate)});window.answerChannel=ch;await ch.subscribe()}catch(e){toast("Call connection error: "+e.message)}}
-async function answerCall(){try{clearTimeout(incomingCallTimer);if(!(await hasChatAccess())){await updateChatAccess();return toast("Your free chat trial has ended. Subscribe to continue chatting.")}if(!incomingCall)return;window.callReceiver=incomingCall.caller_id;await setupPeer(incomingCall.call_type);await pc.setRemoteDescription(incomingCall.payload.sdp);const answer=await pc.createAnswer();await pc.setLocalDescription(answer);await sendSignal("answer",{sdp:answer},window.callReceiver);$("incomingCallActions").classList.add("hidden");$("activeCallActions").classList.remove("hidden");$("callStatus").textContent="Connected";listenForCallAnswer()}catch(e){toast(e.message)}}
-async function declineCall(){clearTimeout(incomingCallTimer);if(incomingCall)await sendSignal("decline",{},incomingCall.caller_id).catch(()=>{});finishCall()}
-async function endCall(){if(window.callReceiver)await sendSignal("end",{},window.callReceiver).catch(()=>{});finishCall()}
-function finishCall(){clearTimeout(incomingCallTimer);if(pc){pc.close();pc=null}if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null}$("localVideo").srcObject=null;$("remoteVideo").srcObject=null;$("remoteAudio").srcObject=null;incomingCall=null;window.callReceiver=null;hideCallWindow()}
+async function startCall(type){
+  if(!(await hasChatAccess())){await updateChatAccess();return toast("Your free chat trial has ended. Subscribe to continue chatting.")}
+  if(!currentChat)return toast("Open a conversation first.");
+  try{
+    const conversationId=currentChat;
+    const {data:parts,error}=await supabaseClient.from("conversation_participants").select("user_id").eq("conversation_id",conversationId).neq("user_id",currentUser.id).limit(1);
+    if(error)throw error;const receiver=parts?.[0]?.user_id;if(!receiver)return toast("Could not find the other member.");
+    window.callType=type;window.callReceiver=receiver;activeCallId=crypto.randomUUID();window.pendingCallIce=[];
+    $("callTitle").textContent=type==="video"?"Video call":"Voice call";$("callStatus").textContent="Preparing call...";
+    $("incomingCallActions").classList.add("hidden");$("activeCallActions").classList.remove("hidden");showCallWindow();
+    // Subscribe before sending the offer so a fast answer is not missed.
+    await listenForCallAnswer(conversationId);
+    await setupPeer(type);
+    const offer=await pc.createOffer();await pc.setLocalDescription(offer);
+    currentChat=conversationId;await sendSignal("offer",{sdp:pc.localDescription},receiver);
+    $("callStatus").textContent="Calling...";
+  }catch(e){console.error("Start call error",e);finishCall();toast("Call error: "+(e.message||e))}
+}
+async function setupPeer(type){
+  if(!navigator.mediaDevices?.getUserMedia)throw new Error("Camera/microphone access is unavailable. Open StoryVerse Love using HTTPS and allow permissions.");
+  if(pc){pc.close();pc=null}pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]});
+  localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:type==="video"});
+  $("localVideo").srcObject=localStream;$("localVideo").classList.toggle("hidden",type!=="video");
+  localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));
+  pc.ontrack=e=>{const stream=e.streams?.[0];if(!stream)return;if(type==="video"){$("remoteVideo").srcObject=stream;$("remoteVideo").play?.().catch(()=>{})}else{$("remoteAudio").srcObject=stream;$("remoteAudio").play?.().catch(()=>{})}};
+  pc.onicecandidate=e=>{if(e.candidate&&window.callReceiver&&currentChat)sendSignal("ice",{candidate:e.candidate},window.callReceiver).catch(err=>console.error("ICE send failed",err))};
+  pc.onconnectionstatechange=()=>{if(!pc)return;const st=pc.connectionState;if(st==="connected")$("callStatus").textContent="Connected";else if(st==="connecting")$("callStatus").textContent="Connecting...";else if(st==="failed")$("callStatus").textContent="Connection failed. A TURN relay may be required.";else if(st==="disconnected")$("callStatus").textContent="Connection interrupted..."};
+}
+async function listenForCallAnswer(conversationId=currentChat){
+  if(window.answerChannel){await supabaseClient.removeChannel(window.answerChannel);window.answerChannel=null}
+  const ch=supabaseClient.channel("call-signals-"+currentUser.id+"-"+Date.now());
+  ch.on("postgres_changes",{event:"INSERT",schema:"public",table:"call_signals",filter:"receiver_id=eq."+currentUser.id},async p=>{
+    const sig=p.new;if(sig.conversation_id!==conversationId||!pc)return;
+    try{
+      if(sig.signal_type==="answer"&&sig.caller_id===window.callReceiver){if(pc.signalingState==="have-local-offer")await pc.setRemoteDescription(new RTCSessionDescription(sig.payload.sdp));}
+      else if(sig.signal_type==="ice"&&sig.caller_id===window.callReceiver){const candidate=new RTCIceCandidate(sig.payload.candidate);if(pc.remoteDescription)await pc.addIceCandidate(candidate);else (window.pendingCallIce||(window.pendingCallIce=[])).push(candidate)}
+      else if(sig.signal_type==="decline"||sig.signal_type==="end"){ $("callStatus").textContent=sig.signal_type==="decline"?"Call declined":"Call ended";finishCall();}
+    }catch(e){console.error("Call signal error",e);$("callStatus").textContent="Call setup error: "+e.message}
+  });window.answerChannel=ch;await ch.subscribe();
+}
+async function answerCall(){
+  try{
+    clearTimeout(incomingCallTimer);
+    if(!(await hasChatAccess())){await updateChatAccess();return toast("Your free chat trial has ended. Subscribe to continue chatting.")}
+    if(!incomingCall)return toast("No incoming call was found.");
+    const call=incomingCall;currentChat=call.conversation_id;window.callReceiver=call.caller_id;window.callType=call.call_type||"audio";activeCallId=call.id;window.pendingCallIce=[];
+    await listenForCallAnswer(call.conversation_id);
+    await setupPeer(window.callType);
+    await pc.setRemoteDescription(new RTCSessionDescription(call.payload.sdp));
+    for(const candidate of (window.pendingCallIce||[]))await pc.addIceCandidate(candidate);window.pendingCallIce=[];
+    const answer=await pc.createAnswer();await pc.setLocalDescription(answer);
+    await sendSignal("answer",{sdp:pc.localDescription},window.callReceiver);
+    $("incomingCallActions").classList.add("hidden");$("activeCallActions").classList.remove("hidden");$("callStatus").textContent="Connecting...";
+  }catch(e){console.error("Answer call error",e);toast("Unable to answer call: "+(e.message||e));finishCall()}
+}
+async function declineCall(){clearTimeout(incomingCallTimer);if(incomingCall){currentChat=incomingCall.conversation_id;window.callType=incomingCall.call_type||"audio";await sendSignal("decline",{},incomingCall.caller_id).catch(()=>{})}finishCall()}
+async function endCall(){if(window.callReceiver&&currentChat)await sendSignal("end",{},window.callReceiver).catch(()=>{});finishCall()}
+function finishCall(){clearTimeout(incomingCallTimer);if(window.answerChannel){supabaseClient.removeChannel(window.answerChannel).catch(()=>{});window.answerChannel=null}if(pc){pc.close();pc=null}if(localStream){localStream.getTracks().forEach(t=>t.stop());localStream=null}if($("localVideo"))$("localVideo").srcObject=null;if($("remoteVideo"))$("remoteVideo").srcObject=null;if($("remoteAudio"))$("remoteAudio").srcObject=null;incomingCall=null;window.callReceiver=null;window.pendingCallIce=[];hideCallWindow()}
 async function initApp(){const {data:{session}}=await supabaseClient.auth.getSession();if(!session){$("bottomNav").classList.add("hidden");return}currentUser=session.user;$("authScreen").classList.add("hidden");$("app").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");$("bottomNav").classList.remove("hidden");await loadProfile();await renderSubscription();loadDiscover();loadPosts();loadChatList();loadNotifications();loadSupport();listenIncomingCalls();supabaseClient.channel("sv-post-feed").on("postgres_changes",{event:"*",schema:"public",table:"posts"},loadPosts).subscribe();supabaseClient.channel("sv-notifications").on("postgres_changes",{event:"*",schema:"public",table:"notifications",filter:"user_id=eq."+currentUser.id},loadNotifications).subscribe()}
 supabaseClient.auth.onAuthStateChange((_event,session)=>{if(session&&!currentUser){currentUser=session.user;initApp()}});
 initApp();
